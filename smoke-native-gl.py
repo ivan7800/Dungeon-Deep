@@ -46,10 +46,10 @@ def render(folder,out):
     import hashlib
     for s in json.loads((folder/'scenes.json').read_text()):
         gl('glClearColor',None,F,F,F,F)(.025,.03,.029,1);gl('glClear',None,U)(0x4000|0x0100)
-        for k in ['camera','fire','tint']:u3(uniform(p,k.encode()),*s[k])
+        for k in ['camera','fire','tint','realmLamp','realmFog']:u3(uniform(p,k.encode()),*s[k])
         for i,l in enumerate(s['lamps']):u3(uniform(p,f'lamp{i}'.encode()),*l)
-        u2(uniform(p,b'direction'),*s['direction']);u1(uniform(p,b'aspect'),W/H);u1(uniform(p,b'time'),s['time']);data=C.create_string_buffer((folder/(s['name']+'.bin')).read_bytes());gl('glBufferData',None,U,C.c_ssize_t,P,U)(0x8892,s['count']*36,data,0x88E4);gl('glDrawArrays',None,U,I,I)(4,0,s['count']);gl('glFinish',None)();pixels=(C.c_ubyte*(W*H*4))();gl('glReadPixels',None,I,I,I,I,U,U,P)(0,0,W,H,0x1908,0x1401,pixels);err=geterror();check(err==0,f'GL error {err:#x}');im=Image.frombytes('RGBA',(W,H),bytes(pixels)).transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB');check(max(ImageStat.Stat(im).stddev)>4,'Imagen uniforme');hashes.add(hashlib.sha256(im.tobytes()).hexdigest());im.save(out/(s['name']+'.png'));print('PASS render',s['name'],s['count']//3,'triangles')
-    check(len(hashes)==6,'Escenas repetidas');print('PASS: 6 escenas renderizadas en GLES2, shaders compilados y enlazados, sin errores GL. No valida navegador, HUD, audio ni FPS.')
+        u2(uniform(p,b'direction'),*s['direction']);u1(uniform(p,b'aspect'),W/H);u1(uniform(p,b'time'),s['time']);u1(uniform(p,b'realmDensity'),s['realmDensity']);data=C.create_string_buffer((folder/(s['name']+'.bin')).read_bytes());gl('glBufferData',None,U,C.c_ssize_t,P,U)(0x8892,s['count']*36,data,0x88E4);gl('glDrawArrays',None,U,I,I)(4,0,s['count']);gl('glFinish',None)();pixels=(C.c_ubyte*(W*H*4))();gl('glReadPixels',None,I,I,I,I,U,U,P)(0,0,W,H,0x1908,0x1401,pixels);err=geterror();check(err==0,f'GL error {err:#x}');im=Image.frombytes('RGBA',(W,H),bytes(pixels)).transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB');check(max(ImageStat.Stat(im).stddev)>4,'Imagen uniforme');hashes.add(hashlib.sha256(im.tobytes()).hexdigest());im.save(out/(s['name']+'.png'));print('PASS render',s['name'],s['count']//3,'triangles')
+    check(len(hashes)==18,'Escenas repetidas');print('PASS: 18 escenas renderizadas en GLES2, shaders compilados y enlazados, sin errores GL. No valida navegador, HUD, audio ni FPS.')
 try:
     out=Path(sys.argv[1] if len(sys.argv)>1 else 'native-captures');out.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:

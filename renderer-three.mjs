@@ -4,7 +4,7 @@ import {GLTFLoader} from './GLTFLoader.js';
 import {clone} from './SkeletonUtils.js';
 import {catalog} from './asset-catalog.mjs';
 import {convertMesh,verticalFov,facingYaw,animationRole,entityKey,deriveSurfaceMaps} from './three-bridge.mjs';
-import {world,objects,livingMesh,visibleLamps} from './renderer.mjs';
+import {world,objects,livingMesh,visibleLamps,realmMood} from './renderer.mjs';
 import {effectiveMap} from './doors.mjs';
 import {withinRenderRange} from './release.mjs';
 import {RESOURCE_TYPES,themeFor} from './regions.mjs';
@@ -34,7 +34,7 @@ export function makeRenderer(canvas){
  return {hasWeapon:s=>viewId===s.weapon&&!!viewWeapon,error:()=>renderer.getContext().getError(),render(s){
   const w=canvas.width,h=canvas.height;if(w!==lastWidth||h!==lastHeight){renderer.setSize(w,h,false);camera.aspect=weaponCamera.aspect=w/h;camera.fov=verticalFov(w/h);camera.updateProjectionMatrix();weaponCamera.updateProjectionMatrix();lastWidth=w;lastHeight=h;}
   const dt=lastLevel===s.level?Math.min(.1,Math.max(0,s.time-lastTime)):0;lastTime=s.time;lastLevel=s.level;
-  const active=effectiveMap(s);if(active!==previousMap){previousMap=active;resourceKey='';replace(terrain,world(s));for(const it of instances.values()){it.mixer.stopAllAction();it.mixer.uncacheRoot(it.model);scene.remove(it.root);}instances.clear();}
+  const active=effectiveMap(s);if(active!==previousMap){const mood=realmMood(s);scene.background.setRGB(...mood.fog);scene.fog.color.setRGB(...mood.fog);scene.fog.density=mood.density*.78;for(const light of lights.slice(1))light.color.setRGB(...mood.lamp);previousMap=active;resourceKey='';replace(terrain,world(s));for(const it of instances.values()){it.mixer.stopAllAction();it.mixer.uncacheRoot(it.model);scene.remove(it.root);}instances.clear();}
   const staticObjects=s.objects.filter(e=>e.alive&&RESOURCE_TYPES.includes(e.type));const key=staticObjects.map(e=>`${e.type}:${e.x}:${e.y}`).join('|');if(key!==resourceKey||!resources.geometry.hasAttribute('position')){resourceKey=key;replace(resources,objects({...s,objects:staticObjects}));}
   const shown=s.objects.filter(e=>e.alive&&!RESOURCE_TYPES.includes(e.type)&&withinRenderRange(s,e));for(const it of instances.values())it.root.visible=false;const replaced=new Set(shown.filter(e=>TYPES[e.kind]&&instance(e,s,dt)));const d=objects({...s,objects:shown},e=>replaced.has(e)),p=livingMesh(s),both=new Float32Array(d.length+p.length);both.set(d);both.set(p,d.length);replace(dynamic,both);
   const dx=Math.cos(s.a),dz=Math.sin(s.a);camera.position.set(s.x,1.05,s.y);camera.lookAt(s.x+dx,1.05,s.y+dz);head.position.copy(camera.position);head.target.position.set(s.x+dx*4,.95,s.y+dz*4);head.target.updateMatrixWorld();const tint=themeFor(s).tint;ambient.color.setRGB(.4+tint[0]*.5,.4+tint[1]*.5,.4+tint[2]*.5);
