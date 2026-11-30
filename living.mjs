@@ -32,6 +32,8 @@ export function features(s){const out=[];const camp=s.objects.find(o=>o.type==='
  if(expanded(s)){const r=puzzleRecord(s);for(const [i,p] of LOCATIONS[s.level].entries()){if(i===3&&r.broken)continue;out.push({...point(p),id:['lever0','lever1','chest','urn'][i],label:[`Palanca de poniente`,`Palanca de levante`,r.claimed?'Relicario vacío':r.stage===2?'Relicario abierto':'Relicario sellado','Vasija de provisiones'][i],active:i<2&& (r.stage===2||(r.stage===1&&i===ORDERS[s.level])),open:i===2&&r.claimed,unlocked:i===2&&r.stage===2});}}
  const start=startPoint(s.level,s.map);if(s.level>0&&s.archive?.[s.level-1]&&start)out.push({...start,id:'back',label:'Paso a '+levels[s.level-1].name});
  const seal=s.objects.find(o=>o.type==='D');if(seal&&s.level<campaignSize(s)-1&&s.level<s.seals&&s.archive?.[s.level+1])out.push({x:seal.x,y:seal.y,id:'forward',label:'Paso a '+levels[s.level+1].name});return out;}
+// Broken urn remains are visual only: no extra interactions or rewards.
+export function debris(s){if(!expanded(s)||!puzzleRecord(s).broken)return [];return [point(LOCATIONS[s.level][3])];}
 export function startPoint(level,map){const src=(map.length===classicLevels[level].map.length?classicLevels:levels)[level].map;const y=src.findIndex(r=>r.includes('S'));return point([src[y].indexOf('S'),y]);}
 export function nearbyFeature(s){return features(s).filter(f=>dist(s,f)<=1.10&&clear(s,s,f)).sort((a,b)=>dist(s,a)-dist(s,b))[0];}
 export function quiet(s){return !s.objects.some(o=>o.alive&&isEnemy(o)&&dist(s,o)<3&&clear(s,s,o));}

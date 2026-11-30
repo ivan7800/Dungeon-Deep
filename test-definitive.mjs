@@ -3,9 +3,9 @@ import {readFileSync} from 'node:fs';
 import {create,action,move,wall,travel} from './world.mjs';
 import {shortcut,effectiveMap,permanentArch} from './doors.mjs';
 import {clear,clearBody,nextStep,solid} from './combat.mjs';
-import {features,puzzleRecord} from './living.mjs';
+import {features,puzzleRecord,debris} from './living.mjs';
 import {encodeSave,decodeSave} from './release.mjs';
-import {world,wallLights,visibleLamps,bone,objects,makeRenderer,thresholds,thresholdMesh,livingMesh,architectureMesh,attackArc,roomLandmark,roomMesh,arenaMesh,warningRing} from './renderer.mjs';
+import {world,wallLights,visibleLamps,bone,objects,makeRenderer,thresholds,thresholdMesh,livingMesh,architectureMesh,attackArc,roomLandmark,roomMesh,arenaMesh,warningRing,propProgress,hingedLid} from './renderer.mjs';
 import {themeFor} from './regions.mjs';
 import {BOSSES} from './rpg.mjs';
 import {grant} from './survival.mjs';
@@ -35,4 +35,6 @@ test('aviso dirigido no atraviesa muros',()=>{const s=create();s.map=['#####','#
 test('doce salas artesanales tienen nombres únicos y geometría sobre celdas libres',()=>{const names=new Set();for(let i=0;i<12;i++){const s=create(i),r=roomLandmark(s),m=roomMesh(s);assert(r);names.add(r.name);assert(m.length>0&&m.length%27===0);for(let j=0;j<m.length;j+=9){assert(!wall(s,m[j],m[j+2]));assert(m[j+1]>=themeFor(s).height-.211&&m[j+1]<themeFor(s).height);}}assert.equal(names.size,12);});
 test('doce arcos permanentes abren rutas nuevas, mantienen los planos guardados y admiten ida y vuelta',()=>{for(let i=0;i<12;i++){const s=create(i),d=permanentArch(s);assert(d);const [a,b]=ends(d);assert.equal(s.map[d.y][d.x],'#');assert.equal(effectiveMap(s)[d.y][d.x],'.');assert(clearBody(s,a,b,.18));assert(clearBody(s,b,a,.18));assert.strictEqual(effectiveMap(s),effectiveMap(s));if(i===0){s.x=d.x+.5;s.y=d.y+.5;assert.equal(decodeSave(encodeSave(s)).x,s.x);}}});
 test('incrustaciones de arenas y avisos radiales se limitan a suelo visible',()=>{for(let i=0;i<12;i++){const s=create(i),e=s.objects.find(o=>o.type==='b'),m=arenaMesh(s);assert(m.length>0&&m.length%27===0);for(let j=0;j<m.length;j+=9)assert(!wall(s,m[j],m[j+2]));const ring=[];warningRing(ring,e.x,e.y,1.5,7,s,e);for(let j=0;j<ring.length;j+=9)assert(!wall(s,ring[j],ring[j+2]));}});
+test('palancas y tapas interpolan sin modificar el guardado; recarga muestra el estado final',()=>{const s=create();assert.equal(propProgress(s,'lever0',false),0);assert.equal(propProgress(s,'lever0',true),0);s.time=.225;assert(Math.abs(propProgress(s,'lever0',true)-.5)<1e-8);s.time=.45;assert.equal(propProgress(s,'lever0',true),1);assert.equal(propProgress(structuredClone(s),'lever0',true),1);const a=[],b=[];hingedLid(a,2.5,2.5,0);hingedLid(b,2.5,2.5,1);assert(a.length>0&&a.length===b.length);assert.notDeepEqual(a,b);for(let i=0;i<b.length;i+=9)assert(Math.abs(Math.hypot(...b.slice(i+3,i+6))-1)<1e-6);});
+test('vasija rota conserva restos sin permitir nuevo botín',()=>{const s=safe(create()),u=features(s).find(f=>f.id==='urn');assert(!debris(s).length);s.x=u.x;s.y=u.y;action(s,'world');assert.equal(debris(s).length,1);assert(!features(s).some(f=>f.id==='urn'));const d=debris(decodeSave(encodeSave(s)));assert.deepEqual(d,debris(s));});
 console.log(`${n} pruebas específicas Definitive superadas`);
