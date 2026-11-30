@@ -1,7 +1,105 @@
 {
   "schema": 1,
-  "creatures": {},
-  "weapons": {},
+  "creatures": {
+    "sentinel": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "rigged-art.mjs (original mesh, rigid segment skin weights and keyframed joint animations)",
+      "file": "dd-sentinel.glb",
+      "height": 1.55,
+      "yaw": 0,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "blindguard": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "rigged-art.mjs (original mesh, rigid segment skin weights and keyframed joint animations)",
+      "file": "dd-blindguard.glb",
+      "height": 1.55,
+      "yaw": 0,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "glassknight": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "rigged-art.mjs (original mesh, rigid segment skin weights and keyframed joint animations)",
+      "file": "dd-glassknight.glb",
+      "height": 1.65,
+      "yaw": 0,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    }
+  },
+  "weapons": {
+    "0": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "rigged-art.mjs (original mesh, rigid segment skin weights and keyframed joint animations)",
+      "file": "dd-weapon-0.glb",
+      "position": [
+        0.28,
+        -0.42,
+        -1.12
+      ],
+      "rotation": [
+        0.05,
+        0,
+        -0.18
+      ],
+      "scale": 0.78
+    },
+    "3": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "rigged-art.mjs (original mesh, rigid segment skin weights and keyframed joint animations)",
+      "file": "dd-weapon-3.glb",
+      "position": [
+        0.28,
+        -0.42,
+        -1.12
+      ],
+      "rotation": [
+        0.05,
+        0,
+        -0.18
+      ],
+      "scale": 0.85
+    },
+    "6": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "rigged-art.mjs (original mesh, rigid segment skin weights and keyframed joint animations)",
+      "file": "dd-weapon-6.glb",
+      "position": [
+        0.28,
+        -0.42,
+        -1.12
+      ],
+      "rotation": [
+        0.05,
+        0,
+        -0.18
+      ],
+      "scale": 0.78
+    }
+  },
   "surfaces": {
     "0": {
       "author": "OpenAI image generation; processed for Dungeon Deep",

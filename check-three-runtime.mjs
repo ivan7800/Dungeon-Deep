@@ -17,3 +17,12 @@ const gltf={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],
 // Binary GLB avoids network/file loading entirely; test the same parser as the game.
 let j=Buffer.from(JSON.stringify(gltf));j=Buffer.concat([j,Buffer.alloc((4-j.length%4)%4,32)]);const head=Buffer.alloc(20),bin=Buffer.alloc(8);head.writeUInt32LE(0x46546c67);head.writeUInt32LE(2,4);head.writeUInt32LE(20+j.length+8+36,8);head.writeUInt32LE(j.length,12);head.writeUInt32LE(0x4e4f534a,16);bin.writeUInt32LE(36);bin.writeUInt32LE(0x004e4942,4);const bytes=Buffer.concat([head,j,bin,Buffer.from(pos.buffer)]);
 const g=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');assert.equal(g.scene.children.length,1);const b=new T.Box3().setFromObject(g.scene);assert.deepEqual(b.max.toArray(),[1,1,0]);assert.equal(clone(g.scene).children.length,1);console.log('PASS official Three r180 modules, actual GLB parser and scene clone. No WebGL context tested.');
+
+// Parse the actual shipped assets, not only the triangle fixture; exercise cloned skinned geometry.
+const catalog=JSON.parse(readFileSync(join(dir,'assets-3d/catalog.json')));
+for(const category of ['creatures','weapons'])for(const [id,entry] of Object.entries(catalog[category])){
+ const bytes=readFileSync(join(dir,'assets-3d',entry.file)),g=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+ const model=clone(g.scene);model.updateMatrixWorld(true);const box=new T.Box3().setFromObject(model);assert(box.min.toArray().every(Number.isFinite)&&box.max.toArray().every(Number.isFinite));assert(box.max.y>box.min.y);
+ if(category==='creatures'){let skin;model.traverse(o=>{if(o.isSkinnedMesh&&!skin)skin=o;});assert(skin&&skin.skeleton.bones.length>=11);for(const name of Object.values(entry.clips))assert(g.animations.some(c=>c.name===name));const clip=g.animations.find(c=>c.name===entry.clips.walk),mixer=new T.AnimationMixer(model),before=skin.skeleton.bones.map(b=>b.quaternion.toArray());mixer.clipAction(clip).play();mixer.update(.19);model.updateMatrixWorld(true);assert(skin.skeleton.bones.some((b,i)=>b.quaternion.toArray().some((v,k)=>Math.abs(v-before[i][k])>.0001)));mixer.stopAllAction();mixer.uncacheRoot(model);}
+ console.log('PASS actual GLB '+category+'/'+id+' decoded'+(category==='creatures'?' and animated':''));
+}

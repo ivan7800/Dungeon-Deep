@@ -1,0 +1,3 @@
+# Original GLB starter set
+
+Three humanoids (sentinel, blindguard, glassknight) with eleven joints and five clips each, three weapon models (0, 3, 6). Original procedural geometry, rigid segment weights, material factors, no external textures. Generated deterministically by rigged-art.mjs; not professional hand-sculpted art. WebGL retains its current renderer and vector weapons. Remaining catalog gaps: 29 creatures, 16 weapons, 28 individually authored material sets. Validation: reproducibility and binary geometry checks, official loader and animated clone gate during build, browser initial weapon load gate. Physical GPU review remains required.

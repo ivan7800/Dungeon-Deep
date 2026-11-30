@@ -51,6 +51,10 @@ try:
             if args.materials_slice:
                 assert args.three, '--materials-slice requiere --three'
                 page.wait_for_function("['0','1','2','3'].every(id=>document.querySelector('#view').dataset.pbrLoaded?.split(',').includes(id))", timeout=60000)
+                # The initial weapon must be an actual loaded GLB, when the catalog contains it.
+                catalog = json.loads((dist / 'assets-3d' / 'catalog.json').read_text())
+                if '0' in catalog['weapons']:
+                    page.wait_for_function("document.querySelector('#view').dataset.glbLoaded?.split(',').includes('weapons/0')", timeout=60000)
                 assert page.locator('#view').get_attribute('data-asset-warning') is None
                 page.wait_for_timeout(500)
                 page.screenshot(path=str(out / 'monasterio-pbr.png'))
