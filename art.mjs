@@ -58,14 +58,30 @@ export function creatureArt(e,t,B,S,J){
  case 'leviathan':body(-.05,.26,0,1.05,.63,.66,11,torso,10);body(.37,.45,0,.55,.44,.56,11,skull,10);eyes(.68,.69,.15,15);B(.64,.44,0,.14,.12,.43,6);for(let j=-2;j<=2;j++)body(.72,.37,j*.078,.10,.13,.05,8,point,5);for(const k of [-1,1]){for(let j=0;j<3;j++){const a=[-.25+j*.20,.40,k*.25],b=[-.30+j*.25,.20+Math.abs(Math.sin(t*3+j))*.12,k*.62],c=[-.40+j*.26,.08,k*.83];J(a,b,.19,.16,11);J(b,c,.12,.12,8);}body(-.22,.75,k*.21,.19,.43+lift,.15,11,point,6);}for(let j=0;j<4;j++)body(-.40+j*.17,.77,0,.15,.25,.19,15,point,5);break;
  case 'glassqueen':robe(10,1.02,.64);body(0,.91,0,.49,.42,.60,15,torso,6);body(.10,1.33,0,.34,.36,.38,15,skull,6);eyes(.32,1.48,.10,7);for(let j=0;j<6;j++){const a=j*Math.PI/3;body(Math.cos(a)*.19,1.58,Math.sin(a)*.21,.17,.37+(j%2)*.13,.14,15,point,5);}for(const k of [-1,1]){arm(k,.11+lift,.65+lift,.34,10,.21);for(let j=0;j<3;j++){const x=.02+Math.cos(t*2+j)*.11;body(x,.81+j*.24,k*(.43+.06*Math.sin(t*3+j)),.18,.34,.17,j%2?10:15,point,5);}}break;
  case 'astronomer':robe(14,1.20,.76);body(0,1.01,0,.42,.38,.53,5,torso);body(.01,1.37,0,.36,.43,.43,14,hood);B(.20,1.42,0,.08,.19,.22,8);eyes(.25,1.49,.08,15);for(const k of [-1,1])arm(k,.17+lift,.73+lift,.39,14);for(let j=0;j<12;j++){const a=j*Math.PI/6+t*.55;body(-.12+Math.cos(a)*.49,1.20+Math.sin(a)*.37,Math.sin(a)*.42,.09,.13,.09,j%3?5:15,point,5);}staff(.52,15);break;
- default:{const p=extraArt[e.kind];if(!p)break;const i=p.silhouette,m=p.material,form=i%5,w=.38+(i%4)*.055,h=.65+(i%3)*.13;const crown=i>=17?8:2+i%5;
- if(form===0){legs(.20,.5,m);body(0,.45,0,w,h,.5,m,torso);for(const k of [-1,1])arm(k,.08+lift,.5,.32,m);}
- else if(form===1){robe(m,1.10,w+.25);staff(.4,15);body(0,.95,0,w,.42,.45,m,hood);}
- else if(form===2){for(const k of [-1,1])for(let j=0;j<3;j++)body((j-1)*.25+stride*k*.05,0,k*.26,.17,.4,.15,m,torso,6);body(0,.36,0,.78,.5,.48,m,torso);}
- else if(form===3){body(0,.05,0,w+.2,.85,w+.2,m,[[0,.95],[.6,1],[1,.3]],6);for(const k of [-1,1])body(.04,.35,k*.39,.3,.75+lift,.27,m,point,5);}
- else{body(0,.22,0,.8,.62,.55,m,skull,10);for(let j=0;j<5;j++)body(-.3+j*.12,.08,0,.19,.28,.35,m,torso,6);}
- const y=form===2?.76:form===4?.8:1.12;body(.10,y,0,w*.8,.34,.36,m,skull);eyes(.32,y+.17,.10,15);
- for(let j=0;j<crown;j++){const a=j*2*Math.PI/crown;body(Math.cos(a)*.18,y+.29,Math.sin(a)*.20,.10,.12+(i%6)*.04,.10,i%2?15:5,point,5);}
+ default:{const p=extraArt[e.kind];if(!p)break;const m=p.material;
+ const rib=(a,b,w=.07,mat=8)=>J(a,b,w,w,mat);
+ const spike=(x,y,z,h,mat=m)=>body(x,y,z,.12,h,.13,mat,point,6);
+ const mask=(y,mat=8)=>{body(.12,y,0,.32,.34,.36,mat,skull,10);eyes(.31,y+.16,.095,15);};
+ const fins=(x,y,z,mat=m)=>{for(const k of [-1,1])rib([x,y,k*z],[x-.23,y+.23,k*(z+.23)],.11,mat);};
+ switch(e.kind){
+ case 'blindguard':legs(.19,.57,8);body(0,.52,0,.38,.54,.52,8,torso,10);mask(1.09);B(.30,1.25,0,.05,.09,.33,4);for(const k of [-1,1]){arm(k,.12+lift,.45+lift,.32,4);body(0,.96,k*.32,.28,.18,.27,5,hood,8);}B(.27,.40,-.43,.09,.72,.35,4);break;
+ case 'whisperer':robe(25,1.18,.52);body(-.03,1.05,0,.36,.38,.45,25,torso,10);body(.02,1.32,0,.30,.42,.34,12,hood,10);for(const k of [-1,1]){rib([0,1.16,k*.17],[.20+lift,.87,k*.36],.09,12);rib([.20+lift,.87,k*.36],[.35+lift,.78,k*.44],.07,8);}for(let j=0;j<5;j++)B(.19,1.40+j*.04,0,.035,.018,.17,6);break;
+ case 'eyehound':body(0,.35,0,.82,.39,.45,13,torso,10);body(.38,.48,0,.36,.34,.33,8,skull,10);for(const k of [-1,1]){for(const a of [-.26,.28]){const f=[a+stride*k*.10,.05,k*.29];rib([a,.46,k*.17],[a-.13,.24,k*.30],.13,13);rib([a-.13,.24,k*.30],f,.10,8);}for(let j=0;j<3;j++)B(.51,.58+j*.06,k*(.08+j*.025),.06,.045,.055,15);}break;
+ case 'bellkeeper':robe(8,.79,.78);body(0,.71,0,.53,.42,.65,5,torso,10);body(.03,1.08,0,.44,.49,.48,5,[[0,1],[.18,.90],[.78,.57],[1,.34]],12);B(.27,1.15,0,.06,.22,.21,4);for(const k of [-1,1]){arm(k,.08+lift,.40+lift,.39,8,.22);rib([0,.96,k*.34],[-.16,1.34,k*.40],.09,5);}break;
+ case 'reefwalker':legs(.22,.51,11);body(0,.46,0,.51,.63,.61,11,torso,10);mask(1.04,11);for(const k of [-1,1]){arm(k,.14+lift,.43+lift,.36,11,.24);for(let j=0;j<4;j++)spike(-.17,.83+j*.11,k*(.28+j*.02),.24,8);}break;
+ case 'eel':for(let j=0;j<6;j++){const a=j/5;body(-.55+j*.14,.12+a*.19,Math.sin(t*5+j*.7)*.13,.27,.25+a*.12,.25,11,skull,10);}body(.36,.34,0,.42,.30,.29,11,skull,10);eyes(.57,.48,.09,15);for(let j=0;j<5;j++)spike(-.35+j*.13,.43+j*.025,0,.16,8);break;
+ case 'drownedoracle':robe(11,1.12,.66);body(0,.95,0,.39,.40,.48,11,torso);mask(1.28,8);fins(-.06,1.12,.18,11);for(const k of [-1,1]){arm(k,.17+lift,.62+lift,.35,11);for(let j=0;j<3;j++)rib([0,.52+j*.25,k*.29],[-.27,.65+j*.25,k*.36],.065,8);}staff(.43,15);break;
+ case 'shellback':body(-.14,.28,0,.92,.72,.78,8,[[0,.64],[.23,1],[.72,.88],[1,.18]],12);body(.38,.35,0,.39,.32,.39,11,skull);eyes(.60,.52,.11,15);for(const k of [-1,1])for(let j=0;j<3;j++){const x=-.32+j*.29;rib([x,.43,k*.26],[x-.08,.21,k*.46],.15,8);rib([x-.08,.21,k*.46],[x+.09,.045,k*.53],.12,11);}for(let j=0;j<5;j++)spike(-.35+j*.16,.85,0,.16,11);break;
+ case 'glassknight':legs(.18,.58,10);body(0,.50,0,.42,.60,.54,15,torso,6);mask(1.11,15);for(const k of [-1,1]){arm(k,.09+lift,.47+lift,.34,10);spike(0,.92,k*.34,.38,15);}B(.22,.42+lift,.44,.10,.89,.075,15);break;
+ case 'shardling':body(0,.12,0,.42,.52,.40,15,[[0,.72],[.48,1],[1,.06]],6);for(let j=0;j<6;j++){const a=j*Math.PI/3;rib([Math.cos(a)*.12,.34,Math.sin(a)*.12],[Math.cos(a)*.39,.06+Math.max(0,Math.sin(t*9+j))*.10,Math.sin(a)*.39],.085,10);}eyes(.20,.39,.07,7);break;
+ case 'prism':body(0,.25+breath,0,.48,.92,.48,15,[[0,.04],[.48,1],[1,.04]],6);for(let j=0;j<5;j++){const a=j*2*Math.PI/5+t*.9;body(Math.cos(a)*.37,.64,Math.sin(a)*.37,.11,.26,.11,10,point,5);}B(.24,.70,0,.04,.11,.11,7);break;
+ case 'ossuary':legs(.23,.48,8);body(-.03,.39,0,.55,.72,.61,8,torso,10);for(let j=0;j<4;j++)for(const k of [-1,1])rib([-.12,.49+j*.13,k*.27],[.24,.55+j*.13,k*.14],.065,8);mask(1.12);for(const k of [-1,1]){arm(k,.16+lift,.38+lift,.39,8,.25);spike(-.05,.95,k*.37,.28,15);}break;
+ case 'clockhand':legs(.13,.64,5);body(0,.60,0,.31,.52,.40,5,torso,8);mask(1.13,5);for(let j=0;j<8;j++){const a=j*Math.PI/4;rib([-.18,.91+Math.cos(a)*.18,Math.sin(a)*.18],[-.18,.91+Math.cos(a+.6)*.18,Math.sin(a+.6)*.18],.055,4);}arm(-1,.11,.54,.27,5,.13);rib([0,1.03,.27],[.45+lift,.52+lift,.44],.075,5);spike(.46+lift,.53+lift,.44,.36,8);break;
+ case 'starlarva':for(let j=0;j<6;j++){body(-.46+j*.16,.15+Math.sin(j*.55)*.17,Math.sin(t*4+j)*.10,.29,.34,.31,14,skull,10);for(const k of [-1,1])rib([-.46+j*.16,.27,k*.12],[-.46+j*.16,.05,k*.29],.065,8);}body(.45,.32,0,.32,.29,.35,14,skull);eyes(.62,.44,.09,15);break;
+ case 'astrologer':robe(14,1.17,.58);body(0,.99,0,.35,.37,.45,12,torso);body(.02,1.30,0,.37,.43,.38,14,hood,10);eyes(.23,1.43,.075,15);for(const k of [-1,1])arm(k,.17+lift,.65+lift,.32,12,.16);for(let j=0;j<6;j++){const a=j*Math.PI/3+t*.6;body(.16+Math.cos(a)*.36,1.24,Math.sin(a)*.36,.09,.13,.09,15,point,5);}break;
+ case 'orbitguard':legs(.24,.54,10);body(0,.49,0,.50,.61,.58,10,torso,8);mask(1.13,10);for(const k of [-1,1])arm(k,.10+lift,.43+lift,.38,10,.23);for(let j=0;j<12;j++){const a=j*Math.PI/6+t*.4,b=a+Math.PI/6;rib([-.16,.86+Math.cos(a)*.42,Math.sin(a)*.42],[-.16,.86+Math.cos(b)*.42,Math.sin(b)*.42],.06,5);}break;
+ case 'eclipse':robe(25,1.30,.72);body(-.04,1.12,0,.48,.48,.55,14,hood,10);eyes(.24,1.34,.10,15);for(const k of [-1,1]){rib([0,1.20,k*.24],[.24+lift,.82,k*.46],.13,14);rib([.24+lift,.82,k*.46],[.40+lift,.54,k*.56],.09,25);for(let j=0;j<3;j++)spike(.40+lift,.47,k*(.48+j*.055),.20,8);}break;
+ }
  break;}
  }
 }

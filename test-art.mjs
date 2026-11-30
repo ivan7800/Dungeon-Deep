@@ -5,6 +5,7 @@ import {weaponShape,drawWeapon} from './weapon-art.mjs';
 import {objects} from './renderer.mjs';
 import {create} from './world.mjs';
 import {TYPES} from './combat.mjs';
+import {WEAPONS} from './arsenal.mjs';
 const test=(name,f)=>{f();console.log('OK arte: '+name);};
 const digest=x=>createHash('sha256').update(Buffer.from(x.buffer,x.byteOffset,x.byteLength)).digest('hex');
 test('16 materiales originales, distintos, deterministas y con rango RGB válido',()=>{assert.equal(MATERIALS.length,16);const seen=new Set();for(let k=0;k<16;k++){const a=[];for(let y=0;y<64;y++)for(let x=0;x<64;x++){const p=materialPixel(k,x,y);assert(p.every(v=>Number.isInteger(v)&&v>=0&&v<=255));assert.deepEqual(p,materialPixel(k,x,y));a.push(...p);}const b=Uint8Array.from(a);seen.add(digest(b));assert(new Set(a).size>10);}assert.equal(seen.size,16);});
@@ -13,5 +14,5 @@ test('32 perfiles artísticos corresponden a todos los tipos de combate',()=>ass
 test('32 mallas diferentes con geometría y materiales válidos en cuatro estados',()=>{const seen=new Set();for(const id of CREATURE_IDS){seen.add(digest(mesh(id,'patrol')));for(const mode of ['patrol','chase','windup','recover']){const m=mesh(id,mode,1,.7);assert(m.length>0&&m.length%27===0);for(let i=0;i<m.length;i+=9){assert(m.subarray(i,i+9).every(Number.isFinite));assert(Math.abs(Math.hypot(...m.subarray(i+3,i+6))-1)<1e-5);assert(m[i+1]>=0&&m[i+1]<3.4);assert(Number.isInteger(m[i+8])&&m[i+8]>=0&&m[i+8]<32);}}}assert.equal(seen.size,32);});
 test('orientación de los once modelos transforma correctamente la malla',()=>{for(const id of CREATURE_IDS){assert.notEqual(digest(mesh(id,'chase',1,0)),digest(mesh(id,'chase',1,Math.PI/2)));}});
 test('tres siluetas de arma distintas y punta progresivamente más larga',()=>{const shapes=[0,1,2].map(weaponShape);assert.equal(new Set(shapes.map(x=>JSON.stringify(x))).size,3);assert(Math.min(...shapes[0].map(p=>p[1]))>Math.min(...shapes[1].map(p=>p[1])));assert(Math.min(...shapes[1].map(p=>p[1]))>Math.min(...shapes[2].map(p=>p[1])));});
-test('dibujo de armas, guardia y ataque con pila de canvas equilibrada',()=>{for(const id of [0,1,2,99])for(const guard of [true,false]){let depth=0,paths=0;const g=new Proxy({save(){depth++},restore(){assert(depth>0);depth--},beginPath(){paths++}},{get:(o,k)=>o[k]??(()=>{})});drawWeapon(g,id,1,.5,guard);assert.equal(depth,0);assert(paths>8);}});
+test('dibujo de armas, guardia y ataque con pila de canvas equilibrada',()=>{for(const id of [...WEAPONS.keys(),99])for(const guard of [true,false]){let depth=0,paths=0;const g=new Proxy({save(){depth++},restore(){assert(depth>0);depth--},beginPath(){paths++}},{get:(o,k)=>o[k]??(()=>{})});drawWeapon(g,id,1,.5,guard);assert.equal(depth,0);assert(paths>8);}});
 console.log('6 pruebas de arte superadas');
