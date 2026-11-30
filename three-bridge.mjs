@@ -12,6 +12,12 @@ export function convertMesh(source, count=32){
  }
  return {position,normal,uv,groups:Array.from(counts,(n,i)=>({start:starts[i],count:n,materialIndex:i})).filter(g=>g.count)};
 }
+// Derived PBR fallback from the local atlas, not a replacement for authored textures.
+export function deriveSurfaceMaps(color,size,id){if(!Number.isInteger(size)||size<4||color.length!==size*size*4)throw Error('Superficie inválida');const normal=new Uint8Array(color.length),roughness=new Uint8Array(color.length),height=new Float32Array(size*size);const base=[.82,.83,.88,.69,.38,.42,.76,.95,.87,.79,.60,.24,.89,.55,.72,.68,.80,.62,.34,.45,.91,.72,.45,.30,.32,.94,.29,.88,.64,.91,.91,.82][id]??.8;
+ for(let i=0;i<height.length;i++)height[i]=(color[i*4]*.299+color[i*4+1]*.587+color[i*4+2]*.114)/255;
+ const h=(x,y)=>height[((y+size)%size)*size+(x+size)%size],strength=[7,11,15,23,24].includes(id)?.6:2;
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){const i=(y*size+x)*4,dx=(h(x-1,y)-h(x+1,y))*strength,dy=(h(x,y-1)-h(x,y+1))*strength,n=Math.hypot(dx,dy,1),v=Math.round(255*Math.max(.12,Math.min(.98,base+(h(x,y)-.5)*.12)));normal.set([Math.round(127.5*(dx/n+1)),Math.round(127.5*(dy/n+1)),Math.round(127.5*(1/n+1)),255],i);roughness.set([v,v,v,255],i);}
+ return {normal,roughness};}
 export function verticalFov(aspect){return 2*Math.atan(1/(1.55*aspect))*180/Math.PI;}
 export function facingYaw(angle){return Math.PI/2-angle;}
 export function animationRole(enemy){if(enemy.hitFlash>0)return 'hit';return ({windup:'attack',recover:'recover',stagger:'hit',chase:'walk',patrol:'walk',search:'walk'})[enemy.mode]??'idle';}

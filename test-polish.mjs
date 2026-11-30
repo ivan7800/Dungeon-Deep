@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {create} from './world.mjs';
-import {GRAPHICS,normalizeGraphics,writeSave,readSave,shouldAutosave,activeGamepad,gamepadEdges,SAVE_KEYS} from './polish.mjs';
+import {GRAPHICS,normalizeGraphics,writeSave,readSave,shouldAutosave,activeGamepad,gamepadEdges,SAVE_KEYS,swingDuration} from './polish.mjs';
 import {readFileSync,existsSync} from 'node:fs';
 import vm from 'node:vm';
 let n=0;function test(name,fn){fn();n++;console.log('OK '+name);}
@@ -34,4 +34,5 @@ test('limpieza de caché restringida al propio juego',()=>{assert.deepEqual(dele
 function req(url,method='GET',mode='cors'){let response;handlers.fetch({request:{url,method,mode},respondWith:p=>response=p});return response;}
 await req(scope,'GET','navigate');await req(scope+'game.js');
 test('offline raíz y módulos; no intercepta terceros ni otros métodos',()=>{assert.deepEqual(matched,[scope+'index.html',scope+'game.js']);assert.equal(req('https://else.test/game.js'),undefined);assert.equal(req(scope+'game.js','POST'),undefined);assert.equal(req(scope+'private.txt'),undefined);});
+test('duración visual de ataque respeta el peso y el golpe fuerte',()=>{assert(swingDuration({cooldown:1.05})>swingDuration({cooldown:.32}));assert(swingDuration({cooldown:.55},true)>swingDuration({cooldown:.55}));assert(swingDuration({cooldown:100})<=700);});
 console.log(`${n} pruebas de pulido superadas`);

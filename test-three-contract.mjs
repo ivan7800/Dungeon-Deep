@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {convertMesh,verticalFov,facingYaw,animationRole,entityKey} from './three-bridge.mjs';
+import {convertMesh,verticalFov,facingYaw,animationRole,entityKey,deriveSurfaceMaps} from './three-bridge.mjs';
 import {validateCatalog,inspectGLB,REQUIRED} from './asset-contract.mjs';
 import {create} from './world.mjs';
 import {world,objects,livingMesh} from './renderer.mjs';
@@ -21,4 +21,5 @@ test('conversión corrige winding sin perder atributos',()=>{const a=new Float32
 test('doce regiones: todas las mallas reales pasan al adaptador sin perder vértices',()=>{for(let i=0;i<12;i++){const s=create(i,false,false,true);for(const src of [world(s),objects(s),livingMesh(s)]){const d=convertMesh(src);assert.equal(d.position.length/3,src.length/9);assert.equal(d.groups.reduce((n,g)=>n+g.count,0),src.length/9);assert(d.position.every(Number.isFinite));assert(d.normal.every(Number.isFinite));}}});
 test('sustituir un jefe conserva su telégrafo y elimina solo su geometría',()=>{const s=create(0);const e=s.objects.find(o=>o.type==='b');e.kind='eyeking';e.phase=2;e.mode='windup';const subset={...s,objects:[e]};const all=objects(subset),warning=objects(subset,()=>true);assert(warning.length>0&&warning.length<all.length);assert.equal(objects({...subset,objects:[]}).length,0);});
 test('versión Three fijada y compilación no sustituye distribución clásica',()=>{const p=JSON.parse(readFileSync('package.json','utf8'));assert.equal(p.dependencies.three,'0.180.0');assert(readFileSync('build-three.mjs','utf8').includes("resolve('dist-three')"));assert(readFileSync('game.js','utf8').includes("from './renderer.mjs'"));});
+test('PBR derivado: determinista, normal unitaria y rugosidad de cada material',()=>{const size=8,b=new Uint8Array(size*size*4);for(let i=0;i<b.length;i+=4)b.set([i%255,i%255,i%255,255],i);const a=deriveSurfaceMaps(b,size,0),c=deriveSurfaceMaps(b,size,11);assert.deepEqual(a,deriveSurfaceMaps(b,size,0));assert.notDeepEqual(a.roughness,c.roughness);for(let i=0;i<a.normal.length;i+=4){const v=Array.from(a.normal.slice(i,i+3),x=>x/127.5-1);assert(Math.abs(Math.hypot(...v)-1)<.015);assert.equal(a.normal[i+3],255);}assert.throws(()=>deriveSurfaceMaps(b,4,0));});
 console.log(n+' pruebas de contrato Three superadas');

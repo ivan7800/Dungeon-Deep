@@ -2,6 +2,7 @@ import {loadState,migrateV6} from './save.mjs';
 export const SAVE_KEYS=Object.freeze({manual:'dungeon-deep-premium-manual',auto:'dungeon-deep-premium-auto',backup:'dungeon-deep-premium-backup',legacy:'dungeon-deep-v6'});
 export const OLD_SAVE_KEYS=Object.freeze({manual:'dungeon-deep-v7',auto:'dungeon-deep-auto-v1',backup:'dungeon-deep-backup-v1'});
 export const GRAPHICS=Object.freeze({low:[640,360,30],medium:[800,450,60],high:[1280,720,60]});
+export function swingDuration(weapon,heavy=false){return Math.round(Math.max(180,Math.min(700,(weapon?.cooldown??.55)*480+(heavy?100:0))));}
 export function normalizeGraphics(value){return Object.hasOwn(GRAPHICS,value)?value:'medium';}
 export function writeSave(storage,state,slot='manual'){
  if(!['manual','auto'].includes(slot))throw Error('Ranura inválida');
