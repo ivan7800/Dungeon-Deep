@@ -4,7 +4,7 @@ import {GLTFLoader} from './GLTFLoader.js';
 import {clone} from './SkeletonUtils.js';
 import {catalog} from './asset-catalog.mjs';
 import {convertMesh,verticalFov,facingYaw,animationRole,entityKey,deriveSurfaceMaps} from './three-bridge.mjs';
-import {world,objects,livingMesh,visibleLamps,realmMood} from './renderer.mjs';
+import {world,objects,livingMesh,visibleLamps,realmMood,visibleCamp} from './renderer.mjs';
 import {effectiveMap} from './doors.mjs';
 import {withinRenderRange} from './release.mjs';
 import {RESOURCE_TYPES,themeFor} from './regions.mjs';
@@ -38,7 +38,7 @@ export function makeRenderer(canvas){
   const staticObjects=s.objects.filter(e=>e.alive&&RESOURCE_TYPES.includes(e.type));const key=staticObjects.map(e=>`${e.type}:${e.x}:${e.y}`).join('|');if(key!==resourceKey||!resources.geometry.hasAttribute('position')){resourceKey=key;replace(resources,objects({...s,objects:staticObjects}));}
   const shown=s.objects.filter(e=>e.alive&&!RESOURCE_TYPES.includes(e.type)&&withinRenderRange(s,e));for(const it of instances.values())it.root.visible=false;const replaced=new Set(shown.filter(e=>TYPES[e.kind]&&instance(e,s,dt)));const d=objects({...s,objects:shown},e=>replaced.has(e)),p=livingMesh(s),both=new Float32Array(d.length+p.length);both.set(d);both.set(p,d.length);replace(dynamic,both);
   const dx=Math.cos(s.a),dz=Math.sin(s.a);camera.position.set(s.x,1.05,s.y);camera.lookAt(s.x+dx,1.05,s.y+dz);head.position.copy(camera.position);head.target.position.set(s.x+dx*4,.95,s.y+dz*4);head.target.updateMatrixWorld();const tint=themeFor(s).tint;ambient.color.setRGB(.4+tint[0]*.5,.4+tint[1]*.5,.4+tint[2]*.5);
-  const camp=s.objects.find(e=>e.type==='c');setLight(lights[0],camp?{x:camp.x,y:.45,z:camp.y}:null);lights[0].intensity=7+.75*Math.sin(s.time*9);const lamps=visibleLamps(s);setLight(lights[1],lamps[0]);setLight(lights[2],lamps[1]);
+  const camp=visibleCamp(s);setLight(lights[0],camp?{x:camp.x,y:.45,z:camp.y}:null);lights[0].intensity=7+.75*Math.sin(s.time*9);const lamps=visibleLamps(s);setLight(lights[1],lamps[0]);setLight(lights[2],lamps[1]);
   request('weapons',String(s.weapon));const item=loaded.get('weapons/'+s.weapon);if(viewId!==s.weapon||(!viewWeapon&&item)){if(viewWeapon)weaponScene.remove(viewWeapon);viewWeapon=null;viewId=s.weapon;if(item){viewWeapon=clone(item.g.scene);viewWeapon.scale.multiplyScalar(item.entry.scale);weaponScene.add(viewWeapon);}}
   renderer.clear();renderer.render(scene,camera);if(canvas.dataset.firstFrame!=='ok'&&renderer.info.render.calls>0){canvas.dataset.firstFrame='ok';canvas.dataset.drawCalls=String(renderer.info.render.calls);}if(viewWeapon&&item){const a=item.entry,move=Math.sin(s.time*5)*.009;viewWeapon.position.set(a.position[0]-(s.guard?.11:0),a.position[1]+move+(s.guard?.08:0),a.position[2]);viewWeapon.rotation.set(a.rotation[0]+(s.cooldown>0?Math.min(.6,s.cooldown)*.45:0),a.rotation[1],a.rotation[2]);renderer.clearDepth();renderer.render(weaponScene,weaponCamera);}
  }};
