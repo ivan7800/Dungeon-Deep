@@ -5,7 +5,7 @@ import {shortcut,effectiveMap} from './doors.mjs';
 import {clear,clearBody,nextStep,solid} from './combat.mjs';
 import {features,puzzleRecord} from './living.mjs';
 import {encodeSave,decodeSave} from './release.mjs';
-import {world,wallLights,visibleLamps,bone,objects,makeRenderer,thresholds,thresholdMesh,livingMesh} from './renderer.mjs';
+import {world,wallLights,visibleLamps,bone,objects,makeRenderer,thresholds,thresholdMesh,livingMesh,architectureMesh,attackArc} from './renderer.mjs';
 import {themeFor} from './regions.mjs';
 import {BOSSES} from './rpg.mjs';
 import {grant} from './survival.mjs';
@@ -30,4 +30,6 @@ test('umbrales integrados: doce puertas y ocho entradas de anexo, sin luminarias
 test('la puerta abierta deja libre el cuerpo y el vano cerrado cubre toda la cara',()=>{for(let i=0;i<12;i++){const s=create(i);for(const d of thresholds(s)){const H=levelsHeight(s),mesh=[];thresholdMesh(mesh,{...d,open:true},H);for(let j=0;j<mesh.length;j+=9){const side=d.axis==='x'?mesh[j+2]-d.y-.5:mesh[j]-d.x-.5;assert(mesh[j+1]>=H-.29-1e-6||Math.abs(side)>=.465-1e-6);}const closed=[];thresholdMesh(closed,{...d,open:false},H);for(const face of [-1,1]){const vertices=[];for(let j=0;j<closed.length;j+=9){const depth=d.axis==='x'?closed[j]-d.x-.5:closed[j+2]-d.y-.5;if(Math.abs(depth-face*.5)<1e-6&&closed[j+8]===3)vertices.push(closed.slice(j,j+3));}assert.equal(vertices.length,6);assert(vertices.some(v=>v[1]===0));assert(vertices.some(v=>Math.abs(v[1]-H)<1e-6));}}}});
 function levelsHeight(s){return themeFor(s).height;}
 test('regreso y avance son marcas transitables sin arcos superpuestos al sello',()=>{for(let i=1;i<12;i++){const s=create(i);s.archive={[i-1]:{}};s.x=1.5;s.y=1.5;const back=features(s).find(f=>f.id==='back');assert(back);s.objects=[];const m=livingMesh(s);assert(m.length>0);for(let j=1;j<m.length;j+=9){/* only the travel marker is near the start in this isolated state */if(Math.hypot(m[j-1]-back.x,m[j+1]-back.y)<.45)assert(m[j]<.03);}}});
+test('arquitectura de los doce reinos: sólo techo o incrustaciones de suelo',()=>{for(let i=0;i<12;i++){const s=create(i),m=architectureMesh(s),H=themeFor(s).height;assert(m.length>0&&m.length%27===0);for(let j=0;j<m.length;j+=9){assert(m.slice(j,j+9).every(Number.isFinite));assert(m[j+1]<.02||m[j+1]>=H-.281);}}});
+test('aviso dirigido no atraviesa muros',()=>{const s=create();s.map=['#####','#...#','#.#.#','#...#','#####'];const e={x:1.5,y:1.5,facing:0},m=[];attackArc(m,s,e,{style:'cleave',range:1.2});assert(m.length>0);for(let j=0;j<m.length;j+=9)assert(!wall(s,m[j],m[j+2]));});
 console.log(`${n} pruebas específicas Definitive superadas`);

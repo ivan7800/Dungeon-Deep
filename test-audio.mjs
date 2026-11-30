@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {DungeonAudio,THEMES,BOSS_MOTIFS,normalizeAudio,spatial,mood,hz} from './audio.mjs';
+import {DungeonAudio,weaponSound,THEMES,BOSS_MOTIFS,normalizeAudio,spatial,mood,hz} from './audio.mjs';
 import {create} from './world.mjs';
 let n=0;function test(name,fn){fn();console.log(`ok ${++n} - ${name}`);}
 class Param{value=0;setTargetAtTime(v){this.value=v;}setValueAtTime(v){this.value=v;}linearRampToValueAtTime(v){this.value=v;}exponentialRampToValueAtTime(v){assert(v>0);this.value=v;}}
@@ -22,4 +22,5 @@ test('reanudar no acumula notas atrasadas',()=>{const before=calls.length;ctx.cu
 test('límite de voces y liberación',()=>{for(let i=0;i<100;i++)audio.event('attack');assert(audio.voices.size<=48);for(const v of [...audio.voices])v.onended();assert.equal(audio.voices.size,0);});
 test('audio no disponible no bloquea juego',()=>{assert.equal(new DungeonAudio(undefined,()=>{throw Error('sin audio')}).ctx,null);});
 const unavailable=new DungeonAudio(undefined,()=>{throw Error('sin audio');});assert.equal(await unavailable.unlock(),false);unavailable.update(s,.05,true);
+test('familias y golpes fuertes tienen envolventes distintas',()=>{assert.notDeepEqual(weaponSound({family:'dagger',cost:9}),weaponSound({family:'hammer',cost:34}));assert(weaponSound({family:'sword',cost:15},true)[2]>weaponSound({family:'sword',cost:15})[2]);});
 console.log(`${n} pruebas de audio superadas (contexto simulado; no salida acústica).`);
