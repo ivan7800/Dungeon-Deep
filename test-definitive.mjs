@@ -5,7 +5,7 @@ import {shortcut,effectiveMap} from './doors.mjs';
 import {clear,clearBody,nextStep,solid} from './combat.mjs';
 import {features,puzzleRecord} from './living.mjs';
 import {encodeSave,decodeSave} from './release.mjs';
-import {world,wallLights,visibleLamps,bone,objects,makeRenderer,thresholds,thresholdMesh,livingMesh,architectureMesh,attackArc} from './renderer.mjs';
+import {world,wallLights,visibleLamps,bone,objects,makeRenderer,thresholds,thresholdMesh,livingMesh,architectureMesh,attackArc,roomLandmark,roomMesh} from './renderer.mjs';
 import {themeFor} from './regions.mjs';
 import {BOSSES} from './rpg.mjs';
 import {grant} from './survival.mjs';
@@ -32,4 +32,5 @@ function levelsHeight(s){return themeFor(s).height;}
 test('regreso y avance son marcas transitables sin arcos superpuestos al sello',()=>{for(let i=1;i<12;i++){const s=create(i);s.archive={[i-1]:{}};s.x=1.5;s.y=1.5;const back=features(s).find(f=>f.id==='back');assert(back);s.objects=[];const m=livingMesh(s);assert(m.length>0);for(let j=1;j<m.length;j+=9){/* only the travel marker is near the start in this isolated state */if(Math.hypot(m[j-1]-back.x,m[j+1]-back.y)<.45)assert(m[j]<.03);}}});
 test('arquitectura de los doce reinos: sólo techo o incrustaciones de suelo',()=>{for(let i=0;i<12;i++){const s=create(i),m=architectureMesh(s),H=themeFor(s).height;assert(m.length>0&&m.length%27===0);for(let j=0;j<m.length;j+=9){assert(m.slice(j,j+9).every(Number.isFinite));assert(m[j+1]<.02||m[j+1]>=H-.281);}}});
 test('aviso dirigido no atraviesa muros',()=>{const s=create();s.map=['#####','#...#','#.#.#','#...#','#####'];const e={x:1.5,y:1.5,facing:0},m=[];attackArc(m,s,e,{style:'cleave',range:1.2});assert(m.length>0);for(let j=0;j<m.length;j+=9)assert(!wall(s,m[j],m[j+2]));});
+test('doce salas artesanales tienen nombres únicos y geometría sobre celdas libres',()=>{const names=new Set();for(let i=0;i<12;i++){const s=create(i),r=roomLandmark(s),m=roomMesh(s);assert(r);names.add(r.name);assert(m.length>0&&m.length%27===0);for(let j=0;j<m.length;j+=9){assert(!wall(s,m[j],m[j+2]));assert(m[j+1]>=themeFor(s).height-.211&&m[j+1]<themeFor(s).height);}}assert.equal(names.size,12);});
 console.log(`${n} pruebas específicas Definitive superadas`);

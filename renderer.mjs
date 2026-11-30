@@ -57,10 +57,32 @@ export function doorMesh(out,s){for(const d of thresholds(s))thresholdMesh(out,d
 function shallowRelief(out,start,axis,plane){for(let i=start;i<out.length;i+=9){out[i+axis]=plane+(out[i+axis]-plane)*.48;out[i+3+axis]/=.48;const n=Math.hypot(out[i+3],out[i+4],out[i+5]);for(let k=3;k<6;k++)out[i+k]/=n;}}
 // Ceiling structures and seal inlays are attached to the authored map.
 const REGION_MARKS=[[5,3],[8,4],[9,15],[3,10],[11,5],[12,3],[13,6],[14,26],[8,19],[11,15],[15,26],[14,5]];
+// Hand-placed rooms on the existing campaign, not randomly selected rectangles.
+const ROOM_PLANS=[
+ ['Nave de los votos',13,6,3,5,'vault'],['Cámara funeraria',13,7,3,2,'ossuary'],['Vivero de la madre',13,8,5,4,'roots'],['Galería de la forja',13,7,5,3,'beams'],['Atrio de las aguas',7,9,5,3,'waves'],['Sala de los nombres',14,8,4,4,'shelves'],['Nave del santo',12,8,5,4,'ribs'],['Garganta interior',10,7,3,5,'eye'],['Cámara de campanas',11,10,5,2,'bells'],['Cámara de mareas',13,7,5,5,'tide'],['Salón de los espejos',13,8,5,4,'crystal'],['Sala del meridiano',13,8,5,4,'orbits']
+];
+export function roomLandmark(s){const p=ROOM_PLANS[s.level];if(!p)return null;const [name,x,z,w,d,style]=p;if(!Array.from({length:d},(_,j)=>s.map[z+j]?.slice(x,x+w)==='.'.repeat(w)).every(Boolean))return null;return {name,x,z,w,d,style};}
+export function roomMesh(s){const room=roomLandmark(s),out=[];if(!room)return out;const {x,z,w,d,style}=room,H=themeFor(s).height,[main,trim]=REGION_MARKS[s.level],cx=x+w/2,cz=z+d/2,rx=w/2-.16,rz=d/2-.16;
+ const line=(a,b,m=main,th=.10)=>{const ax=cx+a[0]*rx,az=cz+a[1]*rz,bx=cx+b[0]*rx,bz=cz+b[1]*rz;const len=Math.hypot(bx-ax,bz-az);if(len<.02)return;box(out,(ax+bx)/2,H-.21,(az+bz)/2,len,.15,th,m,Math.atan2(bz-az,bx-ax));};
+ const ring=(sx,sz,m,rot=0,n=12)=>{for(let i=0;i<n;i++){const a=i*2*Math.PI/n+rot,b=(i+1)*2*Math.PI/n+rot;line([Math.cos(a)*sx,Math.sin(a)*sz],[Math.cos(b)*sx,Math.sin(b)*sz],m,.075);}};
+ const spokes=(n,m,rad=.85)=>{for(let i=0;i<n;i++){const a=i*2*Math.PI/n;line([0,0],[Math.cos(a)*rad,Math.sin(a)*rad],m,.07);}};
+ if(style==='vault'){for(const k of [-.7,0,.7])line([-1,k],[1,k]);line([-1,-1],[1,1],trim);line([-1,1],[1,-1],trim);}
+ else if(style==='ossuary'){for(const k of [-.75,-.25,.25,.75])line([k,-1],[k,1]);line([-1,0],[1,0],trim);}
+ else if(style==='roots'){for(let i=0;i<5;i++){const t=-.85+i*.42;line([t,-1],[t*.3,-.25]);line([t*.3,-.25],[-t*.3,.25],trim);line([-t*.3,.25],[-t,1]);}}
+ else if(style==='beams'){for(const k of [-.8,-.4,0,.4,.8])line([k,-1],[k,1],main,.18);for(const k of [-.65,.65])line([-1,k],[1,k],trim,.14);}
+ else if(style==='waves'||style==='tide'){const n=style==='waves'?3:5;for(let j=0;j<n;j++){const v=-.7+j*1.4/(n-1);for(let i=0;i<8;i++){const a=-1+i*.25,b=a+.25;line([a,v+.12*Math.sin(a*Math.PI*2)],[b,v+.12*Math.sin(b*Math.PI*2)],j%2?trim:main,.09);}}}
+ else if(style==='shelves'){for(const k of [-.8,-.4,0,.4,.8])line([-1,k],[1,k],main,.15);for(const k of [-.85,.85])line([k,-1],[k,1],trim);}
+ else if(style==='ribs'){for(const k of [-.8,-.4,0,.4,.8]){line([-1,k],[0,k+.12],main,.16);line([0,k+.12],[1,k],trim,.16);}line([0,-1],[0,1],main,.12);}
+ else if(style==='eye'){ring(.9,.65,trim);ring(.32,.43,main,Math.PI/8,8);line([-1,0],[-.35,0],trim);line([.35,0],[1,0],trim);}
+ else if(style==='bells'){for(const k of [-.65,0,.65]){line([k-.15,-1],[k,.35],main,.10);line([k+.15,-1],[k,.35],main,.10);line([k-.19,.35],[k+.19,.35],trim,.15);}}
+ else if(style==='crystal'){ring(.95,.90,trim,Math.PI/4,4);ring(.45,.45,main,0,4);spokes(8,trim);}
+ else if(style==='orbits'){ring(.9,.9,main);ring(.58,.58,trim,Math.PI/12);ring(.25,.25,main,0,8);spokes(8,trim);}
+ return out;
+}
 export function architectureMesh(s){const out=[],map=effectiveMap(s),H=themeFor(s).height,gates=thresholds(s),[main,trim]=REGION_MARKS[s.level]??REGION_MARKS[0];
  for(let z=1;z<map.length-1;z++)for(let x=1;x<map[z].length-1;x++){if(map[z][x]!=='.'||atThreshold(gates,x,z))continue;const ew=map[z][x-1]==='#'&&map[z][x+1]==='#',ns=map[z-1][x]==='#'&&map[z+1][x]==='#';if(ew===ns||(x+z+s.level)%3!==0)continue;const a=ew?0:Math.PI/2;box(out,x+.5,H-.22,z+.5,1,.18,.13,main,a);for(const d of [-.36,.36])box(out,x+.5+Math.cos(a)*d,H-.28,z+.5+Math.sin(a)*d,.14,.12,.19,trim,a);}
  const seal=s.objects.find(e=>e.type==='D');if(seal){const x=seal.x,z=seal.y;for(let j=0;j<4;j++){const a=j*Math.PI/2+s.level*Math.PI/12;box(out,x+Math.cos(a)*.28,.006,z+Math.sin(a)*.28,.16,.009,.055,trim,a);}for(let j=0;j<3+s.level%4;j++){const a=j*2*Math.PI/(3+s.level%4);box(out,x+Math.cos(a)*.39,.006,z+Math.sin(a)*.39,.09,.009,.035,main,a);}}
- return out;
+ for(const v of roomMesh(s))out.push(v);return out;
 }
 export function world(s){const o=[],theme=themeFor(s),H=theme.height,map=effectiveMap(s),gates=thresholds(s);for(let z=0;z<map.length;z++)for(let x=0;x<map[z].length;x++){if(map[z][x]!=='.')continue;const tile=terrainAt(s,x,z),floor=tile==='~'?11:tile==='^'?13:theme.floor;quad(o,[x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1],[0,1,0],floor);quad(o,[x,H,z+1],[x+1,H,z+1],[x+1,H,z],[x,H,z],[0,-1,0],theme.ceiling);if(tile==='^'){for(let j=0;j<4;j++)box(o,x+.22+j*.17,.012,z+.5,.09,.06,.09,15);}
 for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){if(map[z+dz]?.[x+dx]==='.')continue;if(atThreshold(gates,x+dx,z+dz))continue;const ax=x+(dx>0?1:0),az=z+(dz>0?1:0),cx=dx?ax-dx*.055:x+.5,cz=dz?az-dz*.055:z+.5;const B=(side,y,w,h,depth,m)=>box(o,cx+(dx?0:side),y,cz+(dx?side:0),dx?depth:w,h,dx?w:depth,m);if(dx)quad(o,[ax,0,z],[ax,0,z+1],[ax,H,z+1],[ax,H,z],[-dx,0,0],theme.wall,1,2);else quad(o,[x,0,az],[x+1,0,az],[x+1,H,az],[x,H,az],[0,0,-dz],theme.wall,1,2);if(atThreshold(gates,x,z))continue;const reliefStart=o.length,axis=dx?0:2,plane=dx?ax:az;B(0,0,1,.13,.10,31);B(0,H-.12,1,.12,.10,31);

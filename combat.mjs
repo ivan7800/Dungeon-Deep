@@ -14,7 +14,7 @@ export const TYPES=Object.freeze({
  ...Object.fromEntries(BOSSES.map(b=>[b.id,b]))
 });
 // One profile supplies the AI, hit resolution and visual warnings; no divergent attack radius.
-const SECOND_PHASE={eyeking:{style:'pulse',range:2.7,pattern:'Corona de miradas'},leviathan:{style:'pulse',range:2.8,pattern:'Marea de recuerdos'},glassqueen:{style:'mark',range:4,pattern:'Esquirla de despedida'},astronomer:{style:'pulse',range:3.1,pattern:'Órbita quebrada'},boss:{style:'pulse',range:2.5,pattern:'Onda del abismo'}};
+const SECOND_PHASE={abbot:{range:1.85,pattern:'Vísperas sin rostro'},saltking:{range:2.45,pattern:'Corona de sal'},rootmother:{range:4.4,pattern:'Enjambre de raíces'},colossus:{range:1.75,pattern:'Hundimiento de la forja'},drownedking:{range:3.35,pattern:'Resaca funeraria'},scribe:{range:5.15,pattern:'Último nombre'},fleshsaint:{range:1.75,pattern:'Comunión de carne'},eyeking:{style:'pulse',range:2.7,pattern:'Corona de miradas'},leviathan:{style:'pulse',range:2.8,pattern:'Marea de recuerdos'},glassqueen:{style:'mark',range:4,pattern:'Esquirla de despedida'},astronomer:{style:'pulse',range:3.1,pattern:'Órbita quebrada'},boss:{style:'pulse',range:2.5,pattern:'Onda del abismo'}};
 export function attackProfile(o){const p=TYPES[o.kind];return p&&o.phase===2&&SECOND_PHASE[o.kind]?{...p,...SECOND_PHASE[o.kind]}:p;}
 export const isEnemy=o=>o.type==='m'||o.type==='b';
 export const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);

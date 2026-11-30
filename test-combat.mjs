@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {create,action,move,tick} from './world.mjs';
-import {initEnemy,initCombat,combatTick,guard,dodge,nextStep,clear,migrate,TYPES,patrolRoute,clearBody} from './combat.mjs';
+import {initEnemy,initCombat,combatTick,guard,dodge,nextStep,clear,migrate,TYPES,patrolRoute,clearBody,attackProfile} from './combat.mjs';
 let count=0;function test(name,fn){fn();count++;console.log('OK '+name);}
 function arena(kind='sentinel'){let s=create();s.map=['########','#......#','#......#','#......#','#......#','########'];s.x=2.5;s.y=2.5;s.a=0;s.objects=[initEnemy({type:kind==='boss'?'b':'m',x:3.45,y:2.5,alive:true},kind)];return [s,s.objects[0]];}
 test('perfiles y asignación de tipos',()=>{assert.equal(new Set([0,1,2,3,4,5,6,7].flatMap(i=>create(i).objects.map(o=>o.kind).filter(Boolean))).size,11);assert.equal(Object.keys(TYPES).length,32);});
@@ -24,4 +24,5 @@ test('recompensa de muerte solo una vez',()=>{let [s,o]=arena();o.hp=1;action(s,
 test('enemigo no atraviesa jugador ni otro enemigo',()=>{let [s,o]=arena();s.objects.push(initEnemy({type:'m',x:4.5,y:2.5,alive:true},'brute'));for(let i=0;i<100;i++){s.hp=100;combatTick(s,.04);}assert(Math.hypot(o.x-s.x,o.y-s.y)>.39);assert(Math.hypot(o.x-s.objects[1].x,o.y-s.objects[1].y)>.37);});
 test('rotura de guardia impide reactivación inmediata',()=>{let [s,o]=arena();s.stamina=9;guard(s,true);o.mode='windup';o.timer=.04;o.facing=Math.PI;combatTick(s,.08);assert(s.guardLock>0);assert.equal(s.guard,false);s.stamina=50;guard(s,true);assert.equal(s.guard,false);});
 test('rutas locales conectadas y válidas en los doce reinos',()=>{for(let i=0;i<12;i++){const s=create(i);for(const o of s.objects.filter(e=>e.kind)){const route=patrolRoute(s,o);assert(route.length>=1);assert.strictEqual(patrolRoute(s,o),route);for(const t of route){assert(clearBody(s,t,t));assert(nextStep(s,o,t));}}}});
+test('los doce jefes anuncian una segunda fase propia',()=>{const patterns=new Set();for(let i=0;i<12;i++){const s=create(i),o=s.objects.find(e=>e.type==='b'),first=attackProfile(o);o.phase=2;const second=attackProfile(o);assert.notEqual(first.pattern,second.pattern);assert.notEqual(first.range,second.range);patterns.add(second.pattern);}assert.equal(patterns.size,12);});
 console.log(`${count} pruebas de combate superadas`);
