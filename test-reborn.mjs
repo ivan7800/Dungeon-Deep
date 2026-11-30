@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {atlasRGBA,SURFACES,TILE,COLS,ROWS,ATLAS_WIDTH,ATLAS_HEIGHT,creatureSurface} from './reborn-materials.mjs';
+import {atlasRGBA,SURFACES,TILE,COLS,ROWS,ATLAS_WIDTH,ATLAS_HEIGHT,creatureSurface,surfaceFields,proceduralMaps} from './reborn-materials.mjs';
 import {world,objects} from './renderer.mjs';
 import {create} from './world.mjs';
 import {CREATURE_IDS} from './art.mjs';
@@ -12,4 +12,5 @@ test('las 32 criaturas usan materiales específicos en lugar de mampostería',()
 test('presupuesto geométrico estático de 110.000 triángulos por región',()=>{for(let i=0;i<12;i++){const m=world(create(i));assert(m.length/27<110000,`${i}: ${m.length/27}`);}});
 test('cuatro jefes remodelados poseen mallas distintas y animación de ataque',()=>{for(let i=8;i<12;i++){const s=create(i),e=s.objects.find(o=>o.type==='b');s.objects=[e];e.mode='chase';const a=objects(s);e.mode='windup';s.time=.7;const b=objects(s);assert(a.length>0&&b.length>0);assert.notDeepEqual(a,b);assert(b.every(Number.isFinite));}});
 test('los módulos gráficos y la versión están incluidos en la caché',()=>{const sw=readFileSync('sw.js','utf8');for(const f of ['reborn-materials.mjs','reborn-models.mjs'])assert(sw.includes(`'${f}'`));assert(sw.includes(RELEASE));});
+test('28 materiales procedurales periódicos, canales PBR independientes y reproducibles',()=>{for(let k=4;k<32;k++){for(const t of [0,.125,.375,.625,.875]){assert.deepEqual(surfaceFields(k,0,t),surfaceFields(k,1,t));assert.deepEqual(surfaceFields(k,t,0),surfaceFields(k,t,1));}const a=proceduralMaps(k,32),b=proceduralMaps(k,32);assert.deepEqual(a,b);assert.equal(a.normal.length,4096);assert(new Set(a.roughness.filter((_,i)=>i%4===0)).size>1);for(let i=0;i<a.normal.length;i+=4){assert(Math.abs(Math.hypot(...Array.from(a.normal.slice(i,i+3),x=>x/127.5-1))-1)<.015);assert.equal(a.normal[i+3],255);assert.equal(a.roughness[i+3],255);}}assert.throws(()=>proceduralMaps(32));});
 console.log(`${n} pruebas específicas Reborn superadas`);
