@@ -22,3 +22,7 @@ export function verticalFov(aspect){return 2*Math.atan(1/(1.55*aspect))*180/Math
 export function facingYaw(angle){return Math.PI/2-angle;}
 export function animationRole(enemy){if(enemy.hitFlash>0)return 'hit';return ({windup:'attack',recover:'recover',stagger:'hit',chase:'walk',patrol:'walk',search:'walk'})[enemy.mode]??'idle';}
 export function entityKey(s,e){return `${s.level}:${e.kind}:${e.homeX}:${e.homeY}`;}
+
+// Pure first-person weapon pose. A swing is driven only by accepted physical attacks.
+export function weaponPose(entry,family,{swing=0,heavy=false,guard=false,time=0,reduced=false}={}){const p=Math.max(0,Math.min(1,Number.isFinite(swing)?swing:0)),wave=Math.sin(Math.PI*p)*(heavy?1.18:1)*(reduced?.40:1),thrust=['dagger','rapier','spear','trident','knife'].includes(family),impact=['axe','mace','hammer','greatsword','scythe','sickle'].includes(family),bob=reduced?0:Math.sin(time*5)*.009;
+ const pos=entry.position.slice(),rot=entry.rotation.slice();pos[1]+=bob;if(guard){pos[0]-=.12;pos[1]+=.08;rot[2]+=.80;}else if(thrust){pos[2]-=.26*wave;pos[0]-=.07*wave;rot[0]-=.20*wave;}else if(impact){pos[1]+=.06*wave;rot[0]+=.65*wave;rot[2]-=.70*wave;}else{pos[0]-=.11*wave;rot[0]+=.24*wave;rot[2]-=.82*wave;}return {position:pos,rotation:rot};}

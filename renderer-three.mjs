@@ -3,13 +3,14 @@ import * as T from './three.module.min.js';
 import {GLTFLoader} from './GLTFLoader.js';
 import {clone} from './SkeletonUtils.js';
 import {catalog} from './asset-catalog.mjs';
-import {convertMesh,verticalFov,facingYaw,animationRole,entityKey,deriveSurfaceMaps} from './three-bridge.mjs';
+import {convertMesh,verticalFov,facingYaw,animationRole,entityKey,deriveSurfaceMaps,weaponPose} from './three-bridge.mjs';
 import {world,objects,livingMesh,visibleLamps,realmMood,visibleCamp} from './renderer.mjs';
 import {effectiveMap} from './doors.mjs';
 import {withinRenderRange} from './release.mjs';
 import {RESOURCE_TYPES,themeFor} from './regions.mjs';
 import {atlasRGBA,TILE,COLS,ATLAS_WIDTH,SURFACES,proceduralMaps} from './reborn-materials.mjs';
 import {TYPES} from './combat.mjs';
+import {WEAPONS} from './arsenal.mjs';
 const assetURL=name=>new URL('assets-3d/'+name,import.meta.url).href;
 function asGeometry(data){const d=convertMesh(data),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(d.position,3));g.setAttribute('normal',new T.BufferAttribute(d.normal,3));g.setAttribute('uv',new T.BufferAttribute(d.uv,2));for(const q of d.groups)g.addGroup(q.start,q.count,q.materialIndex);return g;}
 function textureFromAtlas(id){const atlas=atlasRGBA(),b=new Uint8Array(TILE*TILE*4);for(let y=0;y<TILE;y++){const start=((Math.floor(id/COLS)*TILE+y)*ATLAS_WIDTH+(id%COLS)*TILE)*4;b.set(atlas.subarray(start,start+TILE*4),y*TILE*4);}const tex=new T.DataTexture(b,TILE,TILE,T.RGBAFormat);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;return tex;}
@@ -31,7 +32,7 @@ export function makeRenderer(canvas){
   it.root.visible=true;it.root.position.set(e.x,0,e.y);it.root.rotation.y=facingYaw(Number.isFinite(e.facing)?e.facing:Math.atan2(s.y-e.y,s.x-e.x))+(a.entry.yaw??0);const role=animationRole(e),clip=it.clips.find(c=>c.name===(it.roles[role]??it.roles.idle))??it.clips[0];if(clip&&it.current?.getClip()!==clip){const next=it.mixer.clipAction(clip);next.reset().setLoop(role==='attack'||role==='hit'?T.LoopOnce:T.LoopRepeat,role==='attack'||role==='hit'?1:Infinity);next.clampWhenFinished=true;next.play();if(it.current)next.crossFadeFrom(it.current,.12,false);it.current=next;}it.mixer.update(dt);return true;}
  function replace(m,data){const g=asGeometry(data);m.geometry.dispose();m.geometry=g;}
  function setLight(light,p){light.visible=!!p;if(p)light.position.set(p.x,p.y,p.z);}
- return {hasWeapon:s=>viewId===s.weapon&&!!viewWeapon,error:()=>renderer.getContext().getError(),render(s){
+ return {hasWeapon:s=>viewId===s.weapon&&!!viewWeapon,error:()=>renderer.getContext().getError(),render(s,visual={}){
   const w=canvas.width,h=canvas.height;if(w!==lastWidth||h!==lastHeight){renderer.setSize(w,h,false);camera.aspect=weaponCamera.aspect=w/h;camera.fov=verticalFov(w/h);camera.updateProjectionMatrix();weaponCamera.updateProjectionMatrix();lastWidth=w;lastHeight=h;}
   const dt=lastLevel===s.level?Math.min(.1,Math.max(0,s.time-lastTime)):0;lastTime=s.time;lastLevel=s.level;
   const active=effectiveMap(s);if(active!==previousMap){const mood=realmMood(s);scene.background.setRGB(...mood.fog);scene.fog.color.setRGB(...mood.fog);scene.fog.density=mood.density*.78;for(const light of lights.slice(1))light.color.setRGB(...mood.lamp);previousMap=active;resourceKey='';replace(terrain,world(s));for(const it of instances.values()){it.mixer.stopAllAction();it.mixer.uncacheRoot(it.model);scene.remove(it.root);}instances.clear();}
@@ -40,6 +41,6 @@ export function makeRenderer(canvas){
   const dx=Math.cos(s.a),dz=Math.sin(s.a);camera.position.set(s.x,1.05,s.y);camera.lookAt(s.x+dx,1.05,s.y+dz);head.position.copy(camera.position);head.target.position.set(s.x+dx*4,.95,s.y+dz*4);head.target.updateMatrixWorld();const tint=themeFor(s).tint;ambient.color.setRGB(.4+tint[0]*.5,.4+tint[1]*.5,.4+tint[2]*.5);
   const camp=visibleCamp(s);setLight(lights[0],camp?{x:camp.x,y:.45,z:camp.y}:null);lights[0].intensity=7+.75*Math.sin(s.time*9);const lamps=visibleLamps(s);setLight(lights[1],lamps[0]);setLight(lights[2],lamps[1]);
   request('weapons',String(s.weapon));const item=loaded.get('weapons/'+s.weapon);if(viewId!==s.weapon||(!viewWeapon&&item)){if(viewWeapon)weaponScene.remove(viewWeapon);viewWeapon=null;viewId=s.weapon;if(item){viewWeapon=clone(item.g.scene);viewWeapon.scale.multiplyScalar(item.entry.scale);weaponScene.add(viewWeapon);}}
-  renderer.clear();renderer.render(scene,camera);if(canvas.dataset.firstFrame!=='ok'&&renderer.info.render.calls>0){canvas.dataset.firstFrame='ok';canvas.dataset.drawCalls=String(renderer.info.render.calls);}if(viewWeapon&&item){const a=item.entry,move=Math.sin(s.time*5)*.009;viewWeapon.position.set(a.position[0]-(s.guard?.11:0),a.position[1]+move+(s.guard?.08:0),a.position[2]);viewWeapon.rotation.set(a.rotation[0]+(s.cooldown>0?Math.min(.6,s.cooldown)*.45:0),a.rotation[1],a.rotation[2]);renderer.clearDepth();renderer.render(weaponScene,weaponCamera);}
+  renderer.clear();renderer.render(scene,camera);if(canvas.dataset.firstFrame!=='ok'&&renderer.info.render.calls>0){canvas.dataset.firstFrame='ok';canvas.dataset.drawCalls=String(renderer.info.render.calls);}if(viewWeapon&&item){const family=WEAPONS[s.weapon]?.family,pose=weaponPose(item.entry,family,{...visual,time:s.time,guard:s.guard});viewWeapon.position.set(...pose.position);viewWeapon.rotation.set(...pose.rotation);renderer.clearDepth();renderer.render(weaponScene,weaponCamera);}
  }};
 }
