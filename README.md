@@ -1,6 +1,10 @@
 # Dungeon Deep 6.0 — Web Edition RC1
 
-Edición para GitHub Pages de Dungeon Deep. El juego es HTML/JavaScript estático, sin backend. Conserva los 12 reinos, campaña clásica, 4 finales, 32 criaturas/jefes, 19 armas, economía, combate, audio y guardado v7. **No es una actualización artística:** mantiene los recursos de 5.2.1.
+Edición para GitHub Pages de Dungeon Deep. El juego es HTML/JavaScript estático, sin backend. Conserva los 12 reinos, campaña clásica, 4 finales, 32 criaturas/jefes, 19 armas, economía, combate, audio y guardado v7. Mantiene los recursos originales de 5.2.1 y añade mejoras de arquitectura, patrullas, jefes, respuesta de armas y materiales derivados. No constituye una renovación completa de modelos 3D.
+
+**Jugar online:** https://ivan7800.github.io/Dungeon-Deep/
+
+Consulta [QA-ARCHITECTURE.md](QA-ARCHITECTURE.md) para los cambios recientes y sus límites.
 
 ## Jugar localmente
 

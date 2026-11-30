@@ -1,3 +1,12 @@
+# 6.0 Web Edition RC1 — Architecture and combat pass
+
+- Doce estancias de identidad fija, estructura superior y marcas de sello.
+- Patrullas sobre celdas conectadas y recuperación de bloqueos.
+- Avisos direccionales, perfiles de segunda fase de los doce jefes y respuesta de armas por familia/peso.
+- Mapas de relieve y rugosidad derivados en Three.js, leyenda del mapa y respeto parcial de reducción de movimiento.
+- Pruebas de geometría, rutas, fases, audio y guardados ampliadas. Ver QA-ARCHITECTURE.md.
+- Sin cambio de mapas base ni de esquema de guardado; sin incorporar los modelos GLB ni los materiales de catálogo pendientes.
+
 # 5.2.1 — Graphics Preflight
 
 - Preparación oficial Three.js r180 desde npm o tarball local.
