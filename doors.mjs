@@ -18,6 +18,9 @@ const LORE=[
 ];
 export const shortcutLore=s=>shortcut(s)?LORE[s.level]:null;
 export function shortcut(s){const d=DOORS[s.level],m=s.map;if(!d||!m||m.length!==levels[s.level].map.length)return null;const [x,y,axis]=d;if(m[y]?.[x]!=='#')return null;const dx=axis==='x'?1:0,dy=axis==='z'?1:0;if(m[y-dy]?.[x-dx]!=='.'||m[y+dy]?.[x+dx]!=='.')return null;return {x,y,axis,open:s.living?.[s.level]?.stage===2};}
+// Fixed secondary passages: preserve the historical map in saves, project its new architecture.
+const ARCHES=[[10,4,'x'],[6,3,'x'],[11,7,'z'],[10,2,'x'],[7,8,'z'],[9,3,'x'],[7,6,'x'],[7,9,'x'],[4,5,'x'],[9,2,'x'],[8,5,'z'],[7,8,'x']];
+export function permanentArch(s){const p=ARCHES[s.level],m=s.map,plan=levels[s.level]?.map;if(!p||!m||m.length!==plan?.length||m[0]?.length!==plan[0].length)return null;const [x,y,axis]=p,dx=axis==='x'?1:0,dy=axis==='z'?1:0;if(m[y]?.[x]!=='#'||m[y-dy]?.[x-dx]!=='.'||m[y+dy]?.[x+dx]!=='.'||m[y-dx]?.[x-dy]!=='#'||m[y+dx]?.[x+dy]!=='#')return null;return {x,y,axis,open:true,kind:'arch'};}
 const cache=new WeakMap();
-export function effectiveMap(s){const d=shortcut(s);if(!d?.open)return s.map;let entry=cache.get(s.map);if(!entry||entry.level!==s.level){const map=s.map.slice();map[d.y]=map[d.y].slice(0,d.x)+'.'+map[d.y].slice(d.x+1);entry={level:s.level,map};cache.set(s.map,entry);}return entry.map;}
-export function solidAt(s,x,y){const ix=Math.floor(x),iy=Math.floor(y);if(s.map[iy]?.[ix]==='.')return false;if(s.living?.[s.level]?.stage!==2)return true;const d=shortcut(s);return !(d?.open&&d.x===ix&&d.y===iy);}
+export function effectiveMap(s){const d=shortcut(s),a=permanentArch(s);if(!a&&!d?.open)return s.map;let entry=cache.get(s.map);if(!entry||entry.level!==s.level){entry={level:s.level,closed:null,open:null};cache.set(s.map,entry);}const key=d?.open?'open':'closed';if(!entry[key]){const map=s.map.slice();for(const p of [a,d?.open?d:null])if(p)map[p.y]=map[p.y].slice(0,p.x)+'.'+map[p.y].slice(p.x+1);entry[key]=map;}return entry[key];}
+export function solidAt(s,x,y){const ix=Math.floor(x),iy=Math.floor(y);if(s.map[iy]?.[ix]==='.')return false;const a=permanentArch(s);if(a&&a.x===ix&&a.y===iy)return false;if(s.living?.[s.level]?.stage!==2)return true;const d=shortcut(s);return !(d?.open&&d.x===ix&&d.y===iy);}

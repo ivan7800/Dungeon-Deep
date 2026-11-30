@@ -1,6 +1,7 @@
 // Original procedural score and sound design. No external samples or network.
 import {clear,isEnemy} from './combat.mjs';
-import {terrainAt} from './regions.mjs';
+import {terrainAt,themeFor} from './regions.mjs';
+import {solidAt} from './doors.mjs';
 export const THEMES=[
  {root:50,notes:[0,7,3,10,0,5,3,7],beat:.86,texture:700,decay:2.1,accent:'bell'},
  {root:45,notes:[0,1,7,8,3,1,10,7],beat:1.02,texture:430,decay:2.7,accent:'grain'},
@@ -21,9 +22,12 @@ export function mood(s){const active=s.objects.filter(o=>o.alive&&isEnemy(o)&&['
 const SFX={attack:[175,65,.18,.12,'triangle'],heavy:[100,35,.30,.18,'sawtooth'],hit:[140,45,.13,.16,'triangle'],kill:[95,32,.35,.13,'triangle'],bossKill:[196,49,.8,.15,'sine'],dodge:[230,65,.18,.10,'noise'],block:[950,240,.19,.13,'triangle'],hurt:[105,38,.24,.17,'sawtooth'],guardbreak:[350,60,.32,.17,'noise'],spark:[350,850,.32,.13,'sine'],mend:[330,660,.55,.10,'sine'],bind:[90,170,.45,.14,'triangle'],pickup:[480,660,.13,.08,'sine'],craft:[660,330,.25,.10,'triangle'],seal:[130,260,.85,.13,'sine'],death:[75,32,1,.12,'sine'],victory:[220,440,1.2,.12,'sine'],step:[180,75,.10,.10,'noise'],water:[700,160,.17,.12,'noise'],toxic:[450,95,.16,.10,'noise'],fire:[800,300,.13,.07,'noise'],bell:[440,435,.8,.06,'sine'],grain:[550,160,.28,.07,'noise'],whisper:[900,200,.65,.09,'noise'],metal:[780,190,.48,.09,'triangle'],drip:[1100,380,.24,.065,'sine'],paper:[1400,450,.25,.07,'noise'],pulse:[85,40,.35,.10,'sine'],void:[58,53,1.2,.08,'triangle']};
 // Match swing envelopes to equipment family and stamina cost.
 export function weaponSound(weapon,heavy=false){const family=weapon?.family??'sword',weight=weapon?.cost??15;const blunt=['mace','hammer','staff'].includes(family),thrust=['rapier','spear','trident','dagger','knife'].includes(family);const f=blunt?115:thrust?265:185;return [f*(heavy?.72:1),blunt?42:thrust?105:65,Math.min(.46,.10+weight*.005+(heavy?.10:0)),heavy?.16:.11,blunt?'triangle':'noise'];}
+// Estimate local enclosure with eight short rays. A small corridor has less wet gain than a hall.
+export function acousticWet(s){let sum=0;for(let i=0;i<8;i++){const a=i*Math.PI/4;let d=.25;for(;d<4;d+=.25)if(solidAt(s,s.x+Math.cos(a)*d,s.y+Math.sin(a)*d))break;sum+=d;}return .08+.24*Math.min(1,sum/32);}
+export function footstepSound(s){const tile=terrainAt(s);if(tile==='~')return SFX.water;if(tile==='^')return SFX.toxic;const mat=themeFor(s).floor;return ({1:[190,80,.11,.10,'noise'],3:[320,105,.13,.09,'noise'],4:[110,44,.16,.09,'noise'],5:[460,160,.12,.08,'noise'],6:[95,35,.18,.10,'noise'],10:[530,125,.13,.10,'noise'],11:[280,90,.16,.10,'noise']})[mat]??SFX.step;}
 export class DungeonAudio {
  constructor(settings=DEFAULT_AUDIO,contextFactory=()=>new (globalThis.AudioContext||globalThis.webkitAudioContext)()){this.settings=normalizeAudio(settings);this.factory=contextFactory;this.ctx=null;this.running=false;this.voices=new Set();this.reset();}
- reset(){this.region=-1;this.mode='';this.note=0;this.nextMusic=0;this.nextAmbient=0;this.nextCamp=0;this.nextBreath=0;this.steps=0;this.prev=null;this.enemyState=new Map();}
+ reset(){this.region=-1;this.mode='';this.note=0;this.nextMusic=0;this.nextAmbient=0;this.nextCamp=0;this.nextBreath=0;this.nextAcoustic=0;this.steps=0;this.prev=null;this.enemyState=new Map();}
  async unlock(){try{if(!this.ctx){const c=this.ctx=this.factory();this.master=c.createGain();this.world=c.createGain();this.music=c.createGain();this.ambience=c.createGain();this.effects=c.createGain();this.master.connect(c.destination);this.world.connect(this.master);for(const b of [this.music,this.ambience,this.effects])b.connect(this.world);this.world.gain.value=this.running?1:0;this.master.gain.value=0;
  const n=Math.floor(c.sampleRate*2),noise=c.createBuffer(1,n,c.sampleRate),data=noise.getChannelData(0);let seed=1947;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296*2-1;};for(let i=0;i<n;i++)data[i]=rand();this.noise=noise;
  this.reverb=c.createConvolver();this.reverbGain=c.createGain();this.reverbGain.gain.value=.16;this.reverb.connect(this.reverbGain).connect(this.world);for(const b of [this.music,this.ambience,this.effects])b.connect(this.reverb);this.setReverb(0);this.apply();}if(this.ctx.state!=='running')await this.ctx.resume();return this.ctx.state==='running';}catch{try{await this.ctx?.close();}catch{}this.ctx=null;return false;}}
@@ -37,11 +41,12 @@ export class DungeonAudio {
  event(id,s=null,o=null){this.play(id,s,o);}
  weaponSwing(weapon,heavy=false){if(!this.ctx)return;this.voice(this.effects,...weaponSound(weapon,heavy));}
  update(s,dt,active=true){this.setActive(active);if(!active||!this.ctx||this.ctx.state!=='running')return;const t=this.ctx.currentTime,theme=THEMES[s.level],mode=mood(s);if(!theme)return;if(this.region!==s.level){this.stopVoices();this.reset();this.region=s.level;this.setReverb(s.level);this.nextMusic=t;this.nextAmbient=t+.3;}
+ if(t>=this.nextAcoustic){this.reverbGain.gain.setTargetAtTime(acousticWet(s),t,.18);this.nextAcoustic=t+.25;}
  if(this.mode!==mode){this.mode=mode;this.note=0;this.nextMusic=t;}
  if(t>=this.nextMusic){const motif=mode==='boss'?BOSS_MOTIFS[s.level]:theme.notes;const n=this.note++,f=hz(theme.root+motif[n%motif.length]);const beat=theme.beat*(mode==='boss'?.49:mode==='combat'?.67:1);this.voice(this.music,f,f*.999,beat*1.65,.095,mode==='explore'?'sine':'triangle');if(n%2===0)this.voice(this.music,hz(theme.root-12),hz(theme.root-12),beat*2,.085,'triangle');if(mode==='boss'||mode==='combat')this.voice(this.music,75,32,.19,.11,'sine');else if(n%4===0)this.voice(this.music,f*2,f*2,beat*1.8,.035,'sine');this.nextMusic=t+beat;}
  if(t>=this.nextAmbient){this.voice(this.ambience,theme.texture,theme.texture*.58,1.6,.075,'noise');this.play(theme.accent,null,null,'ambience');this.nextAmbient=t+2.7+(s.level%3)*.6;}
  const camp=s.objects.find(o=>o.type==='c'&&o.alive&&Math.hypot(o.x-s.x,o.y-s.y)<5);if(camp&&t>=this.nextCamp){this.play('fire',s,camp,'ambience');this.nextCamp=t+.38;}
- if(this.prev){const d=Math.hypot(s.x-this.prev.x,s.y-this.prev.y);if(d<1)this.steps+=d;if(this.steps>=.68){this.steps%=.68;this.play(terrainAt(s)==='~'?'water':terrainAt(s)==='^'?'toxic':'step');}if(s.hp<this.prev.hp-.04&&s.damageFlash>0){this.play(s.guardLock>0?'guardbreak':s.guard?'block':'hurt');}}
+ if(this.prev){const d=Math.hypot(s.x-this.prev.x,s.y-this.prev.y);if(d<1)this.steps+=d;if(this.steps>=.68){this.steps%=.68;this.voice(this.effects,...footstepSound(s));}if(s.hp<this.prev.hp-.04&&s.damageFlash>0){this.play(s.guardLock>0?'guardbreak':s.guard?'block':'hurt');}}
  this.prev={x:s.x,y:s.y,hp:s.hp,won:s.won};let nearest=null;for(const o of s.objects){if(!isEnemy(o))continue;const prev=this.enemyState.get(o);if(prev){if(prev.alive&&!o.alive)this.play(o.type==='b'?'bossKill':'kill',s,o);else if(o.alive&&o.hp<prev.hp)this.play('hit',s,o);if(o.alive&&o.mode==='windup'&&prev.mode!=='windup')this.voice(this.effects,o.type==='b'?82:155,38,.42,.15,'triangle',spatial(s,o));}this.enemyState.set(o,{alive:o.alive,hp:o.hp,mode:o.mode});if(o.alive&&(!nearest||Math.hypot(s.x-o.x,s.y-o.y)<Math.hypot(s.x-nearest.x,s.y-nearest.y)))nearest=o;}
  if(nearest&&t>=this.nextBreath&&Math.hypot(s.x-nearest.x,s.y-nearest.y)<8){this.voice(this.ambience,nearest.type==='b'?380:900,150,.65,.11,'noise',spatial(s,nearest));this.nextBreath=t+2.3;}
  }
