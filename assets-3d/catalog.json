@@ -45,6 +45,198 @@
         "recover": "Recover",
         "hit": "Hit"
       }
+    },
+    "abbot": {
+      "author": "Dungeon Deep / original procedural boss sculptures",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "boss-art.mjs; original art.mjs and reborn-models.mjs converted to skinned GLB with generated smooth weights",
+      "file": "dd-abbot.glb",
+      "height": 2.3375000469386578,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "saltking": {
+      "author": "Dungeon Deep / original procedural boss sculptures",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "boss-art.mjs; original art.mjs and reborn-models.mjs converted to skinned GLB with generated smooth weights",
+      "file": "dd-saltking.glb",
+      "height": 2.262499999254942,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "rootmother": {
+      "author": "Dungeon Deep / original procedural boss sculptures",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "boss-art.mjs; original art.mjs and reborn-models.mjs converted to skinned GLB with generated smooth weights",
+      "file": "dd-rootmother.glb",
+      "height": 2.2062499038875103,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "colossus": {
+      "author": "Dungeon Deep / original procedural boss sculptures",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "boss-art.mjs; original art.mjs and reborn-models.mjs converted to skinned GLB with generated smooth weights",
+      "file": "dd-colossus.glb",
+      "height": 2.000999927520752,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "drownedking": {
+      "author": "Dungeon Deep / original procedural boss sculptures",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "boss-art.mjs; original art.mjs and reborn-models.mjs converted to skinned GLB with generated smooth weights",
+      "file": "dd-drownedking.glb",
+      "height": 2.3375000469386578,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "scribe": {
+      "author": "Dungeon Deep / original procedural boss sculptures",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "boss-art.mjs; original art.mjs and reborn-models.mjs converted to skinned GLB with generated smooth weights",
+      "file": "dd-scribe.glb",
+      "height": 2.0943999737501144,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "fleshsaint": {
+      "author": "Dungeon Deep / original procedural boss sculptures",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "boss-art.mjs; original art.mjs and reborn-models.mjs converted to skinned GLB with generated smooth weights",
+      "file": "dd-fleshsaint.glb",
+      "height": 1.899999976158142,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "boss": {
+      "author": "Dungeon Deep / original procedural boss sculptures",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "boss-art.mjs; original art.mjs and reborn-models.mjs converted to skinned GLB with generated smooth weights",
+      "file": "dd-boss.glb",
+      "height": 1.912499975413084,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "eyeking": {
+      "author": "Dungeon Deep / original procedural boss sculptures",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "boss-art.mjs; original art.mjs and reborn-models.mjs converted to skinned GLB with generated smooth weights",
+      "file": "dd-eyeking.glb",
+      "height": 2.460378646850586,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "leviathan": {
+      "author": "Dungeon Deep / original procedural boss sculptures",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "boss-art.mjs; original art.mjs and reborn-models.mjs converted to skinned GLB with generated smooth weights",
+      "file": "dd-leviathan.glb",
+      "height": 1.3654682412743568,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "glassqueen": {
+      "author": "Dungeon Deep / original procedural boss sculptures",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "boss-art.mjs; original art.mjs and reborn-models.mjs converted to skinned GLB with generated smooth weights",
+      "file": "dd-glassqueen.glb",
+      "height": 2.8062500953674316,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "astronomer": {
+      "author": "Dungeon Deep / original procedural boss sculptures",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "boss-art.mjs; original art.mjs and reborn-models.mjs converted to skinned GLB with generated smooth weights",
+      "file": "dd-astronomer.glb",
+      "height": 2.5625,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
     }
   },
   "weapons": {

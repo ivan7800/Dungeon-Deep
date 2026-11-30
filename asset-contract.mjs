@@ -19,6 +19,7 @@ export function validateCatalog(c,{strict=false}={}){
     if(!fileOK(a.file,'glb'))throw Error('GLB inválido: '+id);files.add(a.file);
     if(category==='creatures'){
      if(!Number.isFinite(a.height)||a.height<.3||a.height>3.5||!Number.isFinite(a.yaw??0)||Math.abs(a.yaw??0)>Math.PI*2)throw Error('Escala/orientación inválida: '+id);
+     if(a.preserveOrigin!==undefined&&typeof a.preserveOrigin!=='boolean')throw Error('Origen de modelo inválido: '+id);
      if(a.clips!==undefined&&(!a.clips||typeof a.clips!=='object'||Array.isArray(a.clips)||Object.entries(a.clips).some(([k,v])=>!['idle','walk','attack','recover','hit'].includes(k)||!text(v))))throw Error('Clips inválidos: '+id);
      if(strict&&(!a.clips?.idle||!a.clips?.walk||!a.clips?.attack))throw Error('Faltan clips obligatorios: '+id);
     }else if(!vector(a.position)||!vector(a.rotation)||!Number.isFinite(a.scale)||a.scale<=0||a.scale>10)throw Error('Transformación de arma inválida: '+id);
