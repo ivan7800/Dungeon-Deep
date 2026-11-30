@@ -1,0 +1,50 @@
+OK tres materiales oficiales, nueve mapas y resolución seleccionada
+OK rechaza dominios ajenos, http y rutas ajenas
+OK checksum y tamaño incorrectos rechazados
+OK no acepta metadatos incompletos
+OK instalación simulada completa, manifiesto, procedencia e idempotencia
+OK fallo de descarga no modifica catálogo ni deja archivos
+OK no sobrescribe textura registrada por el usuario
+OK bloqueo de instalaciones simultáneas
+8 pruebas de canalización superadas (HTTP simulado).
+
+> dungeon-deep@4.0.0-rc.1 test:three-contract
+> node test-three-contract.mjs
+
+OK catálogo vacío se admite solo como preview y declara 83 carencias
+OK catalogo reconoce todas las identidades estables
+OK rechaza rutas remotas, escapes, ID desconocido y procedencia vacía
+OK catálogo válido admite clips, transformaciones de arma y PBR
+OK GLB binario autocontenido se reconoce
+OK GLB rechaza tamaño falso, recursos externos y códecs no disponibles
+OK proyección y orientación coinciden con la cámara clásica
+OK animación mapea los estados reales de combate
+OK conversión corrige winding sin perder atributos
+OK doce regiones: todas las mallas reales pasan al adaptador sin perder vértices
+OK sustituir un jefe conserva su telégrafo y elimina solo su geometría
+OK versión Three fijada y compilación no sustituye distribución clásica
+12 pruebas de contrato Three superadas
+
+> dungeon-deep@4.0.0-rc.1 build
+> node build-pages.mjs
+
+Publicación: 32 archivos en dist/
+Sintaxis JS: OK
+Sintaxis Python: OK
+No se pudo preparar el arte: fetch failed EAI_AGAIN
+
+> dungeon-deep@4.0.0-rc.1 build:three:materials
+> node build-three.mjs --materials-slice
+
+file:///mnt/data/Dungeon-Deep-v5.1-art-pipeline/build-three.mjs:10
+if(!existsSync(join(root,'package.json')))throw Error('Three.js no instalado. Ejecuta npm install --ignore-scripts --no-audit --no-fund y vuelve a compilar.');
+                                                ^
+
+Error: Three.js no instalado. Ejecuta npm install --ignore-scripts --no-audit --no-fund y vuelve a compilar.
+    at file:///mnt/data/Dungeon-Deep-v5.1-art-pipeline/build-three.mjs:10:49
+    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.16.0
+build-three exit=1

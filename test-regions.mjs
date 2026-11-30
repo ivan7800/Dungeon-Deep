@@ -1,0 +1,20 @@
+import {ENEMY_TOKENS} from './lost.mjs';
+import {BOSSES} from './rpg.mjs';
+import assert from 'node:assert/strict';
+import {create,levels,move,action,tick} from './world.mjs';
+import {terrainAt,RESOURCE_TYPES} from './regions.mjs';
+import {loadState,importLegacy} from './save.mjs';
+import {create as oldCreate} from './legacy-world.mjs';
+import {count,grant} from './survival.mjs';
+import {world,objects} from './renderer.mjs';
+let n=0;function test(name,fn){fn();n++;console.log('OK '+name)}
+function cells(l,symbol){return l.map.flatMap((r,y)=>[...r].flatMap((c,x)=>c===symbol?[{x:x+.5,y:y+.5}]:[]));}
+function reachable(l,avoidHazard=false){const start=cells(l,'S')[0],q=[[Math.floor(start.x),Math.floor(start.y)]],seen=new Set();while(q.length){const [x,y]=q.pop(),k=`${x},${y}`,v=l.map[y]?.[x];if(!v||v==='#'||(avoidHazard&&'~^'.includes(v))||seen.has(k))continue;seen.add(k);q.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);}return seen;}
+for(const [i,l] of levels.entries())test(`${l.id}: mapa rectangular, cerrado, símbolos, rutas y salida segura`,()=>{assert.equal(cells(l,'S').length,1);assert.equal(cells(l,'D').length,1);assert.equal(cells(l,'c').length,1);assert.equal(cells(l,'?').length,1);assert(l.map.every(r=>r.length===l.map[0].length&&r[0]==='#'&&r.at(-1)==='#'));assert(/^#+$/.test(l.map[0])&&/^#+$/.test(l.map.at(-1)));const seen=reachable(l);assert.equal(seen.size,l.map.join('').replaceAll('#','').length);assert([...l.map.join('')].every(c=>('#.SDcmarb~^'+RESOURCE_TYPES+Object.keys(ENEMY_TOKENS).join('')).includes(c)));const d=cells(l,'D')[0];assert(reachable(l,true).has(`${Math.floor(d.x)},${Math.floor(d.y)}`));const s=create(i);s.seals=i;s.bossesDefeated=levels.slice(0,i).map((_,j)=>BOSSES[j].id);assert.deepEqual(loadState(JSON.stringify(s)),s);assert.equal(s.objects.filter(o=>o.type==='b').length,1);});
+test('ocho estilos de arquitectura diferentes',()=>{assert.equal(new Set(levels.slice(0,8).map(l=>l.theme.style)).size,8);assert.equal(new Set(levels.slice(0,8).map(l=>l.theme.wall)).size,8);for(let i=0;i<8;i++)assert(world(create(i)).length>0)});
+test('recursos específicos, recompensa única y geometría',()=>{const expected={h:'herb',o:'ore',t:'salt',w:'wood',n:'mushroom',p:'food','?':'meals'};for(const [type,item] of Object.entries(expected)){const i=levels.findIndex(l=>cells(l,type).length),s=create(i),o=s.objects.find(o=>o.type===type);Object.assign(s,{x:o.x,y:o.y});let before=count(s,item);assert(objects({...s,objects:[o]}).length>0);assert.match(action(s,'interact'),/Recoges|Alijo/);assert(count(s,item)>before);assert(!o.alive);before=count(s,item);action(s,'interact');assert.equal(count(s,item),before);}});
+test('agua ralentiza el movimiento un 45 %',()=>{const a=create(4),b=create(4);a.objects=[];b.objects=[];Object.assign(a,{x:3.5,y:4.5});Object.assign(b,{x:3.5,y:3.5});assert.equal(terrainAt(a),'~');assert.notEqual(terrainAt(b),'~');move(a,.2,0);move(b,.2,0);assert(Math.abs((a.x-3.5)/(b.x-3.5)-.55)<1e-9);});
+test('suelo tóxico y antídoto',()=>{for(const ward of [0,25]){const s=create(2);s.objects=[];Object.assign(s,cells(levels[2],'^')[0]);s.effects.ward=ward;tick(s,1);assert.equal(s.effects.poison,ward?0:3);assert.equal(s.hp,ward?100:98.8);}});
+test('importación anterior conserva equipo y recursos, no salta regiones',()=>{const old=oldCreate(2);old.seals=2;old.weapon=2;old.owned.weapon=2;grant(old,'ore',7);old.effects.ward=8;const fresh=importLegacy(JSON.stringify(old));assert.equal(fresh.level,0);assert.equal(fresh.seals,0);assert.equal(fresh.weapon,2);assert.equal(count(fresh,'ore'),7);assert.equal(fresh.effects.ward,0);assert.throws(()=>loadState(JSON.stringify(old)));assert.throws(()=>importLegacy(JSON.stringify(fresh)));});
+test('posiciones ampliadas válidas y rechazo fuera de límites',()=>{const s=create(7);s.seals=7;s.bossesDefeated=BOSSES.slice(0,7).map(b=>b.id);Object.assign(s,cells(levels[7],'D')[0]);assert(s.x>13);assert.deepEqual(loadState(JSON.stringify(s)),s);s.x=99;assert.throws(()=>loadState(JSON.stringify(s)));});
+console.log(`${n} pruebas específicas de regiones superadas`);

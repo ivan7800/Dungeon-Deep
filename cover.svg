@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">Dungeon Deep — Las raíces del abismo</title><desc id="desc">Ilustración vectorial original de una escalera bajo una catedral en ruinas, iluminada por un sello dorado.</desc>
+<defs>
+<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#111d20"/><stop offset="1" stop-color="#050809"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#b78348" stop-opacity=".65"/><stop offset=".5" stop-color="#284b4b" stop-opacity=".44"/><stop offset="1" stop-color="#081012" stop-opacity="0"/></radialGradient>
+<linearGradient id="stone" x2="1" y2="1"><stop stop-color="#41494a"/><stop offset=".45" stop-color="#1b292c"/><stop offset="1" stop-color="#080e11"/></linearGradient>
+<linearGradient id="steps" x2="0" y2="1"><stop stop-color="#4c554e"/><stop offset="1" stop-color="#0d1617"/></linearGradient>
+<pattern id="masonry" width="94" height="48" patternUnits="userSpaceOnUse"><path d="M0 0H94M0 24H94M25 0V24M70 24V48" fill="none" stroke="#071013" stroke-width="3"/><path d="M0 3H94M0 27H94" stroke="#61706b" stroke-opacity=".12"/></pattern>
+</defs>
+<path fill="url(#bg)" d="M0 0H1200V760H0z"/><ellipse cx="600" cy="385" rx="480" ry="370" fill="url(#light)"/>
+<!-- Nested pointed arches, original geometry. -->
+<g stroke-linejoin="round">
+<path d="M60 700V275Q60 120 600 10Q1140 120 1140 275V700H1030V290Q1030 158 600 92Q170 158 170 290V700Z" fill="url(#stone)" stroke="#58635e" stroke-width="3"/>
+<path d="M60 700V275Q60 120 600 10Q1140 120 1140 275V700H1030V290Q1030 158 600 92Q170 158 170 290V700Z" fill="url(#masonry)"/>
+<path d="M210 650V310Q210 205 600 125Q990 205 990 310V650H930V322Q930 236 600 183Q270 236 270 322V650Z" fill="url(#stone)" stroke="#394b4a" stroke-width="3"/>
+<path d="M330 590V344Q330 266 600 209Q870 266 870 344V590H825V350Q825 290 600 259Q375 290 375 350V590Z" fill="url(#stone)" stroke="#52605a" stroke-width="2"/>
+<path d="M455 540V368Q455 313 600 278Q745 313 745 368V540Z" fill="#080f12" stroke="#69746a" stroke-width="3"/>
+</g>
+<g fill="url(#stone)" stroke="#344745" stroke-width="2"><path d="M85 293h63v359H85zM1052 293h63v359h-63zM226 330h34v257h-34zM940 330h34v257h-34zM348 365h19v162h-19zM833 365h19v162h-19z"/><path d="M55 650h120v45H55zM1025 650h120v45h-120zM211 585h64v30h-64zM925 585h64v30h-64z"/></g>
+<g fill="#101a1d" stroke="#52625b" stroke-width="1"><path d="M458 518H742L790 550H410Z"/><path d="M410 550H790L842 586H358Z"/><path d="M358 586H842L909 630H291Z"/><path d="M291 630H909L990 686H210Z"/><path d="M210 686H990L1110 760H90Z"/></g>
+<g opacity=".75" fill="none" stroke="#4c685e" stroke-width="2"><path d="M150 0Q190 80 103 190T130 385M160 70Q250 130 221 222M1050 0Q1010 80 1097 190T1070 385M1040 70Q950 130 979 222"/><path d="M20 380Q110 300 100 492T210 760M1180 380Q1090 300 1100 492T990 760"/></g>
+<g transform="translate(600 392)" stroke="#dfad68" fill="none"><circle r="67" stroke-width="2" opacity=".8"/><circle r="54" stroke-width="1.5" opacity=".8" stroke-dasharray="4 7"/><path d="M0 -46L32 30L-40 -10H40L-32 30Z" stroke-width="2"/><circle r="13" fill="#e4ad64" fill-opacity=".7" stroke-width="2"/><path d="M0 -80V-70M0 70V80M-80 0H-70M70 0H80" stroke-width="3"/></g>
+<g fill="#d8a56a"><circle cx="405" cy="407" r="2"/><circle cx="498" cy="327" r="1.5"/><circle cx="721" cy="435" r="2"/><circle cx="795" cy="364" r="1"/><circle cx="544" cy="474" r="1"/><circle cx="676" cy="291" r="1.5"/></g>
+<path d="M0 0H1200V760H0Z" fill="none" stroke="#a88a58" stroke-width="3" opacity=".45"/>
+</svg>

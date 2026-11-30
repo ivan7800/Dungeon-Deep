@@ -1,0 +1,19 @@
+// Requires actual staged official Three.js; deliberately fails if absent.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const dir=resolve(process.argv[2]??'dist-three');
+const moduleAt=f=>import(pathToFileURL(join(dir,f)).href);
+const T=await moduleAt('three.module.min.js');
+const {GLTFLoader}=await moduleAt('GLTFLoader.js');
+const {clone}=await moduleAt('SkeletonUtils.js');
+const {makeRenderer}=await moduleAt('renderer-three.mjs');
+assert.equal(T.REVISION,'180');assert.equal(typeof makeRenderer,'function');assert.equal(typeof clone,'function');
+const build=JSON.parse(readFileSync(join(dir,'GRAPHICS-BUILD.json')));assert.equal(build.three,'0.180.0');
+// Minimal real glTF triangle, with embedded binary. No external files or artist claims.
+const pos=new Float32Array([0,0,0,1,0,0,0,1,0]);
+const gltf={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:[{attributes:{POSITION:0}}]}],buffers:[{byteLength:36}],bufferViews:[{buffer:0,byteLength:36}],accessors:[{bufferView:0,componentType:5126,count:3,type:'VEC3',min:[0,0,0],max:[1,1,0]}]};
+// Binary GLB avoids network/file loading entirely; test the same parser as the game.
+let j=Buffer.from(JSON.stringify(gltf));j=Buffer.concat([j,Buffer.alloc((4-j.length%4)%4,32)]);const head=Buffer.alloc(20),bin=Buffer.alloc(8);head.writeUInt32LE(0x46546c67);head.writeUInt32LE(2,4);head.writeUInt32LE(20+j.length+8+36,8);head.writeUInt32LE(j.length,12);head.writeUInt32LE(0x4e4f534a,16);bin.writeUInt32LE(36);bin.writeUInt32LE(0x004e4942,4);const bytes=Buffer.concat([head,j,bin,Buffer.from(pos.buffer)]);
+const g=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');assert.equal(g.scene.children.length,1);const b=new T.Box3().setFromObject(g.scene);assert.deepEqual(b.max.toArray(),[1,1,0]);assert.equal(clone(g.scene).children.length,1);console.log('PASS official Three r180 modules, actual GLB parser and scene clone. No WebGL context tested.');

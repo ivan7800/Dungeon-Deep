@@ -1,0 +1,16 @@
+# QA — Dungeon Deep 2.5.0-rc.1
+
+## Evidencias reproducibles
+- Entrada: ZIP Dungeon-Deep-v2.4-rc.1.zip, SHA256 5333158539c9e865b0e87e2b5941595546aa707c7d84d14b0ef28ff850d07b1f. Extracción independiente. Original no modificado.
+- Herramientas: Node 22.16.0, Python, Chromium y Playwright. REA no disponible; consultada su documentación del proyecto (CLI, alcance y evidencias). No se analizó el juego comercial ni se ejecutó REA.
+- `npm test`: exit 0. 222 pruebas específicas de 16 suites, más las comprobaciones generales de mapas/geometría y 12 campañas completas simuladas (162.126 pasos). Las 12 pruebas nuevas están en test-masterpiece.mjs. Se modificaron expectativas de catálogo y mecanismos para reflejar la ampliación, no para suprimir casos de regresión.
+- Seis campañas clásicas, cinco ampliadas (cuatro finales, modo Abismo) y una adicional ampliada que comprueba una compra real y 42 impactos con armas legendarias. Las campañas utilizan las acciones normales y consultan el estado interno. Las pruebas unitarias usan estados aislados preparados; no equivalen a partidas humanas.
+- Comprobados: transacciones rechazadas sin mutación, límites de saldo/inventario/stock, persistencia al viajar y cargar, rechazo de moneda o stock corruptos, reliquias sin jefe rechazadas, cuatro reliquias obtenibles, compatibilidad con guardado generado por la versión 2.4, 16 nuevas ubicaciones libres y alcanzables, requisitos de puzles y recompensas únicas, geometría y materiales de NPC y mecanismos de los doce reinos, cambio de patrón de jefes sin alterar la anticipación de un golpe ya anunciado.
+- `npm run build`: exit 0; 29 archivos en dist/; `node --check game.js` y `node --check sw.js` correctos.
+- `python smoke-browser.py --chromium /usr/bin/chromium`: exit 1; Chromium devuelve ERR_BLOCKED_BY_ADMINISTRATOR al navegar a 127.0.0.1 antes de cargar HTML. No se eludió la política. No hay verificación visual, audio real, FPS, mando físico ni instalación PWA real.
+
+## Decisiones y limitaciones
+Los personajes del campamento ofrecen el comercio desde la mochila; no existen mercaderes ambulantes. Los precios y las cuatro reliquias son decisiones de diseño inicial, no equilibrio certificado. Las partidas antiguas no reciben retroactivamente monedas/reliquias de enemigos ya abatidos. Se mantiene esquema v7 y ranuras compartidas; exportar una copia antes de actualizar. No se garantiza compatibilidad inversa. Los cuatro desafíos nuevos reutilizan dos palancas, con requisitos distintos, y no crean puertas físicas o salas secretas. Los cuatro jefes nuevos reutilizan estilos de impacto existentes en su segunda fase; no son animaciones cinematográficas nuevas. Se conservan los mapas, 57 encuentros, 32 perfiles de criaturas, 12 jefes, 40 recetas, 12 hechizos y cuatro finales. No hay nueva campaña, arte profesional, cooperativo ni medición humana de duración. No se publicó en GitHub. Pendiente: prueba real de navegador, revisión artística y equilibrio humano. El nombre Masterpiece describe esta iteración, no una certificación de calidad.
+
+## Reproducción
+`npm test`, `npm run test:masterpiece`, `npm run build`, `python smoke-browser.py`. TEST-RESULTS.txt recoge salida de ejecución y fallo de navegador.

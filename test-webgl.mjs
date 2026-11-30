@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {makeRenderer} from './renderer.mjs';
+import {create} from './world.mjs';
+import {RESOURCE_TYPES} from './regions.mjs';
+let current,uploads=[],draws=[],id=0;
+const gl=new Proxy({COMPILE_STATUS:1,LINK_STATUS:2,STATIC_DRAW:3,DYNAMIC_DRAW:4,createShader:()=>({}),createProgram:()=>({}),getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:()=>({}),createBuffer:()=>++id,createTexture:()=>({}),bindBuffer:(_,b)=>{current=b},bufferData:(_,data,kind)=>uploads.push({buffer:current,kind,size:data.length}),drawArrays:(_,offset,count)=>draws.push({buffer:current,count}),getError:()=>0},{get:(o,k)=>k in o?o[k]:typeof k==='string'&&k===k.toUpperCase()?10:()=>{}});
+globalThis.document={createElement:()=>({getContext:()=>({fillRect(){}})})};
+const r=makeRenderer({width:800,height:450,getContext:()=>gl});const s=create();r.render(s);assert.equal(uploads.filter(x=>x.kind===gl.STATIC_DRAW).length,2);assert.equal(uploads.filter(x=>x.kind===gl.DYNAMIC_DRAW).length,1);const initial=uploads.length;
+s.time=1;r.render(s);assert.equal(uploads.length,initial+1);assert.equal(uploads.at(-1).kind,gl.DYNAMIC_DRAW);console.log('OK recursos y mapa no se reenvían cada fotograma');
+const item=s.objects.find(o=>RESOURCE_TYPES.includes(o.type));item.alive=false;r.render(s);assert.equal(uploads.length,initial+3);assert.equal(uploads.at(-2).kind,gl.STATIC_DRAW);console.log('OK recoger recurso invalida únicamente su geometría estática');
+r.render(create(1));assert.equal(uploads.slice(-3).filter(x=>x.kind===gl.STATIC_DRAW).length,2);console.log('OK cambio de región reconstruye mapa y recursos');
+assert.equal(r.error(),0);assert(draws.every(x=>Number.isInteger(x.count)&&x.count>=0));console.log('3 pruebas de caché de geometría superadas (WebGL simulado)');

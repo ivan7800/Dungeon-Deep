@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {validateCatalog} from './asset-contract.mjs';
+import {AUTHORED_RGB} from './authored-materials.mjs';
+import {atlasRGBA,TILE,COLS,ATLAS_WIDTH} from './reborn-materials.mjs';
+const catalog=JSON.parse(readFileSync('assets-3d/catalog.json')),receipt=JSON.parse(readFileSync('assets-3d/ORIGINAL-RECEIPT.json'));
+const audit=validateCatalog(catalog);assert.equal(receipt.files.length,12);for(const id of ['0','1','2','3'])for(const key of ['color','normal','roughness']){const f=catalog.surfaces[id][key];assert(audit.files.includes(f));assert(receipt.files.some(r=>r.file===f));}console.log('PASS 4 catalogued original materials; missing slots: '+audit.missing.length);
+for(const r of receipt.files){const b=readFileSync('assets-3d/'+r.file);assert.equal(b.length,r.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),r.sha256);assert.equal(b.readUInt32BE(16),512);assert.equal(b.readUInt32BE(20),512);}console.log('PASS 12 PNG files, hashes and dimensions');
+const atlas=atlasRGBA();for(const [id,encoded] of Object.entries(AUTHORED_RGB)){const k=Number(id),raw=Buffer.from(encoded,'base64');assert.equal(raw.length,TILE*TILE*3);for(let y=0;y<TILE;y++)for(let x=0;x<TILE;x++){const i=((Math.floor(k/COLS)*TILE+y)*ATLAS_WIDTH+k%COLS*TILE+x)*4,j=(y*TILE+x)*3;assert.equal(atlas[i],raw[j]);assert.equal(atlas[i+1],raw[j+1]);assert.equal(atlas[i+2],raw[j+2]);assert.equal(atlas[i+3],255);}}console.log('PASS four embedded maps used pixel-for-pixel by runtime atlas');
+assert(readFileSync('sw.js','utf8').includes("'authored-materials.mjs'"));console.log('PASS PWA cache includes actual material payload');

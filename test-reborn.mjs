@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {atlasRGBA,SURFACES,TILE,COLS,ROWS,ATLAS_WIDTH,ATLAS_HEIGHT,creatureSurface} from './reborn-materials.mjs';
+import {world,objects} from './renderer.mjs';
+import {create} from './world.mjs';
+import {CREATURE_IDS} from './art.mjs';
+import {readFileSync} from 'node:fs';
+import {RELEASE} from './release.mjs';
+let n=0;const test=(name,fn)=>{fn();console.log('OK Reborn: '+name);n++;};
+test('atlas 2048 × 1024, 32 superficies distintas y reproducibles',()=>{const a=atlasRGBA();assert.equal(a.length,ATLAS_WIDTH*ATLAS_HEIGHT*4);assert.equal(SURFACES.length,COLS*ROWS);assert.equal(TILE,256);assert.equal(atlasRGBA(),a);const hashes=new Set();for(let k=0;k<32;k++){const h=createHash('sha256');for(let y=0;y<TILE;y++){let start=((Math.floor(k/COLS)*TILE+y)*ATLAS_WIDTH+k%COLS*TILE)*4;h.update(a.subarray(start,start+TILE*4));}hashes.add(h.digest('hex'));}assert.equal(hashes.size,32);});
+test('las 32 criaturas usan materiales específicos en lugar de mampostería',()=>{for(const kind of CREATURE_IDS){const s=create();s.objects=[{x:3,y:3,type:'m',kind,alive:true,mode:'chase',facing:.2}];const m=objects(s);assert(m.length>0);for(let j=8;j<m.length;j+=9)assert(m[j]>=16&&m[j]<32);}});
+test('presupuesto geométrico estático de 110.000 triángulos por región',()=>{for(let i=0;i<12;i++){const m=world(create(i));assert(m.length/27<110000,`${i}: ${m.length/27}`);}});
+test('cuatro jefes remodelados poseen mallas distintas y animación de ataque',()=>{for(let i=8;i<12;i++){const s=create(i),e=s.objects.find(o=>o.type==='b');s.objects=[e];e.mode='chase';const a=objects(s);e.mode='windup';s.time=.7;const b=objects(s);assert(a.length>0&&b.length>0);assert.notDeepEqual(a,b);assert(b.every(Number.isFinite));}});
+test('los módulos gráficos y la versión están incluidos en la caché',()=>{const sw=readFileSync('sw.js','utf8');for(const f of ['reborn-materials.mjs','reborn-models.mjs'])assert(sw.includes(`'${f}'`));assert(sw.includes(RELEASE));});
+console.log(`${n} pruebas específicas Reborn superadas`);

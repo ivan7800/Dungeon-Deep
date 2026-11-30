@@ -1,0 +1,12 @@
+PASS dd-ashlar-color.png: RGB, (512, 512), std=27.54
+PASS dd-ashlar-normal.png: RGB, (512, 512), std=60.54
+PASS dd-ashlar-roughness.png: L, (512, 512), std=3.81
+PASS dd-flagstone-color.png: RGB, (512, 512), std=18.89
+PASS dd-flagstone-normal.png: RGB, (512, 512), std=60.31
+PASS dd-flagstone-roughness.png: L, (512, 512), std=2.35
+PASS dd-rubble-color.png: RGB, (512, 512), std=26.06
+PASS dd-rubble-normal.png: RGB, (512, 512), std=60.43
+PASS dd-rubble-roughness.png: L, (512, 512), std=3.04
+PASS dd-oak-color.png: RGB, (512, 512), std=25.82
+PASS dd-oak-normal.png: RGB, (512, 512), std=60.25
+PASS dd-oak-roughness.png: L, (512, 512), std=2.10

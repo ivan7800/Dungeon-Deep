@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {create,action,tick,levels} from './world.mjs';
+import {initEnemy,combatTick,guard,TYPES} from './combat.mjs';
+import {BOSSES,maxMana,availableSpell,reward} from './rpg.mjs';
+import {loadState,importLegacy} from './save.mjs';
+import {objects} from './renderer.mjs';
+let n=0;function test(name,f){f();n++;console.log('OK '+name);}
+function arena(kind='sentinel',d=.95){const s=create();s.map=['########','#......#','#......#','#......#','#......#','########'];s.x=2.5;s.y=2.5;s.a=0;s.objects=[initEnemy({type:kind==='sentinel'?'m':'b',x:s.x+d,y:s.y,alive:true},kind)];return [s,s.objects[0]];}
+function prepare(s,o){o.mode='windup';o.timer=.02;o.facing=Math.PI;o.markX=s.x;o.markY=s.y;}
+for(const [i,b] of BOSSES.entries())test(`${b.name}: posición, geometría, fases, recompensa`,()=>{const region=create(i),e=region.objects.find(o=>o.type==='b');assert.equal(e.kind,b.id);assert.equal(region.map[Math.floor(e.y)][Math.floor(e.x)],'.');assert(objects({...region,objects:[e]}).length>0);const [s,o]=arena(b.id);o.hp=b.hp/2;combatTick(s,.04);assert.equal(o.phase,2);o.hp=1;action(s,'attack');assert.equal(o.alive,false);assert.equal(s.xp,75);assert.deepEqual(s.bossesDefeated,[b.id]);s.cooldown=0;action(s,'attack');assert.equal(s.xp,75);});
+test('pulso de sal no depende de la orientación',()=>{const [s,o]=arena('saltking',2);prepare(s,o);o.facing=0;combatTick(s,.04);assert.equal(s.hp,77);});
+test('marca se esquiva saliendo del área',()=>{const [s,o]=arena('scribe',3);prepare(s,o);s.y+=.9;combatTick(s,.04);assert.equal(s.hp,100);});
+test('marca de raíces envenena si alcanza',()=>{const [s,o]=arena('rootmother',3);prepare(s,o);combatTick(s,.04);assert.equal(s.hp,83);assert(s.effects.poison>0);});
+test('martillazo rompe guardia',()=>{const [s,o]=arena('colossus');prepare(s,o);guard(s,true);combatTick(s,.04);assert.equal(s.hp,66);assert(s.guardLock>0);});
+test('santo recupera vida al morder',()=>{const [s,o]=arena('fleshsaint');o.hp=80;prepare(s,o);combatTick(s,.04);assert(o.hp>80);});
+test('magia causa daño, consume maná y tiene enfriamiento',()=>{const [s,o]=arena('sentinel',3);action(s,'cast');assert.equal(o.hp,22);assert.equal(s.mana,42);action(s,'cast');assert.equal(o.hp,22);});
+test('magia no atraviesa muros ni gasta maná sin objetivo',()=>{const [s,o]=arena('sentinel',3);s.map[2]='#..#...#';action(s,'cast');assert.equal(o.hp,44);assert.equal(s.mana,60);});
+test('hechizo requiere maná y desbloqueo; curación limitada',()=>{const [s,o]=arena();assert(!availableSpell(s,'mend'));action(s,'spell:mend');assert.equal(s.spell,'spark');reward(s,{kind:'abbot'});action(s,'spell:mend');s.hp=85;s.mana=27;action(s,'cast');assert.equal(s.hp,85);s.mana=60;action(s,'cast');assert.equal(s.hp,100);assert.equal(s.mana,32);});
+test('puntos por rango y entrenamiento limitado a campamento',()=>{const s=create();for(let i=0;i<5;i++)reward(s,{kind:'sentinel'});assert.equal(s.rank,2);assert.equal(s.points,1);action(s,'train:focus');assert.equal(s.points,1);const c=s.objects.find(o=>o.type==='c');s.x=c.x;s.y=c.y;s.objects.filter(o=>o.kind).forEach(o=>o.alive=false);action(s,'train:focus');assert.equal(s.points,0);assert.equal(maxMana(s),70);action(s,'train:focus');assert.equal(s.attributes.focus,1);});
+test('maná se regenera sin rebasar máximo',()=>{const s=create();s.objects=[];s.mana=10;tick(s,1);assert.equal(s.mana,12.5);s.mana=59;tick(s,2);assert.equal(s.mana,60);});
+test('campaña completa con ocho jefes y guardado en cada transición',()=>{let s=create();for(let i=0;i<8;i++){const d=s.objects.find(o=>o.type==='D');Object.assign(s,{x:d.x,y:d.y});action(s,'interact');assert.equal(s.level,i);for(const o of s.objects.filter(o=>o.kind)){Object.assign(s,{x:o.x,y:o.y,a:0});for(let j=0;o.alive&&j<20;j++){s.cooldown=0;s.stamina=100;action(s,'attack');}assert(!o.alive);}assert.equal(s.bossesDefeated.length,i+1);assert.deepEqual(loadState(JSON.stringify(s)),s);Object.assign(s,{x:d.x,y:d.y});if(i===7)action(s,'story:decision:seal');action(s,'interact');assert.equal(s.seals,i+1);assert.deepEqual(loadState(JSON.stringify(s)),s);}assert(s.won);assert.equal(s.xp,1160);assert.equal(s.rank,12);});
+test('migración v0.5 conserva recursos y reinicia campaña',()=>{const old=create(3,true);old.seals=3;old.food=7;old.weapon=1;old.owned.weapon=1;for(const o of old.objects){delete o.markX;delete o.markY;}const s=importLegacy(JSON.stringify(old));assert.equal(s.saveVersion,7);assert.equal(s.food,7);assert.equal(s.weapon,1);assert.equal(s.level,0);assert.equal(s.xp,0);assert.throws(()=>loadState(JSON.stringify(old)));});
+test('guardado RPG rechaza atributos, maná y jefes inconsistentes',()=>{for(const change of [s=>s.mana=999,s=>s.attributes.focus=2,s=>s.points=10,s=>s.spell='mend',s=>s.bossesDefeated=['abbot'],s=>s.objects.find(o=>o.kind).markX=-1]){const s=create();change(s);assert.throws(()=>loadState(JSON.stringify(s)));}});
+console.log(`${n} pruebas RPG superadas`);

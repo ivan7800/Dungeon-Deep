@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "origin": "AI-generated original texture sheet, OpenAI, for Dungeon Deep; derived maps are estimates",
+  "sourceSha256": "95866a6c5e9c492449afbd93f550c3bd147c1618ff33dac190bd52c74a49f0cb",
+  "files": [
+    {
+      "file": "dd-ashlar-color.png",
+      "sha256": "2ee3fe5a0d28a4e814d622933353ac6eb7c02bc8ad7626c7d4aed664c27447d9",
+      "bytes": 568647
+    },
+    {
+      "file": "dd-ashlar-normal.png",
+      "sha256": "9b225f728751e2b6dff35ea5c21a499af6e81f5d0d4d711124840c4bee2f9472",
+      "bytes": 387090
+    },
+    {
+      "file": "dd-ashlar-roughness.png",
+      "sha256": "92cdee607db80c558c90224ddf913335ff4188617dddff05cea6dd6e7517cf0b",
+      "bytes": 59743
+    },
+    {
+      "file": "dd-flagstone-color.png",
+      "sha256": "f6d37368e6e6183af00bc46ed15a2be34272630414277ce1bd1d32d36cb183bc",
+      "bytes": 534764
+    },
+    {
+      "file": "dd-flagstone-normal.png",
+      "sha256": "4a821dbb2adad1e6dad7992d9aa07eb45016ae35b992f04e7680689dc19f7e9d",
+      "bytes": 345904
+    },
+    {
+      "file": "dd-flagstone-roughness.png",
+      "sha256": "5f358c1c2958b7347f17bbbf1a774a13fd81179e54219a84374e998827b53fa1",
+      "bytes": 50630
+    },
+    {
+      "file": "dd-rubble-color.png",
+      "sha256": "948c0804732e9a3792cbd5826e6938f6856c3eaab158b7ab9cbdae165101ddf3",
+      "bytes": 556745
+    },
+    {
+      "file": "dd-rubble-normal.png",
+      "sha256": "2ebc9aa2c2d202366b1f7a50b444f35df373b63950af12b576f944a5b57bab26",
+      "bytes": 371493
+    },
+    {
+      "file": "dd-rubble-roughness.png",
+      "sha256": "3a5c6b0cbfba424dc0eb6539aaa817ff257a791e8e8a8ead777212a9ac51afd7",
+      "bytes": 56118
+    },
+    {
+      "file": "dd-oak-color.png",
+      "sha256": "36425314c2afc1c40bf43495564edceb4fd6497f42d9ffae630314a1c0d03e09",
+      "bytes": 499028
+    },
+    {
+      "file": "dd-oak-normal.png",
+      "sha256": "cf87872b163d9724c427160c7392e95834244c08dd1277406fcea57121d7096e",
+      "bytes": 312046
+    },
+    {
+      "file": "dd-oak-roughness.png",
+      "sha256": "559460db0d6a477bfbd956872a947546b319c1a24bb9e74ae115966977c6ca06",
+      "bytes": 48715
+    }
+  ]
+}

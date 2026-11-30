@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "creatures": {},
+  "weapons": {},
+  "surfaces": {
+    "0": {
+      "author": "OpenAI image generation; processed for Dungeon Deep",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "art-source/original-atlas.png; maps derived from image, not scanned",
+      "color": "dd-ashlar-color.png",
+      "normal": "dd-ashlar-normal.png",
+      "roughness": "dd-ashlar-roughness.png"
+    },
+    "1": {
+      "author": "OpenAI image generation; processed for Dungeon Deep",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "art-source/original-atlas.png; maps derived from image, not scanned",
+      "color": "dd-flagstone-color.png",
+      "normal": "dd-flagstone-normal.png",
+      "roughness": "dd-flagstone-roughness.png"
+    },
+    "2": {
+      "author": "OpenAI image generation; processed for Dungeon Deep",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "art-source/original-atlas.png; maps derived from image, not scanned",
+      "color": "dd-rubble-color.png",
+      "normal": "dd-rubble-normal.png",
+      "roughness": "dd-rubble-roughness.png"
+    },
+    "3": {
+      "author": "OpenAI image generation; processed for Dungeon Deep",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "art-source/original-atlas.png; maps derived from image, not scanned",
+      "color": "dd-oak-color.png",
+      "normal": "dd-oak-normal.png",
+      "roughness": "dd-oak-roughness.png"
+    }
+  }
+}

@@ -1,0 +1,858 @@
+{
+  "creatures": [
+    {
+      "id": "sentinel",
+      "name": "Centinela de sal",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "stalker",
+      "name": "Acechador",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "brute",
+      "name": "Custodio de raíces",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "blindguard",
+      "name": "Vigía ciego",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "whisperer",
+      "name": "Susurrante",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "eyehound",
+      "name": "Sabueso de ojos",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "bellkeeper",
+      "name": "Custodio de campanas",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "reefwalker",
+      "name": "Caminante del arrecife",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "eel",
+      "name": "Anguila de piedra",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "drownedoracle",
+      "name": "Oráculo ahogado",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "shellback",
+      "name": "Espalda de concha",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "glassknight",
+      "name": "Caballero de cristal",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "shardling",
+      "name": "Esquirla viviente",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "prism",
+      "name": "Prisma errante",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "ossuary",
+      "name": "Osario de vidrio",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "clockhand",
+      "name": "Aguja del reloj",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "starlarva",
+      "name": "Larva sideral",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "astrologer",
+      "name": "Astrólogo hueco",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "orbitguard",
+      "name": "Guardián orbital",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "eclipse",
+      "name": "Sombra del eclipse",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "abbot",
+      "name": "El abad sin rostro",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "saltking",
+      "name": "El rey de la sal",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "rootmother",
+      "name": "La madre de las raíces",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "colossus",
+      "name": "El coloso de obsidiana",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "drownedking",
+      "name": "El ahogado eterno",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "scribe",
+      "name": "El escriba de los muertos",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "fleshsaint",
+      "name": "El santo de carne",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "boss",
+      "name": "La garganta viviente",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "eyeking",
+      "name": "El monarca de las mil pupilas",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "leviathan",
+      "name": "Leviatán de los recuerdos",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "glassqueen",
+      "name": "La reina fracturada",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    },
+    {
+      "id": "astronomer",
+      "name": "El astrónomo sin tiempo",
+      "status": "pendiente",
+      "format": "GLB 2.0",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Recover",
+        "Hit"
+      ]
+    }
+  ],
+  "weapons": [
+    {
+      "id": "0",
+      "name": "Hoja oxidada",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "1",
+      "name": "Hoja reforzada",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "2",
+      "name": "Hoja de mineral negro",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "3",
+      "name": "Daga del sacristán",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "4",
+      "name": "Estoque de sal",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "5",
+      "name": "Lanza de peregrino",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "6",
+      "name": "Hacha del minero",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "7",
+      "name": "Maza de los votos",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "8",
+      "name": "Hoz del vivero",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "9",
+      "name": "Martillo de obsidiana",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "10",
+      "name": "Tridente de marea",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "11",
+      "name": "Cuchilla del copista",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "12",
+      "name": "Guadaña de carne",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "13",
+      "name": "Espadón del umbral",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "14",
+      "name": "Bastón de ecos",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "15",
+      "name": "Mandíbula de la forja",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "16",
+      "name": "Luz de la garganta",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "17",
+      "name": "Colmillo del Leviatán",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    },
+    {
+      "id": "18",
+      "name": "Meridiano roto",
+      "status": "pendiente",
+      "format": "GLB 2.0"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "0",
+      "name": "Limestone",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "1",
+      "name": "Flagstone",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "2",
+      "name": "Vault",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "3",
+      "name": "Oak",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "4",
+      "name": "Forged iron",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "5",
+      "name": "Carved brass",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "6",
+      "name": "Dried flesh",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "7",
+      "name": "Fire",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "8",
+      "name": "Saltstone",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "9",
+      "name": "Root bark",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "10",
+      "name": "Obsidian",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "11",
+      "name": "Water",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "12",
+      "name": "Parchment",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "13",
+      "name": "Living flesh",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "14",
+      "name": "Abyss rock",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "15",
+      "name": "Bioluminescence",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "16",
+      "name": "Bone",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "17",
+      "name": "Skin",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "18",
+      "name": "Armor steel",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "19",
+      "name": "Bronze",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "20",
+      "name": "Woven charcoal",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "21",
+      "name": "Leather",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "22",
+      "name": "Wet scales",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "23",
+      "name": "Amber eye",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "24",
+      "name": "Jade eye",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "25",
+      "name": "Black velvet",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "26",
+      "name": "Crystal",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "27",
+      "name": "Pale cloth",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "28",
+      "name": "Chitin",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "29",
+      "name": "Blue cloth",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "30",
+      "name": "Red cloth",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    },
+    {
+      "id": "31",
+      "name": "Carved stone",
+      "status": "pendiente",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ]
+    }
+  ]
+}

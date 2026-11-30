@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {create} from './world.mjs';
+import {GRAPHICS,normalizeGraphics,writeSave,readSave,shouldAutosave,activeGamepad,gamepadEdges,SAVE_KEYS} from './polish.mjs';
+import {readFileSync,existsSync} from 'node:fs';
+import vm from 'node:vm';
+let n=0;function test(name,fn){fn();n++;console.log('OK '+name);}
+const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}};
+test('guardar y cargar conserva la partida',()=>{const st=storage(),s=create();writeSave(st,s);assert.deepEqual(readSave(st),s);});
+test('copia conserva versión manual previa',()=>{const st=storage(),s=create();writeSave(st,s);s.hp=75;writeSave(st,s);assert.equal(readSave(st,'backup').hp,100);assert.equal(readSave(st).hp,75);});
+test('guardado idéntico no destruye copia',()=>{const st=storage(),s=create();writeSave(st,s);s.hp=75;writeSave(st,s);writeSave(st,s);assert.equal(readSave(st,'backup').hp,100);});
+test('autoguardado separado',()=>{const st=storage(),s=create();writeSave(st,s);s.hp=50;writeSave(st,s,'auto');assert.equal(readSave(st).hp,100);assert.equal(readSave(st,'auto').hp,50);});
+test('guardado corrupto no sustituye copia válida',()=>{const st=storage(),s=create();writeSave(st,s);s.hp=80;writeSave(st,s);st.setItem(SAVE_KEYS.manual,'bad');writeSave(st,s);assert.equal(readSave(st,'backup').hp,100);});
+test('estado inválido no modifica almacenamiento',()=>{const st=storage(),s=create();writeSave(st,s);s.hp=NaN;assert.throws(()=>writeSave(st,s));assert.equal(readSave(st).hp,100);});
+test('muerte no sobrescribe partida',()=>{const st=storage(),s=create();writeSave(st,s,'auto');s.hp=0;assert.throws(()=>writeSave(st,s,'auto'));assert.equal(readSave(st,'auto').hp,100);});
+test('rechaza pérdida de sello o campamento y valores corruptos',()=>{const st=storage();for(const change of [s=>s.objects.find(o=>o.type==='D').alive=false,s=>s.objects.find(o=>o.type==='c').alive=false,s=>s.guardLock=999,s=>s.inventory.ore=-2,s=>s.weapon=2,s=>s.objects.find(o=>o.kind).homeX+=1]){const s=create();change(s);assert.throws(()=>writeSave(st,s));}assert.equal(st.getItem(SAVE_KEYS.manual),null);});
+test('ranuras desconocidas rechazadas',()=>{const st=storage();assert.throws(()=>writeSave(st,create(),'backup'));assert.throws(()=>readSave(st,'unknown'));});
+test('corrupción se comunica y permite recuperación explícita',()=>{const st=storage(),s=create();writeSave(st,s,'auto');st.setItem(SAVE_KEYS.manual,'{');assert.throws(()=>readSave(st));assert.equal(readSave(st,'auto').hp,100);});
+test('fallo al escribir copia conserva manual anterior',()=>{const st=storage(),s=create();writeSave(st,s);const old=st.setItem;st.setItem=(k,v)=>{if(k===SAVE_KEYS.backup)throw Error('quota');old(k,v);};s.hp=80;assert.throws(()=>writeSave(st,s));assert.equal(readSave(st).hp,100);});
+test('migración v6 por ranura manual',()=>{const st=storage();st.setItem(SAVE_KEYS.legacy,readFileSync(new URL('./fixtures/save-v6.json',import.meta.url),'utf8'));assert.equal(readSave(st).saveVersion,7);assert.equal(st.getItem(SAVE_KEYS.manual),null);});
+test('autoguardado cada 30 segundos de simulación o evento',()=>{const s=create();assert(!shouldAutosave(s,29.9));assert(shouldAutosave(s,30));assert(shouldAutosave(s,0,true));s.hp=0;assert(!shouldAutosave(s,100,true));});
+test('perfiles gráficos y valores corruptos',()=>{assert.deepEqual(GRAPHICS.low,[640,360,30]);assert.equal(normalizeGraphics('high'),'high');for(const v of [null,'toString','__proto__','x'])assert.equal(normalizeGraphics(v),'medium');});
+const pad=(mapping='standard',index=1,pressed=false)=>({connected:true,mapping,index,buttons:[{pressed}]});
+test('selección de mando conectado estándar en cualquier índice',()=>{assert.equal(activeGamepad([null,pad(''),pad()]).index,1);assert.equal(activeGamepad([null,{...pad(),connected:false}]),null);});
+test('flancos de pulsación sin repetición por fotograma',()=>{const a=gamepadEdges(pad('standard',1,true),[]);assert(a.pressed(0));assert(!gamepadEdges(pad('standard',1,true),a.current).pressed(0));assert(!gamepadEdges(null,a.current).pressed(0));});
+const manifest=JSON.parse(readFileSync('manifest.webmanifest','utf8'));
+test('manifest relativo e iconos presentes',()=>{assert.equal(manifest.scope,'./');assert.equal(manifest.start_url,'./');for(const i of manifest.icons)assert(existsSync(i.src));});
+const scope='https://example.test/Dungeon-Deep/';let handlers={},added=[],deleted=[],matched=[],requested=[];
+const cache={addAll:async a=>{added=a},match:async k=>{matched.push(k);return 'cached'}};
+vm.runInNewContext(readFileSync('sw.js','utf8'),{self:{registration:{scope},addEventListener:(k,f)=>handlers[k]=f},URL,Set,Promise,caches:{open:async()=>cache,keys:async()=>['dungeon-deep:'+scope+':0.8','unrelated','dungeon-deep:https://example.test/other/:0.8','dungeon-deep:'+scope+':2.0.0-rc.1'],delete:async k=>{deleted.push(k)}},fetch:async r=>{requested.push(r);return 'network'}});
+let promise;handlers.install({waitUntil:p=>promise=p});await promise;
+test('precaché completo de dependencias de ejecución',()=>{for(const u of added){assert(u.startsWith(scope));assert(existsSync(u.slice(scope.length)));}for(const f of ['index.html','game.js','audio.mjs','polish.mjs','legacy-save.mjs','legacy-world.mjs'])assert(added.includes(scope+f));for(const u of added.filter(u=>/\.(mjs|js)$/.test(u))){const code=readFileSync(u.slice(scope.length),'utf8');for(const m of code.matchAll(/from\s+['"]\.\/([^'"]+)['"]/g))assert(added.includes(scope+m[1]),m[1]);}});
+handlers.activate({waitUntil:p=>promise=p});await promise;
+test('limpieza de caché restringida al propio juego',()=>{assert.deepEqual(deleted,['dungeon-deep:'+scope+':0.8','dungeon-deep:'+scope+':2.0.0-rc.1']);});
+function req(url,method='GET',mode='cors'){let response;handlers.fetch({request:{url,method,mode},respondWith:p=>response=p});return response;}
+await req(scope,'GET','navigate');await req(scope+'game.js');
+test('offline raíz y módulos; no intercepta terceros ni otros métodos',()=>{assert.deepEqual(matched,[scope+'index.html',scope+'game.js']);assert.equal(req('https://else.test/game.js'),undefined);assert.equal(req(scope+'game.js','POST'),undefined);assert.equal(req(scope+'private.txt'),undefined);});
+console.log(`${n} pruebas de pulido superadas`);

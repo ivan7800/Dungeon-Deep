@@ -1,0 +1,29 @@
+
+> dungeon-deep@6.0.0-rc.1 test:web
+> node test-web.mjs
+
+Publicación: 33 archivos en dist/
+PASS classic output declares only actual engine; no fictitious Three.js option
+PASS static resources cache inventory is complete and relative
+PASS same input gives same cache revision
+PASS unowned output and a missing Three build are rejected without touching previous site
+PASS dual assembly retains classic and enhanced entry points
+PASS shared cache contains both entry points and nested assets, new revision
+PASS cross-engine game save handler rejects arbitrary targets and stops on save failure
+PASS mismatched common modules fail closed, previous dual build intact
+PASS returning to classic removes stale enhanced assets
+PASS package and cache release match
+10 web assembly checks (dual uses test fixtures; not real Three.js).
+
+> dungeon-deep@6.0.0-rc.1 build:web:classic
+> node build-web.mjs --classic-only
+
+Publicación: 33 archivos en dist/
+WEB: {
+  release: '6.0.0-rc.1',
+  revision: '7e535fc79076dfd52410',
+  modes: [ 'webgl' ],
+  default: 'webgl',
+  files: 31,
+  browserGateRequired: true
+}

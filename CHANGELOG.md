@@ -1,0 +1,121 @@
+# 5.2.1 — Graphics Preflight
+
+- Preparación oficial Three.js r180 desde npm o tarball local.
+- Verificación de versión, archivos y SHA256 opcional; sin scripts de instalación.
+- Validación de importación y GLB real antes de sustituir dist-three; no ejecutada aquí por dependencia ausente.
+- Prueba Chromium exige draw call, mapas PBR y recoge errores de consola y HTTP.
+- Prueba de materiales compatible con catálogos ampliados.
+- Sin cambios de juego, arte o guardados.
+
+# Graphics Preview 5.0 (base 4.0)
+
+- Backend Three.js experimental y contrato de activos GLB/PBR.
+- Compilación y lanzadores separados; catálogo vacío y validación estricta.
+- Prueba de navegador parametrizada y CI manual.
+- Limitación: dependencia no descargada, nuevo backend no ejecutado.
+
+# 4.0.0-rc.1 — Reborn
+
+- Nuevo atlas de 32 superficies y shader con luz lineal, microrelieve, brillo y niebla.
+- Mallas suavizadas, arcos y detalles diferenciados; cuatro jefes rediseñados, materiales de todas las criaturas revisados.
+- Gradientes de armas en Canvas, CSS y escalado gráfico revisados.
+- Cinco pruebas nuevas; seis renders nativos; comparativa con 3.0.
+- No se cambia la lógica, los guardados ni el motor WebGL por Three.js. Calidad artística comercial pendiente.
+
+# 3.0.0-rc.1 — Definitive Edition
+- Doce puertas físicas opcionales en muros internos, desbloqueadas por las palancas. Proyección compartida por IA, colisión, mapa, render y validación de guardados; mapa base conservado.
+- Cuatro nuevos diseños específicos de jefes ampliados y extremidades articuladas por segmentos orientados. Luz mural, selección limitada a dos fuentes visibles cercanas, marcos de puertas, mejoras de interfaz y doce notas ambientales.
+- Corrección crítica de precisión GLSL ES: misma precisión de cámara y varyings entre ambas etapas. Enlazado y renderizado comprobados mediante EGL/Mesa llvmpipe.
+- 12 nuevas pruebas específicas; 234 en total y 12 campañas de regresión (162.126 pasos). 6 escenas renderizadas en prueba nativa. Distribución PWA 3.0 de 30 archivos.
+- Sin cambios de estadísticas, número de encuentros, regiones, finales o audio. Sin certificación del navegador real ni rendimiento físico. Se mantiene la condición RC1.
+
+# 2.5.0-rc.1 — Masterpiece Edition
+- Economía persistente: óbolos, compra/venta y existencias finitas por región.
+- Cuatro armas legendarias obtenidas al derrotar sus jefes, con siluetas, daño y estadísticas propias.
+- Cuatro nuevos puzles ambientales con requisitos diferenciados y 16 objetos interactivos.
+- Ataques de segunda fase diferenciados para los cuatro jefes ampliados y sincronización de anticipaciones.
+- Corrección de material de NPC IX–XII y contador de jefes de la campaña ampliada.
+- Estilos de interfaz de comercio, compatibilidad 2.4 y 12 nuevas pruebas específicas. Campaña adicional con compra e impactos legendarios comprobados.
+- Distribución PWA 2.5. Sin validación de navegador real por política del entorno.
+
+# 2.4.0-rc.1 — The Lost Kingdoms
+
+- Campaña opcional de doce regiones y doce jefes, con diecisiete enemigos normales nuevos y 610 casillas adicionales; preserva la campaña clásica y los guardados 2.3.
+- Cuatro capítulos, personajes, testimonios, encargos, temas y motivos musicales adicionales; cuatro finales conservados.
+- Cinco familias de comportamiento, cinco arquetipos geométricos nuevos con variaciones, avisos de ataques de área y validación de guardados de ambas campañas.
+- 11 recorridos automatizados de campaña; smoke Chromium bloqueado antes de cargar. Sin mercaderes ni economía, sin validación visual real.
+
+# 2.3.0-rc.1 — Abyssal Expansion (arsenal)
+
+- 12 armas adicionales con estadísticas y siluetas propias; 5 armaduras adicionales; 9 hechizos y 9 consumibles adicionales. 40 recetas totales.
+- Propiedad de equipo independiente, selección de arsenal en inventario y compatibilidad con guardados 2.2.
+- 12 grupos de pruebas específicos, regresión de seis campañas y build web de 27 archivos.
+- No incluye todavía las cuatro nuevas regiones ni nuevos enemigos/jefes, mercaderes o economía. Prueba visual real bloqueada por política Chromium.
+
+# 2.2.0-rc.1 — Living World
+- NPC tridimensionales en los ocho campamentos con interacción de manuscrito.
+- 16 palancas, ocho relicarios con recompensa única y ocho vasijas rompibles. Pistas y estado en diario.
+- Pasos regionales de retorno/avance a pie hasta umbral, con transición de mapa y persistencia.
+- Control V / cruceta derecha, HUD contextual, símbolos en mapa, validación y precaché del módulo `living.mjs`.
+- 12 pruebas específicas nuevas y seis campañas de regresión. Chromium bloqueado; sin validación visual, audio o mando físico.
+
+# 2.1.0-rc.1 — Art & Immersion
+
+- Nuevo módulo `art.mjs`: 16 materiales pixelados y 11 diseños de criaturas. Sustituye la anatomía genérica anterior por perfiles específicos; conserva avisos de área.
+- Nuevo módulo `weapon-art.mjs`: tres dibujos originales y animaciones de primera persona, sin cambiar estadísticas.
+- Ornamentación de muros y ajuste de luz y niebla en `renderer.mjs`.
+- `test-art.mjs`: seis comprobaciones nuevas; incluidos en la CI y `npm test`.
+- Cache PWA versionada 2.1; módulos nuevos incluidos. Mismas ranuras y formato de guardado.
+- Pendiente: verificación visual en navegador real, calidad artística y rendimiento.
+
+# Registro de cambios
+
+## 1.0.0-rc.2
+- Corrige invalidación de barras HUD, pausa al perder visibilidad, guardia al soltar captura y filtro de visibilidad de objetivos.
+- Navegación IA con radio físico, validación de posiciones al cargar y protección frente a entradas de movimiento no finitas.
+- Premios narrativos acotados a la capacidad del inventario.
+- Mallas facetadas con siluetas y animación revisadas; indicadores de área para ataques de jefes; iluminación y niebla ajustadas.
+- Lanzadores sirven solo dist/ y conservan el origen localhost:8080.
+- Nueve pruebas adversariales y cuatro campañas automatizadas con enemigos activos. Conserva formato v7 y mapas.
+- Chromium local bloqueado: no certificación visual, acústica ni rendimiento real.
+
+## 1.0.0-rc.1
+- Menú renovado con ilustración vectorial original y cartel promocional.
+- HUD con barras de salud, resistencia, saciedad y maná.
+- Exportación e importación portátil de partidas JSON, validadas antes de cargar; las ranuras existentes no se sobrescriben inmediatamente al importar.
+- Estado visible de las ranuras, corrección de guardia al soltar el ratón, normalización de ángulo.
+- Ajustes de iluminación, siluetas y detalles de enemigos y jefes; culling conservador de geometría dinámica.
+- 18 pruebas nuevas y nueva puerta de calidad de navegador en CI (pendiente de ejecución real).
+- Versionado de caché actualizado, build estático preparado. No se han cambiado mapas, progresión, guardados v7 ni reglas de equilibrio.
+
+## 0.9.0
+Autoguardado, copia local, perfiles gráficos, menús de mando, PWA, optimización de geometría, workflows.
+
+## 0.1–0.8
+Motor, WebGL, combate, supervivencia, ocho regiones, RPG/jefes, historia/cuatro finales y sonido adaptativo. Véase documentación histórica en README y QA-v0.8.md / QA-v0.9.md.
+
+## 2.0.0-rc.1 — Premium Edition
+- Ocho anexos artesanales, 558 casillas nuevas, ocho encuentros y ocho testimonios.
+- Viaje desde campamentos, persistencia y validación de regiones archivadas.
+- Cuatro recetas y modo Abismo opcional.
+- Detalles de materiales, geometría, campamentos y criaturas; sin sustituir motor.
+- Ranuras nuevas con lectura de guardados clásicos; no se reconstruye estado desconocido.
+- Diez pruebas nuevas y dos campañas adicionales (viaje y dificultad). Navegador bloqueado; candidato no certificado.
+
+## 5.1 — Art pipeline (preview de preparación)
+- Descarga comprobada por hashes de tres conjuntos PBR Poly Haven CC0, con recibo, validación y rollback.
+- Nuevo perfil de compilación de materiales y comprobación de carga en navegador.
+- Lanzadores de preparación para Windows y Linux y workflow manual de CI.
+- Sin recursos descargados en este entorno; no se ha ejecutado Three.js ni se han creado modelos.
+
+## 5.2 Material Preview
+- 4 materiales originales generados para el proyecto, 12 mapas PNG y fuente conservada; normales y rugosidad estimadas.
+- Colores integrados en el renderizador clásico; atlas 2048×1024, versión PWA actualizada.
+- Perfil Three de materiales usa recursos locales y comprobación de hashes; sin descarga Poly Haven obligatoria.
+- 6 renders GLES y batería específica correctos. Three y navegador bloqueados; sin modelos nuevos ni certificación premium.
+
+## 6.0.0-rc.1 — Web Edition
+
+- Ensamblado WebGL/Three.js, rutas relativas, guardado compartido y caché PWA versionada.
+- GitHub Actions con perfiles dual y clásico, smoke antes del despliegue.
+- Distribución local clásica; Three.js experimental pendiente. Sin nuevas mejoras artísticas.

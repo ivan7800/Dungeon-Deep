@@ -1,0 +1,17 @@
+dist/
+node_modules/
+*.log
+
+browser-captures/
+__pycache__/
+
+native-captures/
+
+dist-three/
+dist-three.previous/
+.three-stage-*/
+
+dist-web/
+dist-web.previous/
+dist-web.stage-*/
+*.tgz

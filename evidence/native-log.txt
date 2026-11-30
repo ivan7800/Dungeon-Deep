@@ -1,0 +1,8 @@
+EGL 1 5 GL OpenGL ES 3.2 Mesa 25.0.7-2 renderer llvmpipe (LLVM 19.1.7, 256 bits)
+PASS render door-closed 70568 triangles
+PASS render door-open 71136 triangles
+PASS render boss-8 64216 triangles
+PASS render boss-9 46444 triangles
+PASS render boss-10 60000 triangles
+PASS render boss-11 64544 triangles
+PASS: 6 escenas renderizadas en GLES2, shaders compilados y enlazados, sin errores GL. No valida navegador, HUD, audio ni FPS.

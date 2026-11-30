@@ -1,0 +1,279 @@
+OK: mapas, accesibilidad, colisión, cocina, curación, fabricación, combate, sellos, final y hambre
+OK El monasterio abandonado: 65704 triángulos estáticos, 4256 dinámicos
+OK Las catacumbas de sal: 81460 triángulos estáticos, 5042 dinámicos
+OK El bosque subterráneo: 96408 triángulos estáticos, 4840 dinámicos
+OK Las minas negras: 25368 triángulos estáticos, 5356 dinámicos
+OK La ciudad sumergida: 60052 triángulos estáticos, 4652 dinámicos
+OK La biblioteca prohibida: 93020 triángulos estáticos, 5276 dinámicos
+OK La catedral de carne: 101636 triángulos estáticos, 6020 dinámicos
+OK El corazón del abismo: 89472 triángulos estáticos, 3824 dinámicos
+OK El reino de los ciegos: 55344 triángulos estáticos, 10680 dinámicos
+OK El océano bajo la piedra: 38256 triángulos estáticos, 9494 dinámicos
+OK La necrópolis de cristal: 53248 triángulos estáticos, 7784 dinámicos
+OK El observatorio imposible: 52356 triángulos estáticos, 13780 dinámicos
+OK: geometría finita, normales unitarias, materiales, suelo/techo, animación, retirada de objetos
+OK perfiles y asignación de tipos
+OK ataque normal, coste y cooldown
+OK golpe fuerte interrumpe al enemigo
+OK golpe fuerte no aturde al jefe
+OK sin resistencia no hay ataque
+OK no golpear de espaldas
+OK no golpear a través de muros
+OK anticipación y recuperación
+OK bloqueo frontal reduce daño
+OK bloqueo por la espalda no protege
+OK esquiva evita el ataque
+OK esquiva no cruza paredes
+OK regeneración y guardia
+OK BFS rodea pared y detecta destino inaccesible
+OK IA pierde al jugador y vuelve a casa
+OK jefe cambia de fase
+OK migración antigua conserva vida y botín
+OK recompensa de muerte solo una vez
+OK enemigo no atraviesa jugador ni otro enemigo
+OK rotura de guardia impide reactivación inmediata
+20 pruebas de combate superadas
+OK inventario inicial y cuarenta recetas únicas
+OK recolección única y descubrimiento
+OK mineral y sal en segundo nivel
+OK rechazo fuera de campamento sin descontar
+OK campamento inseguro bloquea fabricación
+OK receta bloqueada sin descubrimiento
+OK coste insuficiente es atómico
+OK todas las recetas fabricables y equipamiento progresivo
+OK no se puede saltar equipo anterior ni equipar equipo ajeno
+OK equipamiento anterior conservado y se puede reequipar
+OK seis consumibles, efectos y límites
+OK efectos temporales no aplican más tiempo del restante
+OK ataque del acechador envenena, protección lo impide
+OK armadura reduce daño y vigor acelera recuperación
+OK descanso consume madera y hambre, cura y restaura resistencia
+OK cambio de nivel conserva equipo, efectos y descubrimientos
+OK guardado v0.3 migra sin perder recursos
+OK guardado v0.6 ida y vuelta
+OK guardados corruptos se rechazan
+OK expedición terminada no consume ni fabrica
+OK guardado anterior a v0.3 admite vida negativa de enemigos muertos
+OK regeneración no resucita después de morir de hambre
+22 pruebas específicas de supervivencia superadas
+OK monastery: mapa rectangular, cerrado, símbolos, rutas y salida segura
+OK catacombs: mapa rectangular, cerrado, símbolos, rutas y salida segura
+OK forest: mapa rectangular, cerrado, símbolos, rutas y salida segura
+OK mines: mapa rectangular, cerrado, símbolos, rutas y salida segura
+OK drowned: mapa rectangular, cerrado, símbolos, rutas y salida segura
+OK library: mapa rectangular, cerrado, símbolos, rutas y salida segura
+OK flesh: mapa rectangular, cerrado, símbolos, rutas y salida segura
+OK abyss: mapa rectangular, cerrado, símbolos, rutas y salida segura
+OK blind: mapa rectangular, cerrado, símbolos, rutas y salida segura
+OK ocean: mapa rectangular, cerrado, símbolos, rutas y salida segura
+OK crystal: mapa rectangular, cerrado, símbolos, rutas y salida segura
+OK observatory: mapa rectangular, cerrado, símbolos, rutas y salida segura
+OK ocho estilos de arquitectura diferentes
+OK recursos específicos, recompensa única y geometría
+OK agua ralentiza el movimiento un 45 %
+OK suelo tóxico y antídoto
+OK importación anterior conserva equipo y recursos, no salta regiones
+OK posiciones ampliadas válidas y rechazo fuera de límites
+18 pruebas específicas de regiones superadas
+OK El abad sin rostro: posición, geometría, fases, recompensa
+OK El rey de la sal: posición, geometría, fases, recompensa
+OK La madre de las raíces: posición, geometría, fases, recompensa
+OK El coloso de obsidiana: posición, geometría, fases, recompensa
+OK El ahogado eterno: posición, geometría, fases, recompensa
+OK El escriba de los muertos: posición, geometría, fases, recompensa
+OK El santo de carne: posición, geometría, fases, recompensa
+OK La garganta viviente: posición, geometría, fases, recompensa
+OK El monarca de las mil pupilas: posición, geometría, fases, recompensa
+OK Leviatán de los recuerdos: posición, geometría, fases, recompensa
+OK La reina fracturada: posición, geometría, fases, recompensa
+OK El astrónomo sin tiempo: posición, geometría, fases, recompensa
+OK pulso de sal no depende de la orientación
+OK marca se esquiva saliendo del área
+OK marca de raíces envenena si alcanza
+OK martillazo rompe guardia
+OK santo recupera vida al morder
+OK magia causa daño, consume maná y tiene enfriamiento
+OK magia no atraviesa muros ni gasta maná sin objetivo
+OK hechizo requiere maná y desbloqueo; curación limitada
+OK puntos por rango y entrenamiento limitado a campamento
+OK maná se regenera sin rebasar máximo
+OK campaña completa con ocho jefes y guardado en cada transición
+OK migración v0.5 conserva recursos y reinicia campaña
+OK guardado RPG rechaza atributos, maná y jefes inconsistentes
+25 pruebas RPG superadas
+OK ocho capítulos, personajes y cuatro finales distintos
+OK lectura requiere campamento seguro y se registra una vez
+OK puzle requiere manuscrito, sello y ausencia de enemigos
+OK encargo opcional: protect solo recompensa una vez
+OK encargo opcional: keep solo recompensa una vez
+OK campaña completa: dawn
+OK campaña completa: silence
+OK campaña completa: witness
+OK campaña completa: hollow
+OK decisión final prematura y acciones desconocidas no modifican estado
+OK guardado rechaza estado narrativo imposible
+OK migración de guardado auténtico v0.6 conserva progreso y alijo
+12 pruebas narrativas superadas
+ok 1 - 12 temas y 12 motivos diferenciados
+ok 2 - frecuencia MIDI
+ok 3 - preferencias inválidas y límites
+ok 4 - sin contexto hasta gesto
+ok 5 - grafo y canales independientes
+ok 6 - silencio maestro
+ok 7 - estéreo y oclusión
+ok 8 - música por estados
+ok 9 - composición y ambiente programados
+ok 10 - cambio de región y reverberación
+ok 11 - pausa detiene programación y voces
+ok 12 - reanudar no acumula notas atrasadas
+ok 13 - límite de voces y liberación
+ok 14 - audio no disponible no bloquea juego
+14 pruebas de audio superadas (contexto simulado; no salida acústica).
+OK guardar y cargar conserva la partida
+OK copia conserva versión manual previa
+OK guardado idéntico no destruye copia
+OK autoguardado separado
+OK guardado corrupto no sustituye copia válida
+OK estado inválido no modifica almacenamiento
+OK muerte no sobrescribe partida
+OK rechaza pérdida de sello o campamento y valores corruptos
+OK ranuras desconocidas rechazadas
+OK corrupción se comunica y permite recuperación explícita
+OK fallo al escribir copia conserva manual anterior
+OK migración v6 por ranura manual
+OK autoguardado cada 30 segundos de simulación o evento
+OK perfiles gráficos y valores corruptos
+OK selección de mando conectado estándar en cualquier índice
+OK flancos de pulsación sin repetición por fotograma
+OK manifest relativo e iconos presentes
+OK precaché completo de dependencias de ejecución
+OK limpieza de caché restringida al propio juego
+OK offline raíz y módulos; no intercepta terceros ni otros métodos
+20 pruebas de pulido superadas
+OK recursos y mapa no se reenvían cada fotograma
+OK recoger recurso invalida únicamente su geometría estática
+OK cambio de región reconstruye mapa y recursos
+3 pruebas de caché de geometría superadas (WebGL simulado)
+OK formato portátil conserva campaña y recursos
+OK importación rechaza JSON roto, exceso de bytes y mapa manipulado
+OK importar no modifica ninguna ranura
+OK estado de ranuras distingue válidas, vacías y corruptas
+OK ranura heredada no se sobrescribe al inspeccionarla
+OK culling conserva objetos cercanos, laterales y en límite de profundidad
+OK ángulo de cámara normalizado sin alterar orientación
+OK HUD refleja daño y saciedad
+OK versión coherente en paquete y caché
+OK recursos nuevos incluidos en publicación y HTML
+OK recorrido físico hasta sello sin teletransporte, región 1
+OK recorrido físico hasta sello sin teletransporte, región 2
+OK recorrido físico hasta sello sin teletransporte, región 3
+OK recorrido físico hasta sello sin teletransporte, región 4
+OK recorrido físico hasta sello sin teletransporte, región 5
+OK recorrido físico hasta sello sin teletransporte, región 6
+OK recorrido físico hasta sello sin teletransporte, región 7
+OK recorrido físico hasta sello sin teletransporte, región 8
+18 pruebas de candidata superadas
+OK HUD invalida por vida, resistencia, hambre y maná independientes
+OK movimiento descarta NaN, infinito, muerte y victoria
+OK línea de visión y contacto usan la misma regla de pared
+OK trayectoria de cuerpo rechaza un paso que roza esquina aunque el centro tenga visibilidad
+OK guardado rechaza jugador o enemigo incrustado en pared
+OK premios narrativos respetan el máximo de 999
+OK malla facetada con normales unitarias y planos oblicuos
+OK telegráfo de ataque añade geometría de aviso y desaparece al recuperar
+OK los ocho jefes tienen geometría distinta y finita
+9 pruebas adversariales superadas
+OK ocho anexos únicos preservan coordenadas y añaden encuentros
+OK viaje ida/vuelta conserva estado de mundo, recursos y XP
+OK viaje exige campamento y ruta descubierta
+OK sellos ya abiertos no conceden otro descenso
+OK archivo rechaza mapa, enemigos resucitados y región futura
+OK RC2 auténtica conserva mapa, enemigos e inventario, sin inventar regiones previas
+OK ranuras Premium no sobrescriben RC2
+OK cuatro consumibles nuevos tienen efectos distintos
+OK modo Abismo altera daño y hambre, y persiste en guardado
+OK testimonio del anexo se recoge una sola vez y persiste
+10 pruebas Premium superadas
+OK arte: 16 materiales originales, distintos, deterministas y con rango RGB válido
+OK arte: 32 perfiles artísticos corresponden a todos los tipos de combate
+OK arte: 32 mallas diferentes con geometría y materiales válidos en cuatro estados
+OK arte: orientación de los once modelos transforma correctamente la malla
+OK arte: tres siluetas de arma distintas y punta progresivamente más larga
+OK arte: dibujo de armas, guardia y ataque con pila de canvas equilibrada
+6 pruebas de arte superadas
+OK mundo vivo: 32 mecanismos en celdas libres, distintas y alcanzables de ocho anexos
+OK mundo vivo: ocho NPC abren manuscritos en campamento y no fuera de alcance
+OK mundo vivo: ocho secuencias: orden incorrecto no abre, repetición no duplica botín
+OK mundo vivo: vasijas desaparecen y entregan una sola recompensa
+OK mundo vivo: no se opera con enemigo visible cercano, ni muerto
+OK mundo vivo: partida parcial, relicario y vasija sobreviven exportación e importación
+OK mundo vivo: pasos de regreso y avance conservan archivo, inventario y mecanismos
+OK mundo vivo: pasos no permiten ir a regiones no visitadas ni desde lejos
+OK mundo vivo: validador rechaza estado corrupto, futuro, recompensa sin resolver y datos adicionales
+OK mundo vivo: guardados clásicos no muestran mecanismos de anexos inexistentes
+OK mundo vivo: mallas de NPC, mecanismos y pasos finitas, con normales y materiales válidos
+OK mundo vivo: recorrido por movimiento real hasta ambas palancas y relicario
+12 pruebas mundo vivo superadas
+OK expansión: catálogos 19 armas, 8 opciones de armadura, 12 hechizos, 40 recetas
+OK expansión: armas nuevas independientes de niveles anteriores, sin compras duplicadas
+OK expansión: 19 armas aplican daño, resistencia y enfriamiento reales
+OK expansión: alcances diferentes y paredes bloquean ataques
+OK expansión: protección real de las ocho opciones de armadura
+OK expansión: los nueve nuevos consumibles se fabrican y consumen una sola vez
+OK expansión: los doce hechizos producen efectos y cobran maná una vez
+OK expansión: desbloqueo, magia sin objetivo y magia inútil no consumen maná
+OK expansión: guardado real 2.2 migra sin perder datos
+OK expansión: arsenal nuevo persiste y rechaza equipo ajeno, índices y duplicados
+OK expansión: 19 siluetas y dibujo Canvas balanceado
+OK expansión: equipo y consumibles nuevos sobreviven al cambio de región y al archivo
+12 pruebas específicas de expansión superadas
+OK reinos: 32 tipos utilizados, no solo declarados
+OK reinos: guardado 2.3 auténtico conserva campaña clásica
+OK reinos: campaña ampliada persiste; marcador desconocido y diario corto se rechazan
+OK reinos: la garganta no activa el final prematuro en la nueva campaña
+OK reinos: NPC, manuscritos y mecanismos en los cuatro reinos
+OK reinos: hostigador retrocede a corta distancia
+OK reinos: centinela permanece en su puesto sin detección
+OK reinos: criatura venenosa aplica estado y protección lo impide
+OK reinos: todos los enemigos nuevos atacan y recuperan sin atravesar muros
+9 pruebas específicas de reinos superadas
+OK Masterpiece: comercio seguro: saldo, coste, inventario y margen de reventa
+OK Masterpiece: existencias finitas y transacciones rechazadas sin mutación
+OK Masterpiece: no se comercia fuera del campamento o con enemigos cercanos
+OK Masterpiece: límites de moneda, recursos y capacidad sin pérdidas
+OK Masterpiece: monedero y existencias sobreviven JSON, avance y retorno
+OK Masterpiece: guardado rechaza monedas negativas, stock ilegal y reliquias sin jefe
+OK Masterpiece: reliquias ganadas con ataque real, sin recetas ni duplicados
+OK Masterpiece: 16 mecanismos nuevos accesibles, en casillas libres y distintas
+OK Masterpiece: nuevos puzles requieren manuscrito, testimonio, tributo o inscripción y no repiten premio
+OK Masterpiece: NPC y mecanismos de los doce reinos con vértices finitos y material válido
+OK Masterpiece: cuatro jefes cambian de patrón y alcance sin cambiar un ataque anunciado
+OK Masterpiece: guardado auténtico 2.4 conserva todos sus datos y empieza sin moneda
+12 pruebas específicas Masterpiece superadas
+OK Definitive: doce atajos son muros internos, conectan dos celdas y no cambian el mapa base
+OK Definitive: palancas reales desbloquean los doce pasos y la colisión permite cruzarlos
+OK Definitive: atajo abierto añade exactamente una celda al suelo y cambia la malla
+OK Definitive: guardado válido dentro del atajo abierto y rechazo dentro del cerrado
+OK Definitive: el estado se conserva al avanzar y regresar desde campamento
+OK Definitive: campaña clásica sin anexo no inventa un atajo
+OK Definitive: guardado v2.5 original se conserva
+OK Definitive: lámparas reproducibles dentro de celdas libres y junto a paredes
+OK Definitive: segmento articulado transforma vértices y normales sin degeneración
+OK Definitive: cuatro jefes remodelados conservan animación y geometría finita
+OK Definitive: selección luminosa limitada a dos focos visibles a seis celdas
+OK Definitive: la apertura invalida geometría estática una sola vez (WebGL simulado)
+12 pruebas específicas Definitive superadas
+OK Reborn: atlas 2048 × 1024, 32 superficies distintas y reproducibles
+OK Reborn: las 32 criaturas usan materiales específicos en lugar de mampostería
+OK Reborn: presupuesto geométrico estático de 110.000 triángulos por región
+OK Reborn: cuatro jefes remodelados poseen mallas distintas y animación de ataque
+OK Reborn: los módulos gráficos y la versión están incluidos en la caché
+5 pruebas específicas Reborn superadas
+
+> dungeon-deep@6.0.0-rc.1 test:original-art
+> node test-original-art.mjs
+
+PASS 4 catalogued original materials; missing slots: 79
+PASS 12 PNG files, hashes and dimensions
+PASS four embedded maps used pixel-for-pixel by runtime atlas
+PASS PWA cache includes actual material payload

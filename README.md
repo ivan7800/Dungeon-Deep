@@ -4,20 +4,29 @@ Edición para GitHub Pages de Dungeon Deep. El juego es HTML/JavaScript estátic
 
 ## Jugar localmente
 
-`dist-web/` incluido contiene WebGL clásico. Ejecutar `Jugar-Web-Windows.bat` o `bash jugar-web-linux.sh` (Python 3). Abrir http://localhost:8080. No abrir HTML con file://. Cuando esté publicado, el jugador solo necesita navegador compatible y acceso al sitio.
+Desde la carpeta del proyecto, compila la versión que quieras y arranca un servidor local:
+
+```sh
+npm run build:web:classic     # WebGL, sin dependencias externas
+npm install --ignore-scripts --no-audit --no-fund
+npm run build:web             # variante dual; requiere Three.js oficial
+python3 -m http.server 8080 --directory dist-web
+```
+
+Abre http://localhost:8080. No abras el HTML con `file://`. En Windows puedes ejecutar `Jugar-Web-Windows.bat` después de compilar.
 
 ## Publicación
 
 Este repositorio es `ivan7800/Dungeon-Deep`. El workflow de GitHub Actions compila y publica en GitHub Pages después de superar la regresión y las comprobaciones de navegador. El modo predeterminado es dual; también admite publicar WebGL solamente mediante selección explícita `classic`. Si alguna comprobación falla, el despliegue no se ejecuta.
 
-Ver [PUBLICAR-GITHUB.md](PUBLICAR-GITHUB.md) para el flujo de publicación.
+Consulta [PUBLICAR-GITHUB.md](PUBLICAR-GITHUB.md) para el flujo y la URL del sitio.
 
 ### Compilar
 
 ```sh
-npm run build:web:classic     # sin dependencias externas
+npm run build:web:classic
 npm install --ignore-scripts --no-audit --no-fund
-npm run build:web             # ambos motores; requiere Three oficial
+npm run build:web
 ```
 
 La variante doble usa `index.html` y `three.html` en la misma carpeta, mismos guardados y service worker. Gráficos permite alternar; cuando hay una expedición activa pide confirmación y guarda en Auto antes de navegar. Cargar «Continuar autoguardado» para retomar. Si falla el guardado, no cambia. Exportar a JSON antes de cambiar de dominio/dispositivo: el navegador no comparte almacenamiento entre localhost y GitHub Pages.
@@ -37,8 +46,7 @@ Para compilación clásica: `python smoke-browser.py --web`. `--switch-engines` 
 
 ## Estado y límites
 
-- `dist-web/` de este ZIP: solo WebGL, construido localmente.
-- Three.js experimental: código existente y compilación dual preparada; su compatibilidad gráfica real debe valorarse con el navegador, GPU y mando del usuario.
+- Three.js experimental: la compatibilidad gráfica real debe valorarse con navegador, GPU y mando del usuario.
 - La compatibilidad con Steam Deck, mandos físicos y funcionamiento offline en distintos navegadores requiere validación manual.
 - Sin nuevos modelos ni nuevas texturas. REA no ejecutado por no estar disponible.
-- [QA.md](QA.md), `evidence/web6/` y documentación histórica conservada.
+- [QA.md](QA.md) registra el preflight local que acompañaba al RC1, antes de esta publicación.

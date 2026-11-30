@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {campaignSize,LOST_ENEMIES,LOST_BOSSES} from './lost.mjs';
+import {create,levels,action} from './world.mjs';
+import {TYPES,initEnemy,combatTick} from './combat.mjs';
+import {decodeSave,encodeSave} from './release.mjs';
+import {features,puzzleInfo} from './living.mjs';
+import {CHAPTERS} from './story.mjs';
+let n=0;function test(name,f){f();n++;console.log('OK reinos: '+name);}
+test('32 tipos utilizados, no solo declarados',()=>{const ids=new Set(levels.flatMap((l,i)=>create(i).objects.filter(o=>o.kind).map(o=>o.kind)));assert.equal(ids.size,32);assert.equal(Object.keys(LOST_ENEMIES).length,17);assert.equal(LOST_BOSSES.length,4);assert.deepEqual([...ids].sort(),Object.keys(TYPES).sort());});
+test('guardado 2.3 auténtico conserva campaña clásica',()=>{const raw=readFileSync(new URL('./fixtures/save-v23.json',import.meta.url),'utf8').trim();const old=JSON.parse(raw),s=decodeSave(raw);assert.deepEqual(s,old);assert.equal(campaignSize(s),8);});
+test('campaña ampliada persiste; marcador desconocido y diario corto se rechazan',()=>{const s=create(0,false,false,true);assert.equal(campaignSize(s),12);assert.equal(s.story.chapters.length,12);assert.deepEqual(decodeSave(encodeSave(s)),s);for(const mod of [x=>x.campaign='other',x=>x.story.chapters.pop(),x=>delete x.campaign]){const b=structuredClone(s);mod(b);assert.throws(()=>decodeSave(JSON.stringify(b)));}});
+test('la garganta no activa el final prematuro en la nueva campaña',()=>{const s=create(7,false,false,true);const d=s.objects.find(o=>o.type==='D');Object.assign(s,{x:d.x,y:d.y,seals:7});for(const o of s.objects)if(o.kind){o.alive=false;o.hp=0;}assert.match(action(s,'story:decision:seal'),/solo es posible/);assert.equal(s.story.decision,null);action(s,'interact');assert.equal(s.level,8);assert(!s.won);assert.equal(s.story.chapters.length,12);});
+test('NPC, manuscritos y mecanismos en los cuatro reinos',()=>{for(let i=8;i<12;i++){const s=create(i),camp=s.objects.find(o=>o.type==='c');s.objects=s.objects.filter(o=>!o.kind);Object.assign(s,{x:camp.x,y:camp.y});assert(features(s).some(f=>f.id==='npc'));assert(puzzleInfo(s));assert.equal(action(s,'story:read'),CHAPTERS[i].document);}});
+const arena=(id,d=1)=>{const s=create();Object.assign(s,{map:['########','#......#','#......#','#......#','#......#','########'],x:2.5,y:2.5});const o=initEnemy({type:'m',alive:true,x:s.x+d,y:s.y},id);s.objects=[o];return [s,o];};
+test('hostigador retrocede a corta distancia',()=>{const [s,o]=arena('whisperer',.8);const x=o.x;combatTick(s,.2);assert(o.x>x);assert.notEqual(o.mode,'windup');});
+test('centinela permanece en su puesto sin detección',()=>{const [s,o]=arena('bellkeeper',3);s.x=100;const x=o.x,y=o.y;combatTick(s,1);assert.equal(o.x,x);assert.equal(o.y,y);});
+test('criatura venenosa aplica estado y protección lo impide',()=>{for(const ward of [0,15]){const [s,o]=arena('eel');s.effects.ward=ward;Object.assign(o,{mode:'windup',timer:.01,facing:Math.PI,markX:s.x,markY:s.y});combatTick(s,.04);assert(s.hp<100);assert.equal(s.effects.poison>0,!ward);}});
+test('todos los enemigos nuevos atacan y recuperan sin atravesar muros',()=>{for(const id of Object.keys(LOST_ENEMIES)){const [s,o]=arena(id,1);Object.assign(o,{mode:'windup',timer:.01,facing:Math.PI,markX:s.x,markY:s.y});combatTick(s,.04);assert(s.hp<100,id);assert.equal(o.mode,'recover');const [b,e]=arena(id,2);b.map[2]='#..#...#';Object.assign(e,{mode:'windup',timer:.01,facing:Math.PI,markX:b.x,markY:b.y});combatTick(b,.04);assert.equal(b.hp,100,id);}});
+console.log(`${n} pruebas específicas de reinos superadas`);
