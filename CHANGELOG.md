@@ -1,3 +1,10 @@
+# 8.0.0-rc.1 — Masterpiece Edition (candidata)
+
+- Anatomía orgánica, locomoción, arquitectura y encuentros de doce guardianes; coordinación local de veinte criaturas y respuesta de impactos.
+- 24 vestigios examinables, 12 escenas arqueológicas, mezcla sonora dinámica, caché de geometría, HUD e iluminación adaptativa.
+- Correcciones de paridad Three.js y validación de temporizadores en partidas v7. Regresión de campaña con carga durante combate en los doce reinos superada en Quality 46744578073.
+- Etiqueta candidata; aceptación audiovisual y física pendiente. Sin migración de formato de guardado.
+
 # 7.7 — Narrative & Campaign Polish
 
 - Doce historias complementarias de habitantes y guardianes; consecuencias narrativas individuales de compartir o conservar el testimonio, recuperación de trasfondos tras derrotar a los jefes y objetivos contextuales en el diario. Epílogos personalizados por decisiones previas sin cambiar las cuatro condiciones de final. Compatible con guardados existentes de ambas campañas.
