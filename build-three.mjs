@@ -6,7 +6,7 @@ import {validateCatalog,inspectGLB} from './asset-contract.mjs';
 import {completeMaterials} from './bake-materials.mjs';
 import {AUTHENTIC_IDS} from './enemy-sculpt.mjs';
 import {makeAuthenticCreature} from './creature-art.mjs';
-import {NIGHTMARE_IDS,MASTERPIECE_PILOTS} from './boss-sculpt.mjs';
+import {NIGHTMARE_IDS,MASTERPIECE_PILOTS,MASTERPIECE_GUARDIANS} from './boss-sculpt.mjs';
 import {makeNightmareBoss} from './boss-art.mjs';
 import {RELEASE} from './release.mjs';
 const strict=process.argv.includes('--strict');
@@ -18,7 +18,7 @@ if(JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version!==expected
 const source=JSON.parse(readFileSync('assets-3d/catalog.json','utf8'));validateCatalog(source);
 const {catalog:c,generated}=completeMaterials(source);const generatedMaterialFiles=generated.size;
 for(const id of AUTHENTIC_IDS){const {bytes,height}=makeAuthenticCreature(id),entry=c.creatures[id];generated.set(entry.file,Buffer.from(bytes));entry.height=height;entry.preserveOrigin=true;entry.source='enemy-sculpt.mjs and creature-art.mjs; original procedural 7.7.4 anatomy and organic motion generated at build';}
-for(const id of NIGHTMARE_IDS){const {bytes,height}=makeNightmareBoss(id),entry=c.creatures[id];generated.set(entry.file,Buffer.from(bytes));entry.height=height;entry.preserveOrigin=true;entry.source=MASTERPIECE_PILOTS.includes(id)?'boss-sculpt.mjs, renderer.mjs and boss-art.mjs; original 8.1 continuous-surface pilot generated at build':'boss-sculpt.mjs and boss-art.mjs; original procedural 7.7.4 anatomy and organic motion generated at build';}
+for(const id of NIGHTMARE_IDS){const {bytes,height}=makeNightmareBoss(id),entry=c.creatures[id];generated.set(entry.file,Buffer.from(bytes));entry.height=height;entry.preserveOrigin=true;entry.source=[...MASTERPIECE_PILOTS,...MASTERPIECE_GUARDIANS].includes(id)?'boss-sculpt.mjs, renderer.mjs and boss-art.mjs; original 8.1 continuous-surface anatomy generated at build':'boss-sculpt.mjs and boss-art.mjs; original procedural 7.7.4 anatomy and organic motion generated at build';}
 const audit=validateCatalog(c,{strict});
 if(materialsSlice&&['0','1','2','3'].some(id=>!c.surfaces[id]))throw Error('Faltan los cuatro materiales originales del monasterio.');
 let total=0;
