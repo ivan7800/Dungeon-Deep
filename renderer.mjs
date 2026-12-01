@@ -276,8 +276,71 @@ export function fixtureMesh(s,f){const out=[],{x,z,dx,dz}=f,ax=x+.5+dx*.5,az=z+.
  case 10:for(const q of [-1,1]){L([0,1.32],[q*.24,1],26,.05);L([q*.24,1],[0,.68],26,.05);}B(0,.83,.24,.34,.045,26,.04);break;
  default:ring(1,.26,5);ring(1,.17,26,10);for(let j=0;j<8;j++){const a=j*Math.PI/4;L([Math.cos(a)*.21,1+Math.sin(a)*.21],[Math.cos(a)*.26,1+Math.sin(a)*.26],5);}L([-.12,.87],[.15,1.16],26);break;
  }return out;}
-export function world(s){const o=[],theme=themeFor(s),H=theme.height,map=effectiveMap(s),gates=thresholds(s),fixtures=new Map(fixtureSites(s).map(f=>[`${f.x},${f.z},${f.dx},${f.dz}`,f])),room=roomLandmark(s),mood=realmMood(s);for(let z=0;z<map.length;z++)for(let x=0;x<map[z].length;x++){if(map[z][x]!=='.')continue;const tile=terrainAt(s,x,z),floor=realmFloor(s,x,z,room,mood);quad(o,[x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1],[0,1,0],floor);quad(o,[x,H,z+1],[x+1,H,z+1],[x+1,H,z],[x,H,z],[0,-1,0],theme.ceiling);if(tile==='^'){for(let j=0;j<4;j++)box(o,x+.22+j*.17,.012,z+.5,.09,.06,.09,15);}
-for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){if(map[z+dz]?.[x+dx]==='.')continue;if(atThreshold(gates,x+dx,z+dz))continue;const ax=x+(dx>0?1:0),az=z+(dz>0?1:0),cx=dx?ax-dx*.055:x+.5,cz=dz?az-dz*.055:z+.5;const B=(side,y,w,h,depth,m)=>box(o,cx+(dx?0:side),y,cz+(dx?side:0),dx?depth:w,h,dx?w:depth,m);if(dx)quad(o,[ax,0,z],[ax,0,z+1],[ax,H,z+1],[ax,H,z],[-dx,0,0],theme.wall,1,2);else quad(o,[x,0,az],[x+1,0,az],[x+1,H,az],[x,H,az],[0,0,-dz],theme.wall,1,2);if(atThreshold(gates,x,z))continue;const fixture=fixtures.get(`${x},${z},${dx},${dz}`);if(fixture){for(const v of fixtureMesh(s,fixture))o.push(v);continue;}const reliefStart=o.length,axis=dx?0:2,plane=dx?ax:az;B(0,0,1,.13,.10,31);B(0,H-.12,1,.12,.10,31);
+// Masterpiece 8.2 — hand-placed narrative wall compositions, two per realm.
+// [name, cell x,z, adjacent wall dx,dz]. No random placement or map mutation.
+const MASTER_SITES=[
+ [['Retablo de los votos',15,7,1,0],['Relicario del sacristán',2,1,0,-1]],
+ [['Sepulcro del nombre borrado',15,7,1,0],['Tablillas de sal',2,1,0,-1]],
+ [['Santuario de la raíz madre',17,9,1,0],['Semillero de Mara',2,1,0,-1]],
+ [['Fragua de la veta muda',17,8,1,0],['Herramientas de los ausentes',2,1,0,-1]],
+ [['Compuerta de la marea',9,9,0,-1],['Medidor de la inundación',2,1,0,-1]],
+ [['Archivo de los nombres tachados',17,9,1,0],['Mesa de los copistas',2,1,0,-1]],
+ [['Relieve del santo',15,11,0,1],['Exvotos de la novicia',4,1,0,-1]],
+ [['Mandorla de la garganta',12,7,1,0],['Memorial del testigo',2,1,0,-1]],
+ [['Trono de las campanas',14,10,0,-1],['Campana sin badajo',2,1,0,-1]],
+ [['Válvula del océano',17,9,1,0],['Medidor de profundidad',2,1,0,-1]],
+ [['Mausoleo de la reina',17,9,1,0],['Espejo de la despedida',2,1,0,-1]],
+ [['Meridiano de los nombres',17,9,1,0],['Carta del primer astro',2,1,0,-1]]
+];
+export function masterSites(s){
+ const map=effectiveMap(s),gates=thresholds(s),lamps=wallLights(s);
+ return (MASTER_SITES[s.level]??[]).map(([name,x,z,dx,dz],i)=>({name,x,z,dx,dz,primary:i===0})).filter(f=>map[f.z]?.[f.x]==='.'&&map[f.z+f.dz]?.[f.x+f.dx]==='#'&&!atThreshold(gates,f.x,f.z)&&!atThreshold(gates,f.x+f.dx,f.z+f.dz)&&!lamps.some(l=>Math.floor(l.x)===f.x&&Math.floor(l.z)===f.z));
+}
+export function masterRelief(s,f){
+ const out=[],H=themeFor(s).height,[main,trim]=REGION_MARKS[s.level],scale=f.primary?1:.72,base=f.primary?.24:.48,top=Math.min(H-.32,base+1.66*scale),height=top-base,ax=f.x+.5+f.dx*.5,az=f.z+.5+f.dz*.5,rot=f.dx?Math.PI/2:0;
+ const P=(u,v,d)=>[ax+f.dz*u*scale-f.dx*d,base+v*height,az-f.dx*u*scale-f.dz*d];
+ const B=(u,v,w,h,d,m,offset=.003)=>{const [x,y,z]=P(u,v,offset+d/2);box(out,x,y,z,w*scale,h*height,d,m,rot);};
+ const L=(a,b,m=trim,w=.026)=>bone(out,P(a[0],a[1],.083),P(b[0],b[1],.083),w*scale,w*scale,m,true);
+ const arc=(u,v,rx,ry,m=trim,n=16,start=0,end=Math.PI*2)=>{for(let i=0;i<n;i++){const a=start+(end-start)*i/n,b=start+(end-start)*(i+1)/n;L([u+Math.cos(a)*rx,v+Math.sin(a)*ry],[u+Math.cos(b)*rx,v+Math.sin(b)*ry],m,.028);}};
+ B(0,0,.79,1,.028,main);B(0,.01,.84,.055,.092,trim);B(0,.94,.84,.055,.092,trim);
+ for(const k of [-1,1]){B(k*.375,.06,.065,.88,.064,trim);B(k*.375,.08,.105,.07,.092,main);B(k*.375,.84,.105,.07,.092,main);}
+ switch(s.level){
+ case 0:
+  for(const k of [-1,1]){L([k*.30,.22],[k*.30,.62],31,.05);L([k*.30,.62],[k*.20,.79],31,.05);L([k*.20,.79],[0,.91],31,.05);}
+  B(0,.20,.49,.09,.10,5);arc(0,.64,.12,.12,5);L([0,.31],[0,.73],5,.035);L([-.14,.51],[.14,.51],5,.035);break;
+ case 1:
+  B(0,.12,.48,.64,.045,8,.029);arc(0,.75,.24,.14,16,12,0,Math.PI);for(let j=0;j<6;j++)L([-.23,.22+j*.077],[.22-(j%3)*.07,.22+j*.077],j===3?25:16,.021);arc(0,.68,.09,.065,16,10);break;
+ case 2:
+  for(const k of [-1,1]){L([k*.29,.12],[k*.11,.34],9,.060);L([k*.11,.34],[k*.19,.58],9,.052);L([k*.19,.58],[k*.04,.84],9,.042);L([k*.19,.58],[k*.31,.73],28,.032);}
+  arc(0,.53,.115,.18,15,12);L([0,.17],[0,.39],21,.04);L([0,.68],[0,.88],21,.032);break;
+ case 3:
+  B(0,.23,.55,.09,.075,4,.028);B(0,.13,.22,.11,.07,10,.025);L([-.28,.81],[.22,.37],18,.051);L([.25,.78],[-.18,.37],3,.055);L([-.32,.77],[-.18,.88],4,.075);L([.15,.88],[.33,.75],18,.065);break;
+ case 4:
+  B(0,.12,.40,.70,.043,11,.029);for(let j=0;j<5;j++)L([-.23,.22+j*.12],[.23,.22+j*.12],5,.030);L([-.29,.17],[-.29,.83],19,.055);L([.29,.17],[.29,.83],19,.055);arc(0,.65,.14,.12,5);break;
+ case 5:
+  for(let j=0;j<3;j++){B(0,.20+j*.21,.59,.041,.087,3,.018);for(let k=0;k<4;k++)B(-.23+k*.15,.25+j*.21,.11,.10+(k%2)*.035,.053,[12,21,30,27][k],.037);}
+  L([-.24,.85],[.24,.85],16,.023);L([-.15,.89],[.17,.82],25,.033);break;
+ case 6:
+  L([0,.14],[0,.87],13,.055);for(const k of [-1,1])for(let j=0;j<5;j++){const v=.23+j*.12;L([0,v],[k*.18,v+.045],16,.034);L([k*.18,v+.045],[k*.29,v+.11],6,.042);}arc(0,.51,.09,.12,24,12);break;
+ case 7:
+  arc(0,.54,.29,.30,26,18,.20,Math.PI*2-.20);arc(0,.54,.17,.19,14,12);arc(0,.54,.07,.10,24,10);for(const k of [-1,1]){L([k*.22,.20],[k*.11,.34],25,.04);L([k*.22,.85],[k*.11,.73],25,.04);}break;
+ case 8:
+  for(const k of [-1,1]){L([k*.18,.85],[k*.18,.67],19,.032);L([k*.18,.67],[k*.28,.43],5,.05);L([k*.18,.67],[k*.08,.43],5,.05);B(k*.18,.39,.24,.055,.075,19,.025);}
+  B(0,.15,.46,.085,.09,8,.022);L([-.24,.24],[-.24,.35],8,.05);L([.24,.24],[.24,.35],8,.05);break;
+ case 9:
+  arc(0,.51,.27,.25,19,18);arc(0,.51,.12,.11,5,12);for(let j=0;j<6;j++){const a=j*Math.PI/3;L([Math.cos(a)*.10,.51+Math.sin(a)*.09],[Math.cos(a)*.25,.51+Math.sin(a)*.23],5,.035);}
+  B(0,.11,.10,.15,.08,11,.03);B(0,.78,.10,.13,.08,11,.03);break;
+ case 10:
+  for(const k of [-1,1]){L([0,.87],[k*.28,.55],26,.054);L([k*.28,.55],[0,.18],26,.054);}
+  B(0,.30,.34,.44,.038,26,.037);L([-.17,.67],[.06,.53],18,.024);L([.06,.53],[-.06,.38],18,.024);L([.06,.53],[.19,.47],18,.024);break;
+ case 11:
+  arc(0,.53,.28,.31,5,20);arc(0,.53,.16,.22,26,16);L([-.28,.53],[.28,.53],19,.031);L([0,.22],[0,.84],19,.031);for(let j=0;j<8;j++){const a=j*Math.PI/4;L([Math.cos(a)*.24,.53+Math.sin(a)*.26],[Math.cos(a)*.28,.53+Math.sin(a)*.30],5,.026);}arc(0,.53,.05,.06,24,8);break;
+ }
+ return out;
+}
+
+export function world(s){const o=[],theme=themeFor(s),H=theme.height,map=effectiveMap(s),gates=thresholds(s),masters=new Map(masterSites(s).map(f=>[`${f.x},${f.z},${f.dx},${f.dz}`,f])),fixtures=new Map(fixtureSites(s).map(f=>[`${f.x},${f.z},${f.dx},${f.dz}`,f])),room=roomLandmark(s),mood=realmMood(s);for(let z=0;z<map.length;z++)for(let x=0;x<map[z].length;x++){if(map[z][x]!=='.')continue;const tile=terrainAt(s,x,z),floor=realmFloor(s,x,z,room,mood);quad(o,[x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1],[0,1,0],floor);quad(o,[x,H,z+1],[x+1,H,z+1],[x+1,H,z],[x,H,z],[0,-1,0],theme.ceiling);if(tile==='^'){for(let j=0;j<4;j++)box(o,x+.22+j*.17,.012,z+.5,.09,.06,.09,15);}
+for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){if(map[z+dz]?.[x+dx]==='.')continue;if(atThreshold(gates,x+dx,z+dz))continue;const ax=x+(dx>0?1:0),az=z+(dz>0?1:0),cx=dx?ax-dx*.055:x+.5,cz=dz?az-dz*.055:z+.5;const B=(side,y,w,h,depth,m)=>box(o,cx+(dx?0:side),y,cz+(dx?side:0),dx?depth:w,h,dx?w:depth,m);if(dx)quad(o,[ax,0,z],[ax,0,z+1],[ax,H,z+1],[ax,H,z],[-dx,0,0],theme.wall,1,2);else quad(o,[x,0,az],[x+1,0,az],[x+1,H,az],[x,H,az],[0,0,-dz],theme.wall,1,2);if(atThreshold(gates,x,z))continue;const master=masters.get(`${x},${z},${dx},${dz}`);if(master){for(const v of masterRelief(s,master))o.push(v);continue;}const fixture=fixtures.get(`${x},${z},${dx},${dz}`);if(fixture){for(const v of fixtureMesh(s,fixture))o.push(v);continue;}const reliefStart=o.length,axis=dx?0:2,plane=dx?ax:az;B(0,0,1,.13,.10,31);B(0,H-.12,1,.12,.10,31);
 const point=(side,h,depth=.015)=>[cx+(dx?-dx*depth:side),h,cz+(dx?side:-dz*depth)];const rod=(a,b,w,dep,m)=>bone(o,point(...a),point(...b),w,dep,m,true);const style=theme.style,seed=x*13+z*17+s.level*11;
 if(style==='arch'||style==='column'||style==='niche'||style==='obelisk'){
  if(seed%3===0){B(0,.15,.13,H-.29,.09,31);shallowRelief(o,reliefStart,axis,plane);continue;}

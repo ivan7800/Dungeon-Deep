@@ -3,8 +3,8 @@
 - Sprint 0: baseline técnica registrada; inspección visual completa pendiente.
 - Sprint 1: piloto integrado en main tras Quality 46705532280 y dual 46705532414; aceptación visual pendiente.
 - Sprint 2: doce guardianes integrados en main f7829b4, Quality 46709286186, Deploy 46709286249 y Pages 46709283459 correctos. Veinte criaturas normales integradas en main 4ae96dc tras Quality 46712346068 y dual 46712346042.
-- Sprint 3: IK analítica de dos segmentos en extremidades procedurales y curvas esqueléticas de marcha, candidato pendiente de CI. Aceptación visual y corrección de contacto global pendientes.
-- Sprint 4/5: arquitectura artesanal y salas emblemáticas.
+- Sprint 3: IK analítica de dos segmentos en extremidades procedurales y curvas esqueléticas de marcha, integrado en main edb1a75 tras Quality 46716140713 y dual 46716140556. Aceptación visual y corrección de contacto global pendientes.
+- Sprint 4: 24 composiciones murales autorales en doce reinos, candidato pendiente de CI. Sprint 5: salas y arenas, pendiente.
 - Sprint 6: jefes legendarios.
 - Sprint 7: combate e IA.
 - Sprint 8: narrativa ambiental.

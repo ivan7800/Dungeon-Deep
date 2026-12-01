@@ -13,3 +13,7 @@ Extremidades continuas con transición de masa proximal, articulación estrecha 
 ## Locomoción 8.1
 
 IK analítica de dos segmentos, plano de flexión anatómico derivado de pose neutra, objetivo limitado al alcance. WebGL aplica el solver a piernas bípedas y cuadrúpedas donde existe contacto direccional; GLB de distribución genera curvas de marcha para pares leg/foot reales. No es un sistema de foot locking global: mantiene el ciclo ligado al desplazamiento y evita estirar los segmentos, pero el GLB conserva una marcha sagital precalculada. No se toca simulación ni guardado.
+
+## Arquitectura 8.2
+
+Dos relieves explícitos por reino, uno en la sala existente y otro en la aproximación. Retablos, lápidas, raíces, herramientas, compuertas, archivos, exvotos, mandorlas, campanas, válvulas, espejos y meridianos, con lenguaje material local. Sustituyen el detalle mural anterior en puntos concretos; no cambian topología ni colisión. Son composiciones murales dentro de salas existentes, no 24 salas nuevas. Revisión visual pendiente.
