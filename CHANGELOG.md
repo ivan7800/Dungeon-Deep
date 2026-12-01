@@ -1,3 +1,7 @@
+# 7.7.0-rc.1 — Enemy Authenticity Edition
+
+- Cierre de implementación del bestiario, auditoría ampliada de 1440 poses y geometría WebGL en ubicaciones de campaña. Protecciones ante movimientos extremos. Se mantiene la aceptación manual pendiente.
+
 # 7.7.6 — Surface & Sound
 
 - Materiales literales del nuevo bestiario, ocho acabados procedurales refinados y rugosidad diferenciada en ambos motores. Nueve familias acústicas, ritmo de contacto compartido con la locomoción y capas de material al impactar, atacar y morir.

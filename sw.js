@@ -1,6 +1,6 @@
 // Only the public runtime files belonging to this installation are cached.
 const PREFIX='dungeon-deep:'+self.registration.scope+':';
-const CACHE=PREFIX+'7.1.0-rc.1';
+const CACHE=PREFIX+'7.7.0-rc.1';
 const FILES=['index.html','game.js','world.mjs','doors.mjs','economy.mjs','lost.mjs','living.mjs','combat.mjs','survival.mjs','arsenal.mjs','regions.mjs','rpg.mjs','story.mjs','renderer.mjs','enemy-motion.mjs','organic-animation.mjs','enemy-sculpt.mjs','boss-sculpt.mjs','art.mjs','reborn-materials.mjs','authored-materials.mjs','reborn-models.mjs','weapon-art.mjs','save.mjs','legacy-save.mjs','legacy-world.mjs','audio.mjs','polish.mjs','release.mjs','release.css','cover.svg','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
 const ROOT=self.registration.scope;
 const urls=new Set(FILES.map(f=>new URL(f,ROOT).href));

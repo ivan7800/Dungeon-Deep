@@ -33,7 +33,7 @@ for(const category of ['creatures','weapons'])for(const [id,entry] of Object.ent
    const clip=g.animations.find(c=>c.name===entry.clips[role]);assert(clip&&Number.isFinite(clip.duration)&&clip.duration>0,id+'/'+role);
    const rig=clone(g.scene),mixer=new T.AnimationMixer(rig),action=mixer.clipAction(clip);action.setLoop(T.LoopOnce,1);action.clampWhenFinished=true;action.play();
    const skins=[];rig.traverse(o=>{if(o.isSkinnedMesh)skins.push(o);});assert(skins.length>0);
-   for(const fraction of [0,.25,.5,.75,1]){
+   for(const fraction of [0,.125,.25,.375,.5,.625,.75,.875,1]){
     mixer.setTime(clip.duration*fraction);rig.updateMatrixWorld(true);
     for(const skin of skins){
      skin.skeleton.update();const pos=skin.geometry.getAttribute('position'),weights=skin.geometry.getAttribute('skinWeight'),indices=skin.geometry.getAttribute('skinIndex');assert(pos&&weights&&indices&&pos.count===weights.count&&pos.count===indices.count);
@@ -45,7 +45,7 @@ for(const category of ['creatures','weapons'])for(const [id,entry] of Object.ent
       skin.getVertexPosition(i,v);assert(v.toArray().every(Number.isFinite),id+'/'+role+' vertex');
      }
     }
-    const bounds=new T.Box3().setFromObject(rig,true),size=bounds.getSize(new T.Vector3());assert(size.toArray().every(v=>Number.isFinite(v)&&v>=0)&&size.y>0,id+'/'+role+' bounds');samples.push({role,fraction,size:size.toArray()});
+    const bounds=new T.Box3().setFromObject(rig,true),size=bounds.getSize(new T.Vector3());assert(size.toArray().every(v=>Number.isFinite(v)&&v>=0)&&size.y>0,id+'/'+role+' bounds');samples.push({role,fraction,size:size.toArray(),min:bounds.min.toArray(),max:bounds.max.toArray()});
    }
    mixer.stopAllAction();mixer.uncacheRoot(rig);
   }
@@ -55,7 +55,32 @@ for(const category of ['creatures','weapons'])for(const [id,entry] of Object.ent
  console.log('PASS actual GLB '+category+'/'+id+' decoded'+(category==='creatures'?' and animated':''));
 }
 
-writeFileSync(join(dir,'ART-AUDIT.json'),JSON.stringify({scope:'CPU skinning and bounds; not visual approval',assets:report},null,2));
+// Measure the actual default renderer at authored enemy placements, not just archived meshes.
+const {create}=await moduleAt('world.mjs');
+const {objects}=await moduleAt('renderer.mjs');
+const {TYPES,combatTiming}=await moduleAt('combat.mjs');
+const {themeFor}=await moduleAt('regions.mjs');
+const {effectiveMap}=await moduleAt('doors.mjs');
+const spawnAudit=[];
+for(let level=0;level<12;level++){
+ const s=create(level),map=effectiveMap(s),ceiling=themeFor(s).height;
+ for(const original of s.objects.filter(o=>o.alive&&TYPES[o.kind])){
+  const record={level,kind:original.kind,x:original.x,y:original.y,poses:0,trianglesMax:0,wallVertices:0,ceilingVertices:0,floorVertices:0,vertices:0};
+  for(const angle of [0,Math.PI/2,Math.PI,Math.PI*1.5])for(const mode of ['idle','chase','windup','recover']){
+   const e={...original,mode,facing:angle,phase:1},timing=combatTiming(s,e);e.timer=mode==='windup'?timing.windup*.20:mode==='recover'?timing.recovery*.5:0;
+   const state={...s,time:.75,objects:[e]},motion={angle,phase:1.2,blend:mode==='chase'?1:0,strideWave:mode==='chase'?.65:0};
+   const warning=objects(state,()=>true,()=>motion,true).length,mesh=objects(state,()=>false,()=>motion,true).subarray(warning);
+   assert(mesh.length>0&&mesh.length%27===0&&mesh.every(Number.isFinite),e.kind+' WebGL pose');
+   const triangles=mesh.length/27;assert(triangles<=12000,e.kind+' geometry budget');record.trianglesMax=Math.max(record.trianglesMax,triangles);record.poses++;
+   for(let i=0;i<mesh.length;i+=9){const [x,y,z,nx,ny,nz]=mesh.subarray(i,i+6);assert(Math.abs(Math.hypot(nx,ny,nz)-1)<1e-5);record.vertices++;if(map[Math.floor(z)]?.[Math.floor(x)]!=='.')record.wallVertices++;if(y>ceiling+.001)record.ceilingVertices++;if(y<-.001)record.floorVertices++;}
+  }
+  spawnAudit.push(record);
+ }
+}
+assert.deepEqual([...new Set(spawnAudit.map(a=>a.kind))].sort(),Object.keys(TYPES).sort());
+const summary={actors:spawnAudit.length,poses:spawnAudit.reduce((n,a)=>n+a.poses,0),maxTriangles:Math.max(...spawnAudit.map(a=>a.trianglesMax)),wallActors:spawnAudit.filter(a=>a.wallVertices>0).length,ceilingActors:spawnAudit.filter(a=>a.ceilingVertices>0).length,floorActors:spawnAudit.filter(a=>a.floorVertices>0).length};
+console.log('WebGL spawn audit (vertex samples; contacts reported, not visually approved): '+JSON.stringify(summary));
+writeFileSync(join(dir,'ART-AUDIT.json'),JSON.stringify({scope:'CPU skinning and bounds; WebGL sampled spawn geometry; not visual approval',assets:report,spawnAudit,summary},null,2));
 
 // Reuse and empty draw range, tested with the actual Three implementation.
 const dynamic=new T.Mesh(new T.BufferGeometry());const empty=new Float32Array();updateDynamicGeometry(dynamic,empty);const first=dynamic.geometry;for(let i=0;i<120;i++)updateDynamicGeometry(dynamic,empty);assert.equal(dynamic.geometry,first);assert.equal(first.drawRange.count,0);assert.equal(first.boundingSphere.radius,0);console.log('PASS dynamic geometry reuse and empty bounds');

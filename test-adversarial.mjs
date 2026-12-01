@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {create,action,visible} from './world.mjs';
-import {playerMove,attack,clear,clearBody,initEnemy,combatTick} from './combat.mjs';
+import {playerMove,attack,clear,clearBody,initEnemy,combatTick,dodge} from './combat.mjs';
 import {encodeSave,decodeSave,meterKey} from './release.mjs';
 import {storyAction} from './story.mjs';
 import {objects,sculpt} from './renderer.mjs';
@@ -17,4 +17,5 @@ test('telegráfo de ataque añade geometría de aviso y desaparece al recuperar'
 test('los ocho jefes tienen geometría distinta y finita',()=>{const keys=[];for(let level=0;level<8;level++){const s=create(level),e=s.objects.find(o=>o.type==='b');s.objects=[e];e.x=e.y=4.5;const mesh=objects(s);keys.push(Buffer.from(mesh.buffer).toString('base64'));assert(mesh.every(Number.isFinite));}assert.equal(new Set(keys).size,8);});
 test('entradas de acción malformadas no alteran el estado',()=>{const s=create(),before=JSON.stringify(s);for(const a of [null,undefined,42,{},[], 'x'.repeat(129),'equip:weapon:', 'equip:weapon:0:extra','equip:weapon:0x0','equip:weapon: 0','equip:weapon:00']){assert.match(action(s,a),/inválida|no disponible/);assert.equal(JSON.stringify(s),before);}});
 test('guardia corrupta no se convierte en bloqueo permanente',()=>{for(const guard of ['false',1,null,{},[]]){const s=create();s.guard=guard;assert.throws(()=>decodeSave(JSON.stringify(s)),/Guardia inválida/);}});
+test('desplazamientos extremos finitos no bloquean la simulación ni consumen resistencia',()=>{const s=create(),before=JSON.stringify(s);for(const [x,y] of [[Number.MAX_VALUE,Number.MAX_VALUE],[1e100,0],[33,0]])playerMove(s,x,y);assert.equal(JSON.stringify(s),before);assert(!dodge(s,Number.MAX_VALUE,Number.MAX_VALUE));assert.equal(JSON.stringify(s),before);});
 console.log(`${n} pruebas adversariales superadas`);
