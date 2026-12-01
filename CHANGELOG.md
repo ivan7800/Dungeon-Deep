@@ -1,3 +1,7 @@
+# 7.7.5 — Creature Intelligence
+
+- 32 políticas tácticas explícitas: memoria, orientación de búsqueda, flanqueo y retirada según criatura. Los dos jefes con anillos intentan salir del centro seguro antes de atacar. Sin nuevos estados serializados ni cambios a daño o alcance.
+
 # 7.7.4 — Organic Animation
 
 - 160 clips regenerados con 17 muestras, cuaterniones multieje, coordinación de extremidades, ciclos continuos, ataque y recuperación enlazados. WebGL usa envolvente de ataque y ambos motores muestran caída transitoria al morir. Sin cambios de simulación ni guardado.
