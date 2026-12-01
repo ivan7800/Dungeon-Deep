@@ -1,5 +1,5 @@
 // Original normal-enemy sculptures converted from shared WebGL geometry.
-import {objects} from './renderer.mjs';
+import {objects,compactCreatureRig} from './renderer.mjs';
 import {organicAnimation,ORGANIC_KEYS} from './organic-animation.mjs';
 import {AUTHENTIC_IDS} from './enemy-sculpt.mjs';
 import {packAnatomy} from './boss-art.mjs';
@@ -59,5 +59,5 @@ export function makeAuthenticCreature(id){
  if(!AUTHENTIC_IDS.includes(id))throw Error('Unknown authentic creature '+id);
  const raw=objects({time:0,objects:[{type:'m',kind:id,x:0,y:0,alive:true,facing:0,mode:'idle',hitFlash:0}]},()=>false,()=>null,true);
  let lo=Infinity,hi=-Infinity;for(let i=1;i<raw.length;i+=9){lo=Math.min(lo,raw[i]);hi=Math.max(hi,raw[i]);}
- const bytes=packAnatomy(id,anatomy(id),raw,(id,bones,role)=>organicAnimation(id,bones,role,TYPES[id]),'Dungeon Deep Authenticity 7.7.4','Creature anatomy',ORGANIC_KEYS);return {bytes,height:hi-lo};
+ const bytes=packAnatomy(id,compactCreatureRig(id,anatomy(id)),raw,(id,bones,role)=>organicAnimation(id,bones,role,TYPES[id]),'Dungeon Deep Authenticity 7.7.4','Creature anatomy',ORGANIC_KEYS);return {bytes,height:hi-lo};
 }

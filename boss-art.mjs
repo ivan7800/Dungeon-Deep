@@ -1,6 +1,6 @@
 // GLB conversion of the game's original boss sculptures, with anatomy-specific rigs.
 // Positions, normals and UVs are preserved; weights are generated from authored bone segments.
-import {objects} from './renderer.mjs';
+import {objects,compactCreatureRig} from './renderer.mjs';
 import {TYPES} from './combat.mjs';
 import {organicAnimation,ORGANIC_KEYS} from './organic-animation.mjs';
 import {NIGHTMARE_IDS} from './boss-sculpt.mjs';
@@ -61,4 +61,4 @@ export function packAnatomy(id,bones,raw,animate,generator='Dungeon Deep boss ri
 }
 
 // Archived GLBs remain reproducible through makeBossModel; distribution uses this new sculpture.
-export function makeNightmareBoss(id){if(!NIGHTMARE_IDS.includes(id))throw Error('Unknown nightmare boss '+id);const scale=id==='colossus'?1.45:id==='scribe'?1.12:1.25,bones=rig(id,scale,true),raw=objects({time:0,objects:[{type:'b',kind:id,x:0,y:0,alive:true,facing:0,mode:'idle',hitFlash:0}]},()=>false,()=>null,true);let lo=Infinity,hi=-Infinity;for(let i=1;i<raw.length;i+=9){lo=Math.min(lo,raw[i]);hi=Math.max(hi,raw[i]);}return {bytes:packAnatomy(id,bones,raw,(id,bones,role)=>organicAnimation(id,bones,role,TYPES[id]),'Dungeon Deep Nightmare 7.7.4','Boss anatomy',ORGANIC_KEYS),height:hi-lo};}
+export function makeNightmareBoss(id){if(!NIGHTMARE_IDS.includes(id))throw Error('Unknown nightmare boss '+id);const scale=id==='colossus'?1.45:id==='scribe'?1.12:1.25,bones=compactCreatureRig(id,rig(id,scale,true)),raw=objects({time:0,objects:[{type:'b',kind:id,x:0,y:0,alive:true,facing:0,mode:'idle',hitFlash:0}]},()=>false,()=>null,true);let lo=Infinity,hi=-Infinity;for(let i=1;i<raw.length;i+=9){lo=Math.min(lo,raw[i]);hi=Math.max(hi,raw[i]);}return {bytes:packAnatomy(id,bones,raw,(id,bones,role)=>organicAnimation(id,bones,role,TYPES[id]),'Dungeon Deep Nightmare 7.7.4','Boss anatomy',ORGANIC_KEYS),height:hi-lo};}

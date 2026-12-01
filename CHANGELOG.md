@@ -1,3 +1,7 @@
+# 7.7 — Ajuste final de siluetas
+
+- Nueve perfiles de proporción horizontal y esqueletos adaptados; se mantiene altura, geometría, materiales y lógica. El gate de distribución exige cero vértices en celdas sólidas en las 912 poses iniciales muestreadas.
+
 # 7.7 — Siluetas de tres jefes ajustadas
 
 - Coloso de Obsidiana, Ahogado Eterno y Astrónomo: placas, brazos, báculos y órbitas compactados y rigs adaptados. Regresión de 192 poses en sus ubicaciones iniciales. Sin cambio de IA, colisiones, mapas o guardados.
