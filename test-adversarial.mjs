@@ -19,3 +19,21 @@ test('entradas de acción malformadas no alteran el estado',()=>{const s=create(
 test('guardia corrupta no se convierte en bloqueo permanente',()=>{for(const guard of ['false',1,null,{},[]]){const s=create();s.guard=guard;assert.throws(()=>decodeSave(JSON.stringify(s)),/Guardia inválida/);}});
 test('desplazamientos extremos finitos no bloquean la simulación ni consumen resistencia',()=>{const s=create(),before=JSON.stringify(s);for(const [x,y] of [[Number.MAX_VALUE,Number.MAX_VALUE],[1e100,0],[33,0]])playerMove(s,x,y);assert.equal(JSON.stringify(s),before);assert(!dodge(s,Number.MAX_VALUE,Number.MAX_VALUE));assert.equal(JSON.stringify(s),before);});
 console.log(`${n} pruebas adversariales superadas`);
+
+test('8.7: reject finite corrupted enemy timers and unsafe patrol counters without mutating state',()=>{
+ for(const [key,value] of [['timer',1e9],['timer',-1e9],['memory',1e9],['memory',-1],['hitFlash',1e9],['hitFlash',-1],['patrolIndex',Number.MAX_SAFE_INTEGER+1]]){
+  const s=create(),o=s.objects.find(o=>o.kind);o[key]=value;const before=JSON.stringify(s);
+  assert.throws(()=>decodeSave(before),/Temporizadores de enemigo inválidos/);
+  assert.throws(()=>encodeSave(s),/Temporizadores de enemigo inválidos/);
+  assert.equal(JSON.stringify(s),before);
+ }
+});
+test('8.7: reject corrupted AI timer in archived region, preserve valid round trip',()=>{
+ const s=create();
+ for(const o of s.objects.filter(o=>o.kind)){s.x=o.x;s.y=o.y;s.a=0;while(o.alive){s.cooldown=0;s.stamina=100;action(s,'attack');}}
+ const d=s.objects.find(o=>o.type==='D');s.x=d.x;s.y=d.y;action(s,'interact');assert.equal(s.level,1);
+ const good=encodeSave(s);assert.equal(decodeSave(good).level,1);
+ const bad=JSON.parse(good);bad.archive[0].objects.find(o=>o.kind).timer=1e9;
+ assert.throws(()=>decodeSave(JSON.stringify(bad)),/Temporizadores de enemigo inválidos/);
+ assert.equal(encodeSave(s),good);
+});
