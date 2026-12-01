@@ -1,3 +1,10 @@
+# 6.0 Web Edition RC1 — Fase 4 / combate
+
+- Respuesta visual tipada de golpes, bajas, guardia y esquiva, sin cambios de guardado.
+- Curvas de armas por familia, retroceso y esquiva visual en ambos motores; impactos sonoros diferenciados.
+- Tiempos efectivos compartidos entre IA y animación, rutas laterales alternativas y rechazo de esquivas no finitas.
+- No se cambia daño, coste, alcance, recompensas ni duración lógica de combate.
+
 # 6.0 Web Edition RC1 — Fase 3 / criaturas animadas
 
 - 17 GLB de criaturas restantes, con anatomías diferenciadas y cinco clips por criatura. Catálogo 32/32, armas 19/19.

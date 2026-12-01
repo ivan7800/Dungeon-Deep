@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {DungeonAudio,weaponSound,acousticWet,footstepSound,THEMES,BOSS_MOTIFS,normalizeAudio,spatial,mood,hz} from './audio.mjs';
+import {DungeonAudio,weaponSound,impactSound,acousticWet,footstepSound,THEMES,BOSS_MOTIFS,normalizeAudio,spatial,mood,hz} from './audio.mjs';
 import {create} from './world.mjs';
 let n=0;function test(name,fn){fn();console.log(`ok ${++n} - ${name}`);}
 class Param{value=0;setTargetAtTime(v){this.value=v;}setValueAtTime(v){this.value=v;}linearRampToValueAtTime(v){this.value=v;}exponentialRampToValueAtTime(v){assert(v>0);this.value=v;}}
@@ -24,4 +24,5 @@ test('audio no disponible no bloquea juego',()=>{assert.equal(new DungeonAudio(u
 const unavailable=new DungeonAudio(undefined,()=>{throw Error('sin audio');});assert.equal(await unavailable.unlock(),false);unavailable.update(s,.05,true);
 test('familias y golpes fuertes tienen envolventes distintas',()=>{assert.notDeepEqual(weaponSound({family:'dagger',cost:9}),weaponSound({family:'hammer',cost:34}));assert(weaponSound({family:'sword',cost:15},true)[2]>weaponSound({family:'sword',cost:15})[2]);});
 test('acústica de sala mayor que pasillo y pasos según el suelo',()=>{const hall={level:0,map:['#######','#.....#','#.....#','#.....#','#.....#','#.....#','#######'],x:3.5,y:3.5},corridor={...hall,map:['#######','###.###','###.###','###.###','###.###','###.###','#######']};assert(acousticWet(hall)>acousticWet(corridor));assert.notDeepEqual(footstepSound(create(0)),footstepSound(create(5)));assert(acousticWet(hall)<.33);});
+test('fase 4: impactos de acero, estocada y contundentes diferenciados',()=>{const a=impactSound({family:'sword'}),b=impactSound({family:'hammer'}),c=impactSound({family:'spear'});assert.notDeepEqual(a,b);assert.notDeepEqual(a,c);assert(impactSound({family:'hammer'},true)[2]>b[2]);});
 console.log(`${n} pruebas de audio superadas (contexto simulado; no salida acústica).`);

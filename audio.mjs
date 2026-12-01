@@ -1,5 +1,5 @@
 // Original procedural score and sound design. No external samples or network.
-import {clear,isEnemy} from './combat.mjs';
+import {clear,isEnemy,combatFeedback,WEAPONS} from './combat.mjs';
 import {terrainAt,themeFor} from './regions.mjs';
 import {solidAt} from './doors.mjs';
 export const THEMES=[
@@ -23,6 +23,7 @@ const SFX={attack:[175,65,.18,.12,'triangle'],heavy:[100,35,.30,.18,'sawtooth'],
 // Match swing envelopes to equipment family and stamina cost.
 export function weaponSound(weapon,heavy=false){const family=weapon?.family??'sword',weight=weapon?.cost??15;const blunt=['mace','hammer','staff'].includes(family),thrust=['rapier','spear','trident','dagger','knife'].includes(family);const f=blunt?115:thrust?265:185;return [f*(heavy?.72:1),blunt?42:thrust?105:65,Math.min(.46,.10+weight*.005+(heavy?.10:0)),heavy?.16:.11,blunt?'triangle':'noise'];}
 // Estimate local enclosure with eight short rays. A small corridor has less wet gain than a hall.
+export function impactSound(weapon,heavy=false){const family=weapon?.family??'sword',blunt=['mace','hammer','staff'].includes(family),thrust=['rapier','spear','trident','dagger','knife'].includes(family);return [blunt?95:thrust?510:280,blunt?34:thrust?105:65,heavy?.25:blunt?.20:.13,heavy?.18:.13,blunt?'triangle':'noise'];}
 export function acousticWet(s){let sum=0;for(let i=0;i<8;i++){const a=i*Math.PI/4;let d=.25;for(;d<4;d+=.25)if(solidAt(s,s.x+Math.cos(a)*d,s.y+Math.sin(a)*d))break;sum+=d;}return .08+.24*Math.min(1,sum/32);}
 export function footstepSound(s){const tile=terrainAt(s);if(tile==='~')return SFX.water;if(tile==='^')return SFX.toxic;const mat=themeFor(s).floor;return ({1:[190,80,.11,.10,'noise'],3:[320,105,.13,.09,'noise'],4:[110,44,.16,.09,'noise'],5:[460,160,.12,.08,'noise'],6:[95,35,.18,.10,'noise'],10:[530,125,.13,.10,'noise'],11:[280,90,.16,.10,'noise']})[mat]??SFX.step;}
 export class DungeonAudio {
@@ -47,7 +48,7 @@ export class DungeonAudio {
  if(t>=this.nextAmbient){this.voice(this.ambience,theme.texture,theme.texture*.58,1.6,.075,'noise');this.play(theme.accent,null,null,'ambience');this.nextAmbient=t+2.7+(s.level%3)*.6;}
  const camp=s.objects.find(o=>o.type==='c'&&o.alive&&Math.hypot(o.x-s.x,o.y-s.y)<5);if(camp&&t>=this.nextCamp){this.play('fire',s,camp,'ambience');this.nextCamp=t+.38;}
  if(this.prev){const d=Math.hypot(s.x-this.prev.x,s.y-this.prev.y);if(d<1)this.steps+=d;if(this.steps>=.68){this.steps%=.68;this.voice(this.effects,...footstepSound(s));}if(s.hp<this.prev.hp-.04&&s.damageFlash>0){this.play(s.guardLock>0?'guardbreak':s.guard?'block':'hurt');}}
- this.prev={x:s.x,y:s.y,hp:s.hp,won:s.won};let nearest=null;for(const o of s.objects){if(!isEnemy(o))continue;const prev=this.enemyState.get(o);if(prev){if(prev.alive&&!o.alive)this.play(o.type==='b'?'bossKill':'kill',s,o);else if(o.alive&&o.hp<prev.hp)this.play('hit',s,o);if(o.alive&&o.mode==='windup'&&prev.mode!=='windup')this.voice(this.effects,o.type==='b'?82:155,38,.42,.15,'triangle',spatial(s,o));}this.enemyState.set(o,{alive:o.alive,hp:o.hp,mode:o.mode});if(o.alive&&(!nearest||Math.hypot(s.x-o.x,s.y-o.y)<Math.hypot(s.x-nearest.x,s.y-nearest.y)))nearest=o;}
+ this.prev={x:s.x,y:s.y,hp:s.hp,won:s.won};let nearest=null;for(const o of s.objects){if(!isEnemy(o))continue;const prev=this.enemyState.get(o);if(prev){if(prev.alive&&!o.alive)this.play(o.type==='b'?'bossKill':'kill',s,o);else if(o.alive&&o.hp<prev.hp){const f=combatFeedback(s);if(f?.target===o&&['hit','heavy'].includes(f.kind))this.voice(this.effects,...impactSound(WEAPONS[f.weapon],f.heavy),spatial(s,o));else this.play('hit',s,o);}if(o.alive&&o.mode==='windup'&&prev.mode!=='windup')this.voice(this.effects,o.type==='b'?82:155,38,.42,.15,'triangle',spatial(s,o));}this.enemyState.set(o,{alive:o.alive,hp:o.hp,mode:o.mode});if(o.alive&&(!nearest||Math.hypot(s.x-o.x,s.y-o.y)<Math.hypot(s.x-nearest.x,s.y-nearest.y)))nearest=o;}
  if(nearest&&t>=this.nextBreath&&Math.hypot(s.x-nearest.x,s.y-nearest.y)<8){this.voice(this.ambience,nearest.type==='b'?380:900,150,.65,.11,'noise',spatial(s,nearest));this.nextBreath=t+2.3;}
  }
 }

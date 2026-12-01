@@ -7,6 +7,7 @@ import {MODEL_IDS,makeModel} from './rigged-art.mjs';
 import {BOSS_MODEL_IDS,makeBossModel} from './boss-art.mjs';
 import {CREATURE_MODEL_IDS,makeCreatureModel} from './creature-art.mjs';
 import {BOSSES} from './rpg.mjs';
+import {swingEnvelope} from './arsenal.mjs';
 import {world,objects,livingMesh} from './renderer.mjs';
 // Trigonometry and nearest-bone ties can vary across JS engines. Compare geometry,
  // UVs, inverse binds and animation values numerically, and validate every skin weight.
@@ -43,3 +44,5 @@ test('velocidad de animación se ajusta al ataque real y su recuperación',()=>{
 test('fase 3: catálogo de las 32 criaturas completo y diecisiete nuevos GLB reproducibles',()=>{const c=JSON.parse(readFileSync('assets-3d/catalog.json')),audit=validateCatalog(c);assert.equal(Object.keys(c.creatures).length,32);assert.equal(audit.missing.length,28);assert(audit.missing.every(x=>x.startsWith('surfaces/')));assert.equal(CREATURE_MODEL_IDS.length,17);for(const id of CREATURE_MODEL_IDS){const a=c.creatures[id],b=readFileSync('assets-3d/'+a.file),g=inspectGLB(b);assertRigEquivalent(b,Buffer.from(makeCreatureModel(id)));assert(g.skins[0].joints.length>=11);assert.deepEqual(g.animations.map(a=>a.name),['Idle','Walk','Attack','Recover','Hit']);assert(g.animations.every(a=>a.channels.length>0));assert(g.materials.every(m=>/^DD_Surface_[0-9]+$/.test(m.name)));}});
 
 console.log(n+' pruebas de contrato Three superadas');
+
+test('fase 4: curvas de golpe pesado y ligero y retroceso accesible',()=>{const e={position:[0,0,-1],rotation:[0,0,0]};assert.equal(swingEnvelope(0,'sword'),0);assert(swingEnvelope(.72,'hammer')>swingEnvelope(.72,'dagger'));assert(swingEnvelope(.6,'sword',true)>swingEnvelope(.6,'sword'));assert(swingEnvelope(.6,'sword',false,true)<swingEnvelope(.6,'sword'));const p=weaponPose(e,'sword',{recoil:1}),r=weaponPose(e,'sword',{recoil:1,reduced:true});assert(p.position[2]>r.position[2]&&r.position[2]>-1);});

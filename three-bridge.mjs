@@ -1,3 +1,4 @@
+import {swingEnvelope} from './arsenal.mjs';
 // Pure adapter: convert the legacy triangle stream to material groups for Three.js.
 export function convertMesh(source, count=32){
  if(source.length%27!==0)throw Error('Malla incompleta');
@@ -24,8 +25,8 @@ export function animationRole(enemy){if(enemy.hitFlash>0)return 'hit';return ({w
 export function entityKey(s,e){return `${s.level}:${e.kind}:${e.homeX}:${e.homeY}`;}
 
 // Pure first-person weapon pose. A swing is driven only by accepted physical attacks.
-export function weaponPose(entry,family,{swing=0,heavy=false,guard=false,time=0,reduced=false}={}){const p=Math.max(0,Math.min(1,Number.isFinite(swing)?swing:0)),wave=Math.sin(Math.PI*p)*(heavy?1.18:1)*(reduced?.40:1),thrust=['dagger','rapier','spear','trident','knife'].includes(family),impact=['axe','mace','hammer','greatsword','scythe','sickle'].includes(family),bob=reduced?0:Math.sin(time*5)*.009;
- const pos=entry.position.slice(),rot=entry.rotation.slice();pos[1]+=bob;if(guard){pos[0]-=.12;pos[1]+=.08;rot[2]+=.80;}else if(thrust){pos[2]-=.26*wave;pos[0]-=.07*wave;rot[0]-=.20*wave;}else if(impact){pos[1]+=.06*wave;rot[0]+=.65*wave;rot[2]-=.70*wave;}else{pos[0]-=.11*wave;rot[0]+=.24*wave;rot[2]-=.82*wave;}return {position:pos,rotation:rot};}
+export function weaponPose(entry,family,{swing=0,heavy=false,guard=false,time=0,reduced=false,recoil=0,evade=0}={}){const p=Math.max(0,Math.min(1,Number.isFinite(swing)?swing:0)),wave=swingEnvelope(p,family,heavy,reduced),thrust=['dagger','rapier','spear','trident','knife'].includes(family),impact=['axe','mace','hammer','greatsword','scythe','sickle'].includes(family),bob=reduced?0:Math.sin(time*5)*.009;
+ const pos=entry.position.slice(),rot=entry.rotation.slice();pos[1]+=bob;const kick=Math.max(0,Math.min(1,Number.isFinite(recoil)?recoil:0))*(reduced?.2:1);pos[2]+=.045*kick;rot[0]-=.12*kick;pos[1]-=.045*Math.max(0,Math.min(1,evade||0))*(reduced?.2:1);if(guard){pos[0]-=.12;pos[1]+=.08;rot[2]+=.80;}else if(thrust){pos[2]-=.26*wave;pos[0]-=.07*wave;rot[0]-=.20*wave;}else if(impact){pos[1]+=.06*wave;rot[0]+=.65*wave;rot[2]-=.70*wave;}else{pos[0]-=.11*wave;rot[0]+=.24*wave;rot[2]-=.82*wave;}return {position:pos,rotation:rot};}
 
  // Visual clips track the real attack preparation and recovery windows, including phase two.
 export function clipRate(role,duration,profile){const target=role==='attack'?profile?.windup:role==='recover'?profile?.recovery:null;return Number.isFinite(target)&&target>0&&Number.isFinite(duration)&&duration>0?Math.max(.25,Math.min(4,duration/target)):1;}
