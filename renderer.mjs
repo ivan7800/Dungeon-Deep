@@ -527,8 +527,69 @@ function vestigeRelief(out,f){
  for(let y=0;y<5;y++)for(let x=0;x<5;x++)if(glyph[y][x]==='1')piece((x-2)*.085,1.24-y*.085,.353,.068,.068,.025,trim===5?8:5);
  for(let i=0;i<3;i++)piece(0,.76+i*.045,.353,.31-i*.045,.012,.018,8);
 }
+// Twelve authored miniature archaeological scenes on recessed wall shelves.
+// Local coordinates: lateral, height, depth towards wall; no collidable objects.
+export function vestigeSceneMesh(s,f){
+ if(!f||f.motif!==s.level*2||!Number.isInteger(s.level)||s.level<0||s.level>11)return new Float32Array();
+ const out=[],angle=Math.atan2(-f.dx,f.dy),ux=f.dy,uz=-f.dx;
+ const at=(u,depth)=>[f.x+f.dx*depth+ux*u,f.y+f.dy*depth+uz*u];
+ const B=(u,y,depth,w,h,d,m,rot=0)=>{const [x,z]=at(u,depth);box(out,x,y,z,w,h,d,m,angle+rot);};
+ const S=(u,y,depth,w,h,d,m,profile)=>{const [x,z]=at(u,depth);sculpt(out,x,y,z,w,h,d,m,angle,profile,10);};
+ const slab=(u,w,m)=>B(u,.21,.29,w,.035,.16,m);
+ const urn=(u,m,h=.26)=>S(u,.245,.31,.16,h,.16,m,[[0,.55],[.25,1],[.72,.92],[1,.42]]);
+ const rod=(u,y,h,m,rot=0)=>B(u,y,.29,.035,h,.035,m,rot);
+ // Stone bracket, underside and lip. All scenes remain inside the relief cell.
+ B(0,.15,.32,.72,.07,.29,5);B(0,.12,.43,.48,.10,.10,0);B(0,.215,.185,.70,.025,.025,5);
+ switch(s.level){
+ case 0: // Broken bell, detached clapper and abandoned keys.
+  S(-.13,.245,.31,.27,.25,.22,5,[[0,1],[.20,.85],[.80,.58],[1,.27]]);
+  B(-.13,.245,.20,.035,.16,.025,0,.2);rod(.09,.245,.15,5,.3);
+  for(const u of [.15,.23]){slab(u,.065,5);B(u,.245,.27,.025,.04,.12,5);}
+  break;
+ case 1: // Burial salt, sealed vessel, uninscribed child's tablet.
+  urn(-.22,8,.27);for(let i=0;i<5;i++)S(-.02+i*.033,.245,.31,.06,.045+(i%2)*.03,.06,8);
+  B(.22,.245,.33,.15,.27,.045,0);B(.22,.255,.30,.10,.018,.02,5);
+  break;
+ case 2: // Split planting tray and a root reaching towards an ear.
+  B(-.12,.245,.30,.33,.08,.19,3);B(-.12,.315,.30,.28,.025,.14,4);
+  for(let i=0;i<4;i++){const u=-.23+i*.07;rod(u,.34,.11+(i%2)*.06,9);B(u+.02,.44,.30,.065,.022,.035,9,.4);}
+  urn(.20,3,.18);break;
+ case 3: // Hammer, wedge and three chisel marks in black mineral.
+  B(-.17,.245,.31,.25,.18,.18,10,.18);for(let i=0;i<3;i++)B(-.23+i*.07,.43,.31,.022,.027,.09,5);
+  rod(.16,.245,.23,3);B(.16,.44,.30,.19,.075,.10,10);B(.27,.245,.30,.06,.12,.08,5,.25);break;
+ case 4: // Mooring rings and flood-damaged navigational tablet.
+  B(-.13,.245,.34,.30,.28,.055,11);for(let i=0;i<4;i++)B(-.13,.29+i*.045,.30,.25,.013,.025,5);
+  for(const u of [.12,.26]){S(u,.245,.31,.13,.12,.13,5,[[0,.8],[.5,1],[1,.8]]);rod(u,.36,.15,3);}
+  break;
+ case 5: // Bound books around a deliberately empty index.
+  for(let i=0;i<3;i++)B(-.24+i*.085,.245,.32,.063,.20+i*.025,.14,[3,12,8][i]);
+  B(.12,.245,.31,.26,.045,.18,12);B(.12,.29,.31,.24,.02,.16,8);
+  B(.12,.31,.31,.018,.025,.16,3);break;
+ case 6: // Unfinished ritual: separated votive figures and broken clasp.
+  for(const u of [-.22,.21]){S(u,.245,.32,.12,.19,.12,6);S(u,.42,.32,.09,.09,.09,8);}
+  B(-.05,.245,.29,.10,.055,.12,5,.5);B(.05,.245,.29,.10,.055,.12,5,-.5);break;
+ case 7: // Two equal fragments with a gap between them.
+  for(const u of [-.19,.19]){B(u,.245,.32,.22,.07,.17,14);S(u,.315,.32,.17,.22,.16,14,[[0,1],[.65,.65],[1,.15]]);}
+  B(0,.245,.26,.025,.06,.14,5);break;
+ case 8: // Small polished bell beside a larger unused bell.
+  for(const [u,w,h,m] of [[-.19,.18,.17,5],[.13,.30,.29,8]]){S(u,.245,.31,w,h,.23,m,[[0,1],[.20,.83],[.85,.56],[1,.25]]);S(u,.245+h,.31,.06,.04,.06,m);}
+  break;
+ case 9: // Two ceramic memorials, a dry route and a discarded shell.
+  for(const u of [-.20,.02]){B(u,.245,.34,.17,.24,.07,11);for(let i=0;i<3;i++)B(u,.29+i*.05,.29,.12,.012,.02,5);}
+  S(.23,.245,.30,.16,.12,.15,8,[[0,.8],[.7,1],[1,.18]]);break;
+ case 10: // Paired translucent and opaque crystal memorials.
+  for(const [u,m,h] of [[-.18,15,.28],[.15,8,.25]]){B(u,.245,.31,.19,.035,.17,5);S(u,.28,.31,.16,h,.16,m,[[0,.72],[.66,1],[1,.05]]);}
+  B(.02,.245,.21,.08,.045,.08,15,.4);break;
+ case 11: // Instrument with an unfinished meridian and empty central socket.
+  B(0,.245,.32,.30,.07,.19,5);
+  for(let i=0;i<7;i++){const a=(i+1)*Math.PI/8;B(Math.cos(a)*.24,.32+Math.sin(a)*.18,.32,.065,.035,.045,5,a);}
+  for(const u of [-.24,.24])rod(u,.245,.12,14);
+  break;
+ }
+ return new Float32Array(out);
+}
 export function livingMesh(s){const out=[];for(const f of [...features(s),...vestiges(s)]){const progress=f.id.startsWith('lever')?propProgress(s,f.id,f.active):f.id==='chest'?propProgress(s,f.id,f.open,.6):0;if(!withinRenderRange(s,f))continue;const x=f.x,z=f.y,t=s.time;const B=(dx,y,dz,w,h,d,m,a=0)=>box(out,x+dx,y,z+dz,w,h,d,m,a);const S=(dx,y,dz,w,h,d,m,a=0,p=undefined,n=8)=>sculpt(out,x+dx,y,z+dz,w,h,d,m,a,p,n);
- if(f.id.startsWith('vestige')){vestigeRelief(out,f);}
+ if(f.id.startsWith('vestige')){vestigeRelief(out,f);for(const v of vestigeSceneMesh(s,f))out.push(v);}
  else if(f.id==='npc'){const cloth=[21,27,20,25,29,27,30,25,27,29,20,25][s.level]??21,ang=Math.atan2(s.y-z,s.x-x),bob=.018*Math.sin(t*2.1);S(0,.02,0,.47,.93,.38,cloth,ang,[[0,1],[.65,.65],[1,.78]],8);S(0,.76+bob,0,.43,.36,.32,cloth,ang);S(0,1.08+bob,0,.24,.28,.23,17,ang);S(0,1.12+bob,0,.32,.27,.30,cloth,ang,[[0,1],[.7,.78],[1,.18]],8);for(const side of [-1,1]){const dx=-Math.sin(ang)*side*.23,dz=Math.cos(ang)*side*.23;S(dx,.69+bob,dz,.13,.39,.13,cloth,ang);S(dx,.65+bob,dz,.11,.12,.10,17,ang);}B(Math.cos(ang)*.15,.88+bob,Math.sin(ang)*.15,.09,.1,.09,5,ang);}
  else if(f.id.startsWith('lever')){B(0,.01,0,.44,.17,.44,5);S(0,.17,0,.29,.43,.28,3);const ang=(progress*2-1)*.52,dx=Math.sin(ang)*.39,h=.59+Math.cos(ang)*.39;B(0,.56,0,.19,.085,.19,4);bone(out,[x,.61,z],[x+dx,h,z],.065,.065,5,true);S(dx,h-.025,0,.12,.12,.12,f.active?15:7);}
  else if(f.id==='chest'){B(0,.02,0,.6,.08,.42,3);for(const dx of [-.27,.27])B(dx,.10,0,.06,.28,.42,3);for(const dz of [-.18,.18])B(0,.10,dz,.48,.28,.06,3);for(const dx of [-.24,.24])B(dx,.03,-.21,.06,.35,.035,5);hingedLid(out,x,z,progress);if(!f.open)B(0,.26,-.22,.12,.12,.035,f.unlocked?15:7);}
