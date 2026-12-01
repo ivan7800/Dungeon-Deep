@@ -1,0 +1,3 @@
+# 8.1 — locomoción analítica
+
+Base 4ae96dc, ambos controles de criaturas correctos. Solver de dos segmentos con alcance limitado, plano de flexión y quaterniones normalizados. Aplicado a piernas bípedas y cuadrúpedas procedurales con contacto disponible y a curvas Walk de pares leg/foot del GLB; otros tipos y roles mantienen curvas anteriores. Prueba aislada: 606 objetivos, 320 limitados por alcance, error máximo de longitud/norma 7.216449660063518e-16; dos tracks de ejemplo, 17 claves y seam correcto. CI de regresión, skinning y distribución pendiente. No prueba bloqueo absoluto del pie, dirección lateral de GLB, contacto global en todas las posiciones ni calidad visual. Sin cambios de lógica, colisión, guardados o mapas.

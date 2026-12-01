@@ -11,11 +11,31 @@ const CRAWLER=new Set(['stalker','eyehound','shellback','shardling','rootmother'
 const ROBE=new Set(['whisperer','drownedoracle','astrologer','eclipse','abbot','scribe','drownedking','eyeking','glassqueen','astronomer','bellkeeper','saltking']);
 const LEG=new Set(['leg','foot','limb','tip']),UPPER=new Set(['arm','forearm','hand','jaw','head','spine','canopy','wing','orbit','tail','limb','tip']);
 export function quaternionXYZ(x,y,z){const a=Math.cos(x/2),b=Math.sin(x/2),c=Math.cos(y/2),d=Math.sin(y/2),e=Math.cos(z/2),f=Math.sin(z/2);return [b*c*e+a*d*f,a*d*e-b*c*f,a*c*f+b*d*e,a*c*e-b*d*f];}
+
+// Analytic two-link IK in local coordinates. Rest knee supplies the bend plane.
+// Targets outside reach are clamped, never stretch the two bones.
+const delta=(a,b)=>a.map((v,i)=>v-b[i]),plus=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,n)=>a.map(v=>v*n),dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],length=a=>Math.hypot(...a),unit=a=>mul(a,1/length(a));
+export function solveLimb(hip,restKnee,restFoot,target){
+ const a=length(delta(restKnee,hip)),b=length(delta(restFoot,restKnee));
+ if(![hip,restKnee,restFoot,target].every(p=>p.length===3&&p.every(Number.isFinite))||a<1e-6||b<1e-6)return null;
+ let v=delta(target,hip),d=length(v);if(d<1e-8){v=delta(restFoot,hip);d=length(v);}if(d<1e-8)return null;
+ const direction=unit(v),reach=Math.max(Math.abs(a-b)+1e-7,Math.min(a+b-1e-7,d)),pole=delta(restKnee,hip);
+ let bend=delta(pole,mul(direction,dot(pole,direction)));if(length(bend)<1e-7){const axis=Math.abs(direction[0])<.8?[1,0,0]:[0,0,1];bend=delta(axis,mul(direction,dot(axis,direction)));}
+ bend=unit(bend);const along=(a*a-b*b+reach*reach)/(2*reach),height=Math.sqrt(Math.max(0,a*a-along*along));
+ return {knee:plus(plus(hip,mul(direction,along)),mul(bend,height)),foot:plus(hip,mul(direction,reach)),clamped:Math.abs(reach-d)>1e-6};
+}
+function fromTo(a,b){const u=unit(a),v=unit(b),d=dot(u,v);if(d<-.999999){const axis=unit(cross(u,Math.abs(u[0])<.8?[1,0,0]:[0,1,0]));return [...axis,0];}const q=[...cross(u,v),1+d];return mul(q,1/length(q));}
+function quatProduct(a,b){return [a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];}
+export function limbRotations(hip,knee,foot,target){const s=solveLimb(hip,knee,foot,target);if(!s)return null;const upper=fromTo(delta(knee,hip),delta(s.knee,hip)),lower=fromTo(delta(foot,knee),delta(s.foot,s.knee));return {upper,lower:quatProduct([-upper[0],-upper[1],-upper[2],upper[3]],lower)};}
+
 export function organicAnimation(id,bones,role,profile){
  const heavy=HEAVY.has(id),caster=CAST.has(id),beast=BEAST.has(id),crawler=CRAWLER.has(id),robed=ROBE.has(id);
  const duration={Idle:heavy?3:2.4,Walk:Math.max(.55,Math.min(1.6,.75/profile.speed)),Attack:profile.windup,Recover:profile.recovery,Hit:.28}[role];
- const tracks=[];
+ const tracks=[],walkIK=new Map();
+ // Baked sagittal IK for actual leg/foot pairs. Robes and radial/serpentine rigs retain their own curves.
+ if(role==='Walk')for(let i=1;i<bones.length;i++){const upper=bones[i];if(upper.kind!=='leg')continue;const j=bones.findIndex(b=>b.parent===i&&b.kind==='foot');if(j<0)continue;const lower=bones[j],hip=upper.start,knee=lower.start,foot=lower.end,span=length(delta(foot,hip)),side=hip[0]<0?.5:0,index=Number(upper.name.match(/_(\d+)$/)?.[1]??0),offset=side+(crawler?index*.5:0),reach=span*(heavy?.16:.23),lift=span*(heavy?.07:.105);const poses=Array.from({length:ORGANIC_KEYS},(_,k)=>{const cycle=(k/(ORGANIC_KEYS-1)+offset)%1,stance=.62,swing=cycle>=stance,q=swing?(cycle-stance)/(1-stance):0,line=swing?-1+2*q*q*(3-2*q):1-2*cycle/stance,target=plus(foot,[0,swing?Math.sin(Math.PI*q)**2*lift:0,line*reach]);return limbRotations(hip,knee,foot,target);});if(poses.every(Boolean)){walkIK.set(i,poses.map(p=>p.upper));walkIK.set(j,poses.map(p=>p.lower));}}
  for(let i=1;i<bones.length;i++){
+  if(walkIK.has(i)){tracks.push({i,q:walkIK.get(i)});continue;}
   const b=bones[i],k=b.kind,side=b.start[0]<0?-1:1,idx=Number(b.name.match(/(?:_|Segment|Ray|RootBranch|RootTip|Canopy|Tendril|Fin|SpineFin)(\d+)$/)?.[1]??0),lag=idx*.70;
   const offset=(side<0?Math.PI:0)+(crawler?idx*Math.PI:0);
   const amplitude=heavy?.74:1;

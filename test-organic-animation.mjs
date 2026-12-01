@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {ORGANIC_KEYS,organicAnimation,attackEnvelope,recoverEnvelope,deathScale} from './organic-animation.mjs';
+import {ORGANIC_KEYS,organicAnimation,attackEnvelope,recoverEnvelope,deathScale,solveLimb,limbRotations} from './organic-animation.mjs';
 import {createMotionTracker} from './enemy-motion.mjs';
 import {AUTHENTIC_IDS} from './enemy-sculpt.mjs';
 import {NIGHTMARE_IDS} from './boss-sculpt.mjs';
@@ -21,3 +21,6 @@ for(const kind of [...AUTHENTIC_IDS,...NIGHTMARE_IDS]){
  const mesh=objects({time:.46,objects:[e]},()=>false,()=>half);assert(mesh.length&&mesh.every(Number.isFinite));assert(!tr.sample(e,1).deathActive);assert(!createMotionTracker().sample(e,0).deathActive);assert.equal(objects({time:1,objects:[e]}).length,0);
 }
 console.log('PASS 32 organic GLBs, '+tracks+' normalized quaternion tracks, loop seams, attack/recovery continuity and transient death');
+
+// Fixed segment lengths, unreachable targets, mirrored bend planes and normalized rotations.
+let ikCases=0;for(const sign of [-1,1]){const hip=[0,.54,sign*.16],knee=[.045,.27,sign*.17],foot=[0,.105,sign*.15],dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));for(let i=0;i<=100;i++){const a=i*Math.PI*2/100;for(const reach of [.06,.15,1]){const target=[Math.cos(a)*reach,.105+Math.max(0,Math.sin(a))*.06,sign*.15+Math.sin(a)*reach],s=solveLimb(hip,knee,foot,target),q=limbRotations(hip,knee,foot,target);assert(s&&q);assert(Math.abs(dist(hip,s.knee)-dist(hip,knee))<1e-6);assert(Math.abs(dist(s.knee,s.foot)-dist(knee,foot))<1e-6);assert(Math.abs(Math.hypot(...q.upper)-1)<1e-6);assert(Math.abs(Math.hypot(...q.lower)-1)<1e-6);if(!s.clamped)assert(dist(s.foot,target)<1e-6);ikCases++;}}}assert.equal(ikCases,606);console.log('PASS analytic two-link IK: 606 reachable/unreachable targets, fixed lengths and normalized rotations');

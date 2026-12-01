@@ -9,3 +9,7 @@ Refinamiento de continuidad en cadenas de tejido, raíces y aletas, brazos y pie
 ## Criaturas normales
 
 Extremidades continuas con transición de masa proximal, articulación estrecha y sección distal cónica; materiales minerales facetados, miembros de bestias y crustáceos, apéndices de tejido, anillos cerrados y cuerpo ondulante del eel. Prism conserva su naturaleza mineral flotante con perfil facetado revisado. Se preserva el diseño base y los rigs; no se afirma aceptación visual ni IK.
+
+## Locomoción 8.1
+
+IK analítica de dos segmentos, plano de flexión anatómico derivado de pose neutra, objetivo limitado al alcance. WebGL aplica el solver a piernas bípedas y cuadrúpedas donde existe contacto direccional; GLB de distribución genera curvas de marcha para pares leg/foot reales. No es un sistema de foot locking global: mantiene el ciclo ligado al desplazamiento y evita estirar los segmentos, pero el GLB conserva una marcha sagital precalculada. No se toca simulación ni guardado.
