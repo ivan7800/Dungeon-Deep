@@ -1,3 +1,7 @@
+# 7.7 — Cinematic Lighting
+
+- Doce perfiles de luz principal, exposición y relleno; haz frontal direccional, contraste hemisférico, realce de silueta y acento de cámara de jefe con visibilidad y atenuación. Ambos motores comparten dirección artística; no se añaden sombras dinámicas costosas. Sin cambios de mapa, simulación ni guardados.
+
 # 7.7 — Combat Excellence: impacto y lectura
 
 - Indicadores de anticipación y recuperación sincronizados con los tiempos efectivos; aviso de ataques imbloqueables y marcas según la zona de daño real. Historial visual transitorio acotado, contraataques, interrupciones, daño efectivo y respuesta arcana. Fragmentos de impacto posicionales en ambos motores, incluso en golpes letales, con reducción de movimiento respetada. Sin rebalanceo ni cambios de guardado.
