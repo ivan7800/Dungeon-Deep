@@ -4,7 +4,7 @@ import {features,puzzleInfo,puzzleRecord,startPoint,vestiges,nearbyFeature} from
 import {levels,layoutFor} from './regions.mjs';
 import {nextStep,clearBody,dist} from './combat.mjs';
 import {encodeSave,decodeSave} from './release.mjs';
-import {livingMesh} from './renderer.mjs';
+import {livingMesh,vestigeSceneMesh} from './renderer.mjs';
 import {count} from './survival.mjs';
 let n=0;const test=(title,fn)=>{fn();console.log('OK mundo vivo: '+title);n++;};
 function at(s,id){const f=features(s).find(f=>f.id===id);assert(f,id);s.x=f.x;s.y=f.y;return f;}
@@ -41,4 +41,19 @@ test('8.5: optional vestiges never replace or count as mechanisms',()=>{
   for(const f of props){s.x=f.x;s.y=f.y;assert.equal(nearbyFeature(s).id,f.id);}
   for(const f of vestiges(s)){s.x=f.x;s.y=f.y;assert.equal(nearbyFeature(s).id,f.id);}
  }
+});
+
+test('8.5: twelve distinct wall scenes with finite geometry, valid normals and local clearance',()=>{
+ const shapes=new Set();
+ for(let i=0;i<12;i++){
+  const s=create(i),[f,other]=vestiges(s);const before=JSON.stringify(s),mesh=vestigeSceneMesh(s,f);
+  assert(mesh.length>0&&mesh.length%27===0);assert.equal(vestigeSceneMesh(s,other).length,0);
+  const local=[];
+  for(let j=0;j<mesh.length;j+=9){const [x,y,z,nx,ny,nz,,,m]=mesh.subarray(j,j+9);assert(mesh.subarray(j,j+9).every(Number.isFinite));assert(Math.abs(Math.hypot(nx,ny,nz)-1)<1e-5);assert(m>=0&&m<32);
+   const depth=(x-f.x)*f.dx+(z-f.y)*f.dy,lateral=(x-f.x)*f.dy-(z-f.y)*f.dx;
+   assert(depth>=.10-1e-5&&depth<=.50+1e-5);assert(Math.abs(lateral)<=.40+1e-5);assert(y>=0&&y<.65);local.push([lateral,y,depth,m].map(v=>Math.round(v*1000)));
+  }
+  shapes.add(JSON.stringify(local));assert.equal(JSON.stringify(s),before);
+ }
+ assert.equal(shapes.size,12);
 });
