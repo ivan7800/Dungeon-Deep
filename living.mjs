@@ -237,10 +237,10 @@ const VESTIGES=[
    "Las órbitas rodean una inscripción anterior a todas las fechas. El centro permanece vacío."
   ],
   [
-   14,
+   17,
    8,
+   1,
    0,
-   -1,
    "Meridiano abierto",
    "Dos arcos se aproximan sin cerrarse. El último segmento ha quedado sin tallar."
   ]
