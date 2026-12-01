@@ -5,8 +5,8 @@ import {shortcut,effectiveMap,permanentArch} from './doors.mjs';
 import {clear,clearBody,nextStep,solid} from './combat.mjs';
 import {features,puzzleRecord,debris} from './living.mjs';
 import {encodeSave,decodeSave} from './release.mjs';
-import {world,wallLights,visibleLamps,bone,objects,makeRenderer,thresholds,thresholdMesh,livingMesh,architectureMesh,attackArc,roomLandmark,roomMesh,arenaMesh,warningRing,propProgress,hingedLid,vaultMesh,realmMood,sealMesh,fixtureSites,fixtureMesh,visibleCamp,portalProfile,roomBorderMesh,arenaCrownMesh} from './renderer.mjs';
-import {themeFor} from './regions.mjs';
+import {world,wallLights,visibleLamps,bone,objects,makeRenderer,thresholds,thresholdMesh,livingMesh,architectureMesh,attackArc,roomLandmark,roomMesh,arenaMesh,warningRing,propProgress,hingedLid,vaultMesh,realmMood,sealMesh,fixtureSites,fixtureMesh,visibleCamp,portalProfile,roomBorderMesh,arenaCrownMesh,realmFloor,realmPulse,atmosphereMesh} from './renderer.mjs';
+import {themeFor,terrainAt} from './regions.mjs';
 import {BOSSES} from './rpg.mjs';
 import {grant} from './survival.mjs';
 let n=0;const test=(title,fn)=>{fn();console.log('OK Definitive: '+title);n++;};
@@ -66,6 +66,31 @@ test('fase 1: remates de bóveda y coronas de jefes permanecen dentro del suelo 
   for(let j=0;j<border.length;j+=9){assert(border[j]>r.x&&border[j]<r.x+r.w&&border[j+2]>r.z&&border[j+2]<r.z+r.d);}
   const e=s.objects.find(o=>o.type==='b');e.x+=.1;e.y+=.1;assert.deepEqual(arenaCrownMesh(s),crown);
   assert(world(s).length/27<110000);
+ }
+});
+test('fase 2: perfiles visuales diferenciados, pulsos acotados y reducción de movimiento',()=>{
+ const seen=new Set();for(let i=0;i<12;i++){
+  const s=create(i),m=realmMood(s);seen.add(JSON.stringify([m.ambient,m.power,m.motif,m.particle,m.motion]));
+  assert(m.ambient.every(x=>x>0&&x<.3));assert(m.power>=.8&&m.power<=1.2);assert(m.mist>=0&&m.mist<.06);
+  for(let t=0;t<20;t+=.1){assert(Math.abs(realmPulse(m,t)-1)<=m.amplitude+1e-8);assert.equal(realmPulse(m,t,true),1);}
+ }assert.equal(seen.size,12);
+});
+test('fase 2: pavimentos diferenciados sin ocultar agua ni toxicidad',()=>{
+ for(let i=0;i<12;i++){const s=create(i),room=roomLandmark(s),m=realmMood(s);let accented=0;
+  for(let z=0;z<s.map.length;z++)for(let x=0;x<s.map[z].length;x++){
+   if(s.map[z][x]!=='.')continue;const a=realmFloor(s,x,z),tile=terrainAt(s,x,z);
+   assert(Number.isInteger(a)&&a>=0&&a<32);if(tile==='~')assert.equal(a,11);else if(tile==='^')assert.equal(a,13);
+   else if(x>=room.x&&x<room.x+room.w&&z>=room.z&&z<room.z+room.d&&a===m.accent)accented++;
+  }assert(accented>0);
+ }
+});
+test('fase 2: partículas locales, deterministas, sin colisión ni exceso de geometría',()=>{
+ for(let i=0;i<12;i++){const s=create(i);let present=false;
+  for(let z=1;z<s.map.length-1;z++)for(let x=1;x<s.map[z].length-1;x++){if(s.map[z][x]!=='.')continue;if(present&&((x+z)%8!==0))continue;
+   s.x=x+.5;s.y=z+.5;s.time=1.2;const a=atmosphereMesh(s);assert.deepEqual(a,atmosphereMesh(s));assert.equal(atmosphereMesh(s,true).length,0);assert(a.length%27===0&&a.length/27<=18*24);
+   for(let j=0;j<a.length;j+=9){const [px,y,pz,nx,ny,nz]=a.slice(j,j+6);assert(a.slice(j,j+9).every(Number.isFinite));assert(!wall(s,px,pz));assert(y>0&&y<themeFor(s).height);assert(Math.abs(Math.hypot(nx,ny,nz)-1)<1e-5);}
+   if(a.length){present=true;s.time=2.1;assert.notDeepEqual(a,atmosphereMesh(s));}
+  }assert(present,'No se encontraron partículas en '+i);
  }
 });
 console.log(`${n} pruebas específicas Definitive superadas`);

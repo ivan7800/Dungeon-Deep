@@ -1,3 +1,9 @@
+# 6.0 Web Edition RC1 — Fase 2 / identidad visual
+
+- Doce perfiles de ambiente, luz, pavimento y partículas locales compartidos por ambos motores.
+- Bruma baja diferenciada WebGL, micro-partículas limitadas a 18 y reducción de movimiento respetada.
+- Regresiones de perfiles, superficies peligrosas, geometría dinámica y determinismo; no se modifica campaña ni guardado.
+
 # 6.0 Web Edition RC1 — Fase 1 / arquitectura de umbrales y salas
 
 - Acabados de portal específicos de cada reino, revestimiento interior continuo y remates superiores sin estrechar la zona de colisión.
