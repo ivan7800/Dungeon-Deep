@@ -41,8 +41,8 @@ jobs:
       - name: Dual site smoke test
         if: inputs.profile != 'classic'
         run: |
-          python smoke-browser.py --web --switch-engines --captures browser-captures/classic
-          python smoke-browser.py --web --three --materials-slice --captures browser-captures/three
+          python smoke-browser.py --web --switch-engines --full-pbr --captures browser-captures/classic
+          python smoke-browser.py --web --three --full-pbr --captures browser-captures/three
       - name: Classic site smoke test
         if: inputs.profile == 'classic'
         run: python smoke-browser.py --web --captures browser-captures/classic

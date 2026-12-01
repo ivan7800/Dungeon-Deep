@@ -1,10 +1,10 @@
-# Dungeon Deep 6.0 — Web Edition RC1
+# Dungeon Deep 7.0 — Definitive Edition RC1
 
 Edición para GitHub Pages de Dungeon Deep. El juego es HTML/JavaScript estático, sin backend. Conserva los 12 reinos, campaña clásica, 4 finales, 32 criaturas/jefes, 19 armas, economía, combate, audio y guardado v7. Mantiene los recursos originales de 5.2.1 y añade mejoras de arquitectura, patrullas, jefes, respuesta de armas y materiales derivados. Los 32 modelos de criaturas y 19 armas GLB tienen catálogo completo; son arte procedimental original, pendiente de revisión visual.
 
 **Jugar online:** https://ivan7800.github.io/Dungeon-Deep/
 
-Consulta [QA-ARCHITECTURE.md](QA-ARCHITECTURE.md) y [FASE-1-ARQUITECTURA.md](FASE-1-ARQUITECTURA.md), [FASE-2-IDENTIDAD-VISUAL.md](FASE-2-IDENTIDAD-VISUAL.md), [FASE-3-CRIATURAS.md](FASE-3-CRIATURAS.md) y [FASE-4-COMBATE.md](FASE-4-COMBATE.md) y [FASE-5-AUDIO.md](FASE-5-AUDIO.md) para los cambios recientes y sus límites.
+Consulta [QA-ARCHITECTURE.md](QA-ARCHITECTURE.md) y [FASE-1-ARQUITECTURA.md](FASE-1-ARQUITECTURA.md), [FASE-2-IDENTIDAD-VISUAL.md](FASE-2-IDENTIDAD-VISUAL.md), [FASE-3-CRIATURAS.md](FASE-3-CRIATURAS.md) y [FASE-4-COMBATE.md](FASE-4-COMBATE.md) y [FASE-5-AUDIO.md](FASE-5-AUDIO.md) y [FASE-6-CERTIFICACION.md](FASE-6-CERTIFICACION.md) para los cambios recientes y sus límites.
 
 ## Jugar localmente
 
@@ -42,8 +42,8 @@ npm run test:web
 npm test
 python -m pip install playwright==1.57.0
 python -m playwright install chromium
-python smoke-browser.py --web --switch-engines
-python smoke-browser.py --web --three --materials-slice
+python smoke-browser.py --web --switch-engines --full-pbr
+python smoke-browser.py --web --three --full-pbr
 ```
 
 Para compilación clásica: `python smoke-browser.py --web`. `--switch-engines` requiere ambas variantes. El ensamblador rechaza un directorio de salida ajeno y no reemplaza la distribución anterior si la compilación falla. La caché se revisa por hash; ambas variantes quedan en el mismo ámbito PWA. No se carga Three.js desde un CDN al jugar.
@@ -52,5 +52,5 @@ Para compilación clásica: `python smoke-browser.py --web`. `--switch-engines` 
 
 - Three.js experimental: la compatibilidad gráfica real debe valorarse con navegador, GPU y mando del usuario.
 - La compatibilidad con Steam Deck, mandos físicos y funcionamiento offline en distintos navegadores requiere validación manual.
-- Catálogo completo de criaturas y armas GLB; faltan 28 materiales PBR específicos. REA no ejecutado por no estar disponible.
+- Catálogo de publicación estricto: 32 criaturas, 19 armas y 32 conjuntos PBR (4 originales de imagen y 28 procedurales horneados al compilar). REA no ejecutado por no estar disponible.
 - [QA.md](QA.md) registra el preflight local que acompañaba al RC1, antes de esta publicación.

@@ -16,7 +16,7 @@ function htmlFor(html,{three,dual}){
  const controls=dual?`<button type="button" data-engine-target="${target}">Cambiar a ${other}</button><p>El cambio vuelve al menú. Si estás jugando, se guarda en la ranura automática. Carga «Auto» para continuar.</p>`:'<p>Esta distribución contiene solo el motor WebGL. Three.js no está incluido.</p>';
  const block=`<section class="web-engine" aria-label="Motor gráfico"><p><strong>${current}</strong></p>${controls}<p id="engine-status" role="status" aria-live="polite"></p></section>`;
  if(!html.includes('<label for="graphics-quality">')||!html.includes('src="game.js"'))throw Error('HTML incompatible');
- return html.replace('6.0 Web RC1 · WebGL', '6.0 Web RC1 · '+(three?'Three.js experimental':'WebGL')).replace('<label for="graphics-quality">',block+'<label for="graphics-quality">').replace('src="game.js"',`src="${three?'game-three.js':'game.js'}"`).replace('id="menu-graphics"','id="menu-graphics" title="Motor gráfico, resolución y FPS"');
+ return html.replace('7.0 Definitive RC1 · WebGL', '7.0 Definitive RC1 · '+(three?'Three.js experimental':'WebGL')).replace('<label for="graphics-quality">',block+'<label for="graphics-quality">').replace('src="game.js"',`src="${three?'game-three.js':'game.js'}"`).replace('id="menu-graphics"','id="menu-graphics" title="Motor gráfico, resolución y FPS"');
 }
 export function assembleWeb({classic='dist',three=null,dest='dist-web'}={}){
  const target=resolve(dest);if(existsSync(target)&&(!lstatSync(target).isDirectory()||!existsSync(join(target,marker))))throw Error('Destino no reconocido; no se modificará: '+target);
@@ -44,6 +44,6 @@ export function assembleWeb({classic='dist',three=null,dest='dist-web'}={}){
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
  const classicOnly=process.argv.includes('--classic-only');if(process.argv.slice(2).some(a=>a!=='--classic-only'))throw Error('Argumento no reconocido');
  execFileSync(process.execPath,['build-pages.mjs'],{stdio:'inherit'});
- if(!classicOnly)execFileSync(process.execPath,['build-three.mjs','--materials-slice'],{stdio:'inherit'});
+ if(!classicOnly)execFileSync(process.execPath,['build-three.mjs','--materials-slice','--strict'],{stdio:'inherit'});
  console.log('WEB:',assembleWeb({three:classicOnly?null:'dist-three'}));
 }

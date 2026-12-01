@@ -13,6 +13,7 @@ parser.add_argument('--web', action='store_true', help='Serve dist-web under a p
 parser.add_argument('--switch-engines', action='store_true', help='Verify both modes, shared saves and offline navigation')
 parser.add_argument('--three', action='store_true', help='Test dist-three with actual Three.js')
 parser.add_argument('--materials-slice', action='store_true', help='Require decoded PBR maps 0,1,2,3')
+parser.add_argument('--full-pbr', action='store_true', help='Require all 32 PBR material sets')
 parser.add_argument('--captures', default='browser-captures')
 args = parser.parse_args()
 root = Path(__file__).resolve().parent
@@ -20,6 +21,8 @@ dist = root / ('dist-web' if args.web else 'dist-three' if args.three else 'dist
 assert not args.switch_engines or (args.web and not args.three)
 assert (dist / 'index.html').is_file(), 'Build the requested profile first'
 expected = 'three' if args.three else 'webgl'
+pbr_ids = list(map(str, range(32 if args.full_pbr else 4)))
+pbr_gate = '(ids) => ids.every(id=>document.querySelector("#view").dataset.pbrLoaded?.split(",").includes(id))'
 handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(dist.parent if args.web else dist))
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
 thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -48,11 +51,14 @@ try:
             if args.three:
                 page.wait_for_selector('#view[data-first-frame="ok"]', timeout=20000)
                 assert int(page.locator('#view').get_attribute('data-draw-calls')) > 0
-            if args.materials_slice:
+            if args.materials_slice or (args.full_pbr and args.three):
                 assert args.three, '--materials-slice requiere --three'
-                page.wait_for_function("['0','1','2','3'].every(id=>document.querySelector('#view').dataset.pbrLoaded?.split(',').includes(id))", timeout=60000)
+                page.wait_for_function(pbr_gate, arg=pbr_ids, timeout=60000)
                 # The initial weapon must be an actual loaded GLB, when the catalog contains it.
                 catalog = json.loads((dist / 'assets-3d' / 'catalog.json').read_text())
+                if args.full_pbr:
+                    assert set(catalog['surfaces']) == set(pbr_ids)
+                    assert len(catalog['creatures']) == 32 and len(catalog['weapons']) == 19
                 if '0' in catalog['weapons']:
                     page.wait_for_function("document.querySelector('#view').dataset.glbLoaded?.split(',').includes('weapons/0')", timeout=60000)
                 assert page.locator('#view').get_attribute('data-asset-warning') is None
@@ -82,6 +88,9 @@ try:
             page.reload(); page.wait_for_function('!!navigator.serviceWorker.controller', timeout=15000)
             context.set_offline(True); page.reload(); page.wait_for_selector(f'#view[data-renderer="{expected}"]', timeout=10000)
             page.click('#load'); page.wait_for_selector('#overlay', state='hidden')
+            if args.full_pbr and args.three:
+                page.wait_for_function(pbr_gate, arg=pbr_ids, timeout=60000)
+                assert page.locator('#view').get_attribute('data-asset-warning') is None
             if args.switch_engines:
                 # Already offline; both documents and engines must be cached. Switch saves to Auto.
                 page.click('#graphics-open')
@@ -89,7 +98,7 @@ try:
                 page.wait_for_selector('#view[data-renderer="three"]', timeout=30000)
                 page.click('#load-auto'); page.wait_for_selector('#overlay', state='hidden')
                 page.wait_for_selector('#view[data-first-frame="ok"]', timeout=30000)
-                page.wait_for_function("['0','1','2','3'].every(id=>document.querySelector('#view').dataset.pbrLoaded?.split(',').includes(id))", timeout=60000)
+                page.wait_for_function(pbr_gate, arg=pbr_ids, timeout=60000)
                 assert page.locator('#view').get_attribute('data-asset-warning') is None
                 page.screenshot(path=str(out / 'three-offline.png'))
                 page.click('#graphics-open'); page.click('[data-engine-target="index.html"]')

@@ -1,3 +1,10 @@
+# 7.0.0-rc.1 — Definitive Edition / fase 6
+
+- Catálogo estricto en el build dual: 32 criaturas, 19 armas y 32 conjuntos PBR; 28 conjuntos procedurales convertidos en 84 PNG durante la compilación.
+- Validación de CRC, decodificación, color, normales, rugosidad, reproducibilidad y preservación de activos originales.
+- Smoke Chromium requiere los 32 materiales online y offline; versión y caché coherentes, guardado v7 sin migración nueva.
+- Candidata: pendiente validación física y artística, no certificación absoluta.
+
 # 6.0 Web Edition RC1 — Fase 5 / inmersión sonora
 
 - 32 perfiles de presencia, preparación y pasos de criaturas, con voces limitadas y fuentes reales.

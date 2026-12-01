@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {inflateSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {completeMaterials,materialRaster,crc32} from './bake-materials.mjs';
+import {validateCatalog} from './asset-contract.mjs';
+const source=JSON.parse(readFileSync('assets-3d/catalog.json')),before=JSON.stringify(source),{catalog,generated}=completeMaterials(source,32);
+assert.equal(JSON.stringify(source),before);assert.deepEqual(validateCatalog(catalog,{strict:true}).missing,[]);assert.equal(generated.size,84);assert.equal(Object.keys(catalog.surfaces).length,32);assert.deepEqual(catalog.creatures,source.creatures);assert.deepEqual(catalog.weapons,source.weapons);
+for(const [id,entry] of Object.entries(source.surfaces))assert.deepEqual(catalog.surfaces[id],entry);
+function decode(p){assert.deepEqual([...p.subarray(0,8)],[137,80,78,71,13,10,26,10]);let offset=8,dim,parts=[],ended=false;while(offset<p.length){const n=p.readUInt32BE(offset),type=p.toString('ascii',offset+4,offset+8),data=p.subarray(offset+8,offset+8+n);assert.equal(crc32(p.subarray(offset+4,offset+8+n)),p.readUInt32BE(offset+8+n));if(type==='IHDR'){dim=data.readUInt32BE(0);assert.equal(data.readUInt32BE(4),dim);assert.equal(data[8],8);assert.equal(data[9],2);}if(type==='IDAT')parts.push(data);if(type==='IEND')ended=true;offset+=n+12;}assert(ended&&offset===p.length);const scan=inflateSync(Buffer.concat(parts)),stride=dim*3,rgb=new Uint8Array(dim*stride);assert.equal(scan.length,dim*(stride+1));for(let y=0;y<dim;y++){assert.equal(scan[y*(stride+1)],1);for(let x=0;x<stride;x++){const i=y*stride+x;rgb[i]=(scan[y*(stride+1)+x+1]+(x>=3?rgb[i-3]:0))&255;}}return rgb;}
+const hashes=new Set();for(let id=4;id<32;id++){const entry=catalog.surfaces[id],r=materialRaster(id,32);for(const role of ['color','normal','roughness']){const bytes=generated.get(entry[role]);assert.deepEqual(decode(bytes),r[role]);if(role==='color')hashes.add(createHash('sha256').update(bytes).digest('hex'));}for(let i=0;i<r.normal.length;i+=3){assert(Math.abs(Math.hypot(...Array.from(r.normal.subarray(i,i+3),x=>x/127.5-1))-1)<.015);assert(r.roughness[i]===r.roughness[i+1]&&r.roughness[i]===r.roughness[i+2]);}}assert.equal(hashes.size,28);
+const repeat=completeMaterials(source,32);for(const [file,bytes] of generated)assert.deepEqual(bytes,repeat.generated.get(file));assert.throws(()=>materialRaster(32));console.log('PASS 28 generated sets / 84 PNGs; CRC, decoding, pixels, normals, strict catalog and reproducibility');
