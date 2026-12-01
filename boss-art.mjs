@@ -8,10 +8,13 @@ export const BOSS_MODEL_IDS=['abbot','saltking','rootmother','colossus','drowned
 const PALETTE=[[.45,.42,.34],[.39,.42,.40],[.30,.30,.27],[.38,.22,.11],[.30,.32,.35],[.46,.30,.12],[.36,.16,.13],[1,.48,.12],[.61,.58,.47],[.23,.32,.16],[.19,.20,.27],[.12,.34,.40],[.56,.40,.22],[.42,.16,.23],[.25,.17,.37],[.24,.75,.49],[.57,.54,.43],[.38,.19,.16],[.36,.39,.42],[.43,.30,.16],[.15,.17,.18],[.28,.16,.08],[.14,.36,.38],[.9,.42,.08],[.13,.64,.42],[.09,.075,.14],[.30,.50,.58],[.45,.40,.29],[.29,.21,.25],[.14,.26,.34],[.35,.13,.12],[.36,.35,.29]];
 const add=(a,b)=>a.map((n,i)=>n+b[i]),sub=(a,b)=>a.map((n,i)=>n-b[i]),mul=(a,n)=>a.map(v=>v*n),dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],length=a=>Math.hypot(...a),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const transform=([x,y,z])=>[-z,y,x];
-function rig(id,scale){
+function rig(id,scale,compact=false){
  const bones=[],a=(name,parent,start,end,kind)=>{bones.push({name,parent,start:mul(transform(start),scale),end:mul(transform(end),scale),kind});return bones.length-1;};
  const root=a('Root',-1,[0,.12,0],[0,.44,0],'root');
- if(id==='leviathan'){
+ if(id==='leviathan'&&compact){
+  const mid=a('Body',root,[-.10,.42,0],[.16,.71,0],'spine'),head=a('Head',mid,[.16,.71,0],[.34,.85,0],'head');const tail=a('TailBase',mid,[-.13,.53,0],[-.23,.77,0],'tail');a('TailTip',tail,[-.23,.77,0],[-.35,.90,0],'tail');a('Jaw',head,[.23,.59,0],[.42,.49,0],'jaw');
+  for(const side of [-1,1])for(let i=0;i<5;i++){const x=-.27+i*.105,y=.39+i*.015,p=a('Fin'+side+'_'+i,mid,[x,y,side*.15],[x-.025,y-.07,side*.24],'limb');a('FinTip'+side+'_'+i,p,[x-.025,y-.07,side*.24],[x+.105,.075,side*.31],'tip');}
+ }else if(id==='leviathan'){
   const mid=a('Body',root,[-.10,.42,0],[.31,.51,0],'spine'),head=a('Head',mid,[.31,.51,0],[.78,.60,0],'head');a('TailBase',mid,[-.25,.41,0],[-.50,.36,0],'tail');a('TailTip',3,[-.50,.36,0],[-.85,.30,0],'tail');a('Jaw',head,[.48,.46,0],[.82,.33,0],'jaw');
   for(const side of [-1,1])for(let i=0;i<5;i++){const x=-.48+i*.19,p=a('Fin'+side+'_'+i,mid,[x,.45,side*.24],[x-.03,.27,side*.53],'limb');a('FinTip'+side+'_'+i,p,[x-.03,.27,side*.53],[x+.25,.13,side*.84],'tip');}
  }else if(id==='rootmother'){
@@ -57,4 +60,4 @@ export function packAnatomy(id,bones,raw,animate,generator='Dungeon Deep boss ri
 }
 
 // Archived GLBs remain reproducible through makeBossModel; distribution uses this new sculpture.
-export function makeNightmareBoss(id){if(!NIGHTMARE_IDS.includes(id))throw Error('Unknown nightmare boss '+id);const scale=id==='colossus'?1.45:id==='scribe'?1.12:1.25,bones=rig(id,scale),raw=objects({time:0,objects:[{type:'b',kind:id,x:0,y:0,alive:true,facing:0,mode:'idle',hitFlash:0}]},()=>false,()=>null,true);let lo=Infinity,hi=-Infinity;for(let i=1;i<raw.length;i+=9){lo=Math.min(lo,raw[i]);hi=Math.max(hi,raw[i]);}return {bytes:packAnatomy(id,bones,raw,(id,bones,role)=>organicAnimation(id,bones,role,TYPES[id]),'Dungeon Deep Nightmare 7.7.4','Boss anatomy',ORGANIC_KEYS),height:hi-lo};}
+export function makeNightmareBoss(id){if(!NIGHTMARE_IDS.includes(id))throw Error('Unknown nightmare boss '+id);const scale=id==='colossus'?1.45:id==='scribe'?1.12:1.25,bones=rig(id,scale,true),raw=objects({time:0,objects:[{type:'b',kind:id,x:0,y:0,alive:true,facing:0,mode:'idle',hitFlash:0}]},()=>false,()=>null,true);let lo=Infinity,hi=-Infinity;for(let i=1;i<raw.length;i+=9){lo=Math.min(lo,raw[i]);hi=Math.max(hi,raw[i]);}return {bytes:packAnatomy(id,bones,raw,(id,bones,role)=>organicAnimation(id,bones,role,TYPES[id]),'Dungeon Deep Nightmare 7.7.4','Boss anatomy',ORGANIC_KEYS),height:hi-lo};}

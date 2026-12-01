@@ -1,3 +1,7 @@
+# 7.7 — Anatomía del Leviatán
+
+- Cuerpo segmentado replegado, diez aletas compactas y esqueleto ajustado. Regresión de 64 poses en su ubicación inicial. Sin cambio de IA, colisiones o guardados.
+
 # 7.7 — Corrección de ajuste visual
 
 - Ajuste proporcional limitado en ambos motores; cap de altura del Rey de la Sal. Se informa y compara la geometría ajustada con la original en CI. Sin cambios de colisión, mapa o guardado.

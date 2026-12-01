@@ -80,7 +80,7 @@ for(let level=0;level<12;level++){
 }
 assert.deepEqual([...new Set(spawnAudit.map(a=>a.kind))].sort(),Object.keys(TYPES).sort());
 const summary={unfittedWallActors:spawnAudit.filter(a=>a.unfittedWallVertices>0).length,unfittedWallVertices:spawnAudit.reduce((n,a)=>n+a.unfittedWallVertices,0),wallVertices:spawnAudit.reduce((n,a)=>n+a.wallVertices,0),unfittedCeilingActors:spawnAudit.filter(a=>a.unfittedCeilingVertices>0).length,actors:spawnAudit.length,poses:spawnAudit.reduce((n,a)=>n+a.poses,0),maxTriangles:Math.max(...spawnAudit.map(a=>a.trianglesMax)),wallActors:spawnAudit.filter(a=>a.wallVertices>0).length,ceilingActors:spawnAudit.filter(a=>a.ceilingVertices>0).length,floorActors:spawnAudit.filter(a=>a.floorVertices>0).length};
-assert.equal(summary.ceilingActors,0);assert.equal(summary.floorActors,0);assert(summary.wallActors<summary.unfittedWallActors&&summary.wallVertices<summary.unfittedWallVertices);assert(spawnAudit.every(a=>a.fit>=.75&&a.fit<=1));
+assert(spawnAudit.filter(a=>a.kind==='leviathan').every(a=>a.wallVertices===0));assert.equal(summary.ceilingActors,0);assert.equal(summary.floorActors,0);assert(summary.wallActors<summary.unfittedWallActors&&summary.wallVertices<summary.unfittedWallVertices);assert(spawnAudit.every(a=>a.fit>=.75&&a.fit<=1));
 console.log('WebGL spawn audit (vertex samples; contacts reported, not visually approved): '+JSON.stringify(summary));
 writeFileSync(join(dir,'ART-AUDIT.json'),JSON.stringify({scope:'CPU skinning and bounds; WebGL sampled spawn geometry; not visual approval',assets:report,spawnAudit,summary},null,2));
 

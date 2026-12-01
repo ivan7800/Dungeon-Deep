@@ -53,9 +53,11 @@ export function nightmareBoss(e,t,B,S,J,motion=null){
   mantle(25,.81,1.10);core(19,.52,.52,.65,.82);E(-.04,1.23,0,.50,.53,.52,25,18,cloth);skull(16,1.30,.35,.34,.38);crown(19,1.64,.22,9);arms(19,.20,1.12,.35);staff(-.46,19,1.76);
   for(let j=0;j<7;j++){const a=j*Math.PI*2/7;eye(.24,1.13+Math.sin(a)*.17,Math.cos(a)*.24,.058,24);eye(.23,1.47+Math.sin(a)*.10,Math.cos(a)*.18,.045,23);}for(const k of [-1,1])for(let j=0;j<3;j++)chain([[-.09,1.06+j*.12,k*.27],[-.23,1.17+j*.13,k*.39],[-.17,1.36+j*.12,k*.43]],.065,19);break;}
  case 'leviathan':{
-  for(let j=0;j<5;j++){const x=.24-j*.20,z=Math.sin(phase-j*.65)*.09*blend,y=.22-j*.018;E(x,y,z,.45-j*.025,.58-j*.065,.56-j*.065,22,18,plate);E(x,y+.39-j*.04,z,.16,.26-j*.018,.14,16,9,point);}
-  E(.37,.40,0,.59,.60,.63,22,18);E(.62+reach,.38,0,.34,.24,.48,17,16);for(const k of [-1,1]){eye(.62,.77,k*.22,.078,24);for(let j=0;j<6;j++)rod([.65+j*.021,.54,k*(.045+j*.031)],[.70+j*.021,.44,k*(.045+j*.031)],.038,16);
-   for(let j=0;j<5;j++){const x=-.47+j*.19,v=Math.sin(phase-j*.7+(k<0?Math.PI:0))*blend;chain([[x,.44,k*.22],[x-.03,.29+v*.04,k*.43],[x+.07,.14+Math.max(0,v)*.05,k*.62],[x+.17,.075,k*.72]],.15,22);}}break;}
+  // Coil the segmented trunk vertically and fold the ten fins close to the ribs.
+  // A tall, compressed silhouette retains the sea creature's identity in corridors.
+  for(let j=0;j<5;j++){const x=.08-j*.105,z=Math.sin(phase-j*.65)*.035*blend,y=.28+j*.10;E(x,y,z,.32-j*.018,.49-j*.040,.40-j*.041,22,18,plate);E(x-.035,y+.37-j*.025,z,.115,.23-j*.014,.105,16,9,point);}
+  E(.16,.50,0,.39,.61,.43,22,18);E(.31+reach*.35,.43,0,.23,.22,.33,17,16);for(const k of [-1,1]){eye(.32,.85,k*.145,.061,24);for(let j=0;j<6;j++)rod([.31+j*.015,.59,k*(.030+j*.019)],[.36+j*.015,.49,k*(.030+j*.019)],.026,16);
+   for(let j=0;j<5;j++){const x=-.27+j*.105,v=Math.sin(phase-j*.7+(k<0?Math.PI:0))*blend,y=.39+j*.015;chain([[x,y,k*.15],[x-.025,y-.07+v*.025,k*.24],[x+.035,.18+Math.max(0,v)*.04,k*.30],[x+.105,.075,k*.31]],.095,22);}}break;}
  case 'glassqueen':{
   mantle(25,.66,1.18);core(26,.46,.49,.56,.90);skull(26,1.33,.35,.36,.37);E(.25,1.45,0,.05,.11,.26,25,8);for(const k of [-1,1]){eye(.28,1.49,k*.08,.046,24);for(let j=0;j<4;j++){const y=.86+j*.24;rod([-.10,y,k*.23],[-.28,y+.13,k*(.35+j*.05)],.075,26);E(-.29,y+.12,k*(.39+j*.048),.19,.33+j*.047,.17,26,5,point);}}arms(26,.16,1.15,.33);crown(26,1.72,.18,7);E(.26,1.10,0,.13,.24,.16,24,8,point);break;}
  case 'astronomer':{
