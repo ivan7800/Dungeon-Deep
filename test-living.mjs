@@ -4,7 +4,7 @@ import {features,puzzleInfo,puzzleRecord,startPoint,vestiges,nearbyFeature} from
 import {levels,layoutFor} from './regions.mjs';
 import {nextStep,clearBody,dist} from './combat.mjs';
 import {encodeSave,decodeSave} from './release.mjs';
-import {livingMesh,vestigeSceneMesh} from './renderer.mjs';
+import {livingMesh,vestigeSceneMesh,createVestigeGeometryCache} from './renderer.mjs';
 import {count} from './survival.mjs';
 let n=0;const test=(title,fn)=>{fn();console.log('OK mundo vivo: '+title);n++;};
 function at(s,id){const f=features(s).find(f=>f.id===id);assert(f,id);s.x=f.x;s.y=f.y;return f;}
@@ -56,4 +56,19 @@ test('8.5: twelve distinct wall scenes with finite geometry, valid normals and l
   shapes.add(JSON.stringify(local));assert.equal(JSON.stringify(s),before);
  }
  assert.equal(shapes.size,12);
+});
+
+test('8.6: static vestige geometry reused per layout, isolated on map change, identical vertices',()=>{
+ const cache=createVestigeGeometryCache(),uncached=createVestigeGeometryCache();
+ for(let i=0;i<12;i++){
+  const s=create(i),[a,b]=vestiges(s);
+  for(const f of [a,b]){
+   const before=JSON.stringify(s),mesh=cache(s,f);
+   assert(mesh.length>0&&mesh.length%27===0);assert(mesh.every(Number.isFinite));
+   assert.strictEqual(cache({...s,time:s.time+10,x:f.x,y:f.y},{...f}),mesh);
+   assert.deepEqual(mesh,uncached(s,f));assert.equal(JSON.stringify(s),before);
+   const other=cache({...s,map:s.map.slice()},f);assert.notStrictEqual(other,mesh);assert.deepEqual(other,mesh);
+  }
+  assert.notStrictEqual(cache(s,a),cache(s,b));
+ }
 });
