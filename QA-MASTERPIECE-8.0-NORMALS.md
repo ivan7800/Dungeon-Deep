@@ -1,0 +1,3 @@
+# 8.1 — veinte criaturas normales
+
+Base f7829b4, los doce guardianes ya publicados con los tres workflows correctos. Se extiende organicSweep a brazos, piernas, apéndices, bestias cuadrúpedas, anillos y tronco del eel; se refina el perfil del prism sin convertirlo en humanoide. Se conserva el comportamiento histórico si W no se proporciona y no se cambian rig, lógica, guardado ni mapas. Pruebas aisladas: 80 configuraciones, 44368 triángulos de superficies continuas con normales unitarias y valores finitos; los otros componentes de cada malla no se ejecutaron en esa prueba. Se agregan 320 configuraciones de pose a la regresión real del renderer. CI dual y revisión visual pendientes; no se promueve a main hasta verificar los controles.

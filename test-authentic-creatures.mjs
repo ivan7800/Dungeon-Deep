@@ -25,3 +25,7 @@ for(const kind of AUTHENTIC_IDS){
  triangles+=mesh.length/27;
 }
 console.log('PASS 20 new procedural creature sculptures and GLBs; '+triangles+' triangles, finite normals, bounds, skins and deterministic build');
+
+// Full renderer, not just sweep callbacks. All four roles in an open room with real telegraph inputs.
+for(const kind of AUTHENTIC_IDS){for(const mode of ['idle','chase','windup','recover'])for(const angle of [0,Math.PI/2,Math.PI,3*Math.PI/2]){const e={type:'m',kind,x:3.5,y:3.5,alive:true,facing:angle,mode,hitFlash:0,phase:1,timer:.4,markX:4.5,markY:3.5};const s={time:.5,level:0,map:['#######','#.....#','#.....#','#.....#','#.....#','#.....#','#######'],objects:[e]};const pose={phase:1.2,blend:.8,strideWave:.6,angle};const warning=objects(s,()=>true,()=>pose,true).length,raw=objects(s,()=>false,()=>pose,true,false).subarray(warning);assert(raw.length>0&&raw.every(Number.isFinite)&&raw.length%27===0);for(let i=0;i<raw.length;i+=9)assert(Math.abs(Math.hypot(...raw.subarray(i+3,i+6))-1)<1e-5,kind);}}
+console.log('PASS 8.1 normal creature anatomy: 320 sampled pose configurations');

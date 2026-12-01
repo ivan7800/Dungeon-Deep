@@ -5,3 +5,7 @@ Piloto 8.1: Rootmother: raíces continuas con conicidad y ramificación, núcleo
 ## Guardianes restantes
 
 Refinamiento de continuidad en cadenas de tejido, raíces y aletas, brazos y piernas con perfiles musculares, miembros minerales facetados, miembros orgánicos del santo de carne y tronco continuo del leviatán. Mantener el lenguaje visual existente, materiales y los límites espaciales; no equiparar continuidad de mallas con aceptación artística. No se reemplaza aún el rig ni se implementa IK.
+
+## Criaturas normales
+
+Extremidades continuas con transición de masa proximal, articulación estrecha y sección distal cónica; materiales minerales facetados, miembros de bestias y crustáceos, apéndices de tejido, anillos cerrados y cuerpo ondulante del eel. Prism conserva su naturaleza mineral flotante con perfil facetado revisado. Se preserva el diseño base y los rigs; no se afirma aceptación visual ni IK.

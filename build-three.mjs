@@ -17,7 +17,7 @@ if(!existsSync(join(root,'package.json')))throw Error('Three.js no instalado. Ej
 if(JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version!==expected)throw Error('Versión de Three.js distinta de '+expected);
 const source=JSON.parse(readFileSync('assets-3d/catalog.json','utf8'));validateCatalog(source);
 const {catalog:c,generated}=completeMaterials(source);const generatedMaterialFiles=generated.size;
-for(const id of AUTHENTIC_IDS){const {bytes,height}=makeAuthenticCreature(id),entry=c.creatures[id];generated.set(entry.file,Buffer.from(bytes));entry.height=height;entry.preserveOrigin=true;entry.source='enemy-sculpt.mjs and creature-art.mjs; original procedural 7.7.4 anatomy and organic motion generated at build';}
+for(const id of AUTHENTIC_IDS){const {bytes,height}=makeAuthenticCreature(id),entry=c.creatures[id];generated.set(entry.file,Buffer.from(bytes));entry.height=height;entry.preserveOrigin=true;entry.source='enemy-sculpt.mjs, renderer.mjs and creature-art.mjs; original 8.1 continuous-surface anatomy generated at build';}
 for(const id of NIGHTMARE_IDS){const {bytes,height}=makeNightmareBoss(id),entry=c.creatures[id];generated.set(entry.file,Buffer.from(bytes));entry.height=height;entry.preserveOrigin=true;entry.source=[...MASTERPIECE_PILOTS,...MASTERPIECE_GUARDIANS].includes(id)?'boss-sculpt.mjs, renderer.mjs and boss-art.mjs; original 8.1 continuous-surface anatomy generated at build':'boss-sculpt.mjs and boss-art.mjs; original procedural 7.7.4 anatomy and organic motion generated at build';}
 const audit=validateCatalog(c,{strict});
 if(materialsSlice&&['0','1','2','3'].some(id=>!c.surfaces[id]))throw Error('Faltan los cuatro materiales originales del monasterio.');
