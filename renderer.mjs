@@ -11,10 +11,10 @@ import {TYPES,attackProfile,clear,combatTiming,combatEvents} from './combat.mjs'
 import {attackEnvelope,recoverEnvelope} from './organic-animation.mjs';
 import {themeFor,terrainAt,RESOURCE_TYPES,ANNEXES,classicLevels,levels} from './regions.mjs';
 // Original WebGL geometry renderer. Coordinates: x, height, z (map y).
-export const VS=`attribute vec3 pos;attribute vec3 normal;attribute vec2 uv;attribute float material;uniform mediump vec3 camera;uniform vec2 direction;uniform float aspect;varying mediump vec3 p,n;varying mediump vec2 t;varying mediump float m;void main(){p=pos;n=normal;t=uv;m=material;vec3 d=pos-camera;float depth=dot(d.xz,direction);float right=dot(d.xz,vec2(-direction.y,direction.x));gl_Position=vec4(right*1.55,d.y*1.55*aspect,depth*1.008-.12,depth);}`;
+export const VS=`attribute vec3 pos;attribute vec3 normal;attribute vec2 uv;attribute float material;uniform mediump vec3 camera;uniform mediump vec2 direction;uniform float aspect;varying mediump vec3 p,n;varying mediump vec2 t;varying mediump float m;void main(){p=pos;n=normal;t=uv;m=material;vec3 d=pos-camera;float depth=dot(d.xz,direction);float right=dot(d.xz,vec2(-direction.y,direction.x));gl_Position=vec4(right*1.55,d.y*1.55*aspect,depth*1.008-.12,depth);}`;
 // Linear-light shading, textured microrelief, material-dependent gloss, emissive sources and filmic fog.
 export const FS=`precision mediump float;
-uniform sampler2D atlas;uniform mediump vec3 camera;uniform vec3 fire;uniform vec3 lamp0;uniform vec3 lamp1;uniform float time;uniform vec3 tint;uniform vec3 realmLamp;uniform vec3 realmFog;uniform float realmDensity;uniform vec3 realmAmbient;uniform float realmMist;uniform float realmPulse;uniform float realmPower;uniform vec2 direction;uniform vec4 cinema;uniform vec3 keyColor;uniform vec4 arenaAccent;
+uniform sampler2D atlas;uniform mediump vec3 camera;uniform vec3 fire;uniform vec3 lamp0;uniform vec3 lamp1;uniform float time;uniform vec3 tint;uniform vec3 realmLamp;uniform vec3 realmFog;uniform float realmDensity;uniform vec3 realmAmbient;uniform float realmMist;uniform float realmPulse;uniform float realmPower;uniform mediump vec2 direction;uniform vec4 cinema;uniform vec3 keyColor;uniform vec4 arenaAccent;
 varying mediump vec3 p,n;varying mediump vec2 t;varying mediump float m;
 vec3 tex(vec2 cell,vec2 q){return texture2D(atlas,(cell+(fract(q)*252.+2.)/256.)/vec2(8.,4.)).rgb;}
 float luma(vec3 x){return dot(x,vec3(.299,.587,.114));}
