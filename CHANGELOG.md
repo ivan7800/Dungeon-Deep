@@ -1,3 +1,7 @@
+# 7.7.4 — Organic Animation
+
+- 160 clips regenerados con 17 muestras, cuaterniones multieje, coordinación de extremidades, ciclos continuos, ataque y recuperación enlazados. WebGL usa envolvente de ataque y ambos motores muestran caída transitoria al morir. Sin cambios de simulación ni guardado.
+
 # 7.7.3 — Boss Nightmare Edition
 
 - 12 esculturas originales específicas compartidas por WebGL y la generación GLB de Three. Los 20 enemigos de 7.7.2 y los archivos GLB históricos se conservan. Se mantienen los ataques y la campaña.

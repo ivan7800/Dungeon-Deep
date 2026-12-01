@@ -21,7 +21,7 @@ export function deriveSurfaceMaps(color,size,id){if(!Number.isInteger(size)||siz
  return {normal,roughness};}
 export function verticalFov(aspect){return 2*Math.atan(1/(1.55*aspect))*180/Math.PI;}
 export function facingYaw(angle){return Math.PI/2-angle;}
-export function animationRole(enemy,motion){if(motion){if(enemy.mode==='windup')return 'attack';if(enemy.mode==='recover')return 'recover';if(enemy.hitFlash>0||enemy.mode==='stagger')return 'hit';return motion.moving?'walk':'idle';}if(enemy.hitFlash>0)return 'hit';return ({windup:'attack',recover:'recover',stagger:'hit',chase:'walk',patrol:'walk',search:'walk'})[enemy.mode]??'idle';}
+export function animationRole(enemy,motion){if(motion){if(motion.deathActive)return 'hit';if(enemy.mode==='windup')return 'attack';if(enemy.mode==='recover')return 'recover';if(enemy.hitFlash>0||enemy.mode==='stagger')return 'hit';return motion.moving?'walk':'idle';}if(enemy.hitFlash>0)return 'hit';return ({windup:'attack',recover:'recover',stagger:'hit',chase:'walk',patrol:'walk',search:'walk'})[enemy.mode]??'idle';}
 export function entityKey(s,e){return `${s.level}:${e.kind}:${e.homeX}:${e.homeY}`;}
 
 // Pure first-person weapon pose. A swing is driven only by accepted physical attacks.

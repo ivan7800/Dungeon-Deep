@@ -4,7 +4,7 @@ export const AUTHENTIC_IDS=['sentinel','stalker','brute','blindguard','whisperer
 export function authenticCreature(e,t,B,S,J,motion=null){
  const id=e.kind;if(!AUTHENTIC_IDS.includes(id))return false;
  const wave=motion?.strideWave??0,phase=motion?.phase??0,blend=motion?.blend??0;
- const wind=e.mode==='windup',reach=wind?.13:e.mode==='recover'?-.05:0;
+ const wind=e.mode==='windup',reach=motion?.attackAmount!==undefined?.16*motion.attackAmount:wind?.13:e.mode==='recover'?-.05:0;
  const breath=.012*Math.sin(t*2.3),oval=[[0,.10],[.12,.63],[.36,1],[.66,.94],[.88,.59],[1,.08]],armor=[[0,.68],[.12,.96],[.55,1],[.86,.77],[1,.44]],shard=[[0,.12],[.18,.88],[.46,1],[.83,.47],[1,.02]],cloth=[[0,1],[.16,.93],[.44,.80],[.74,.57],[1,.67]];
  const E=(x,y,z,w,h,d,m,n=12,p=oval)=>S(x,y,z,w,h,d,m,0,p,n);
  const spike=(a,b,w,m)=>J(a,b,w,w*.72,m);

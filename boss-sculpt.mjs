@@ -4,7 +4,7 @@ export const NIGHTMARE_IDS=['abbot','saltking','rootmother','colossus','drownedk
 export function nightmareBoss(e,t,B,S,J,motion=null){
  if(!NIGHTMARE_IDS.includes(e.kind))return false;
  const id=e.kind,phase=motion?.phase??0,blend=motion?.blend??0,wave=motion?.strideWave??0;
- const wind=e.mode==='windup',reach=wind?.13:e.mode==='recover'?-.06:0,breath=.016*Math.sin(t*2.2);
+ const wind=e.mode==='windup',reach=motion?.attackAmount!==undefined?.18*motion.attackAmount:wind?.13:e.mode==='recover'?-.06:0,breath=.016*Math.sin(t*2.2);
  const oval=[[0,.08],[.14,.66],[.38,1],[.66,.94],[.88,.60],[1,.08]],plate=[[0,.65],[.14,1],[.68,.92],[1,.45]],point=[[0,.75],[.35,1],[.74,.44],[1,.02]],cloth=[[0,1],[.22,.92],[.54,.70],[.82,.54],[1,.69]];
  const E=(x,y,z,w,h,d,m,n=12,p=oval)=>S(x,y,z,w,h,d,m,0,p,n);
  const rod=(a,b,w,m=16)=>J(a,b,w,w*.87,m);
