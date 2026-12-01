@@ -1,3 +1,5 @@
+# Auditoría 7.4 — validación de entradas y guardados
+
 # Auditoría 7.3 — reutilización de geometría dinámica
 
 # Auditoría 7.2 — matriz de equilibrio de armas y dificultad
