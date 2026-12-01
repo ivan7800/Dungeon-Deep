@@ -4,7 +4,7 @@ import {join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
-import {RELEASE} from './release.mjs';
+import {RELEASE,RELEASE_LABEL} from './release.mjs';
 const marker='.dd-web-build';
 function filesAt(dir,base=''){
  const files=[];for(const name of readdirSync(join(dir,base))){const rel=base?base+'/'+name:name;if(!/^[a-zA-Z0-9._/-]+$/.test(rel)||rel.split('/').some(s=>s==='.'||s==='..'))throw Error('Ruta inválida: '+rel);const st=lstatSync(join(dir,rel));if(st.isDirectory())files.push(...filesAt(dir,rel));else if(st.isFile())files.push(rel);else throw Error('Recurso no regular: '+rel);}return files.sort();
@@ -16,7 +16,8 @@ function htmlFor(html,{three,dual}){
  const controls=dual?`<button type="button" data-engine-target="${target}">Cambiar a ${other}</button><p>El cambio vuelve al menú. Si estás jugando, se guarda en la ranura automática. Carga «Auto» para continuar.</p>`:'<p>Esta distribución contiene solo el motor WebGL. Three.js no está incluido.</p>';
  const block=`<section class="web-engine" aria-label="Motor gráfico"><p><strong>${current}</strong></p>${controls}<p id="engine-status" role="status" aria-live="polite"></p></section>`;
  if(!html.includes('<label for="graphics-quality">')||!html.includes('src="game.js"'))throw Error('HTML incompatible');
- return html.replace('7.7 Enemy Authenticity RC1 · WebGL', '7.7 Enemy Authenticity RC1 · '+(three?'Three.js experimental':'WebGL')).replace('<label for="graphics-quality">',block+'<label for="graphics-quality">').replace('src="game.js"',`src="${three?'game-three.js':'game.js'}"`).replace('id="menu-graphics"','id="menu-graphics" title="Motor gráfico, resolución y FPS"');
+ if(!html.includes(RELEASE_LABEL+' · WebGL'))throw Error('Etiqueta de versión incompatible');
+ return html.replace(RELEASE_LABEL+' · WebGL', RELEASE_LABEL+' · '+(three?'Three.js experimental':'WebGL')).replace('<label for="graphics-quality">',block+'<label for="graphics-quality">').replace('src="game.js"',`src="${three?'game-three.js':'game.js'}"`).replace('id="menu-graphics"','id="menu-graphics" title="Motor gráfico, resolución y FPS"');
 }
 export function assembleWeb({classic='dist',three=null,dest='dist-web'}={}){
  const target=resolve(dest);if(existsSync(target)&&(!lstatSync(target).isDirectory()||!existsSync(join(target,marker))))throw Error('Destino no reconocido; no se modificará: '+target);
