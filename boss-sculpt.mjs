@@ -33,7 +33,7 @@ export function nightmareBoss(e,t,B,S,J,motion=null,W=null){
     tube([[c*.14,.75,s*.14,.066,.059],[c*.24,.99,s*.24,.080,.058],[c*.34,1.23+reach*.45,s*.34,.066,.047],[c*.35,1.45+offset+reach*.35,s*.35,.043,.033],[c*.26,1.64+offset,s*.26,.012,.014]],28,12);
     tube([[c*.23,.99,s*.23,.029,.022],[c*.32,1.08,s*.32,.035,.025],[c*.37,1.20,s*.37,.012,.011]],21,8);
     E(c*.30,1.13,s*.30,.105,.18,.10,24,8,point);
-   }for(let j=0;j<4;j++)tube([[.18,.45+j*.13,-.14,.021,.016],[.24,.49+j*.13,0,.025,.02],[.18,.51+j*.13,.14,.018,.014]],21,8);return true;
+   }for(let j=0;j<4;j++)tube([[.18,.45+j*.13,-.14,.021,.016],[.24,.49+j*.13,0,.025,.02],[.18,.51+j*.13,.14,.018,.014]],9,8);return true;
   }
   if(id==='glassqueen'){
    E(-.05,.045,0,.53,1.17,.64,25,18,[[0,.95],[.22,.84],[.45,.58],[.62,.50],[.82,.58],[1,.70]]);
@@ -47,7 +47,7 @@ export function nightmareBoss(e,t,B,S,J,motion=null,W=null){
   E(-.05,.045,0,.42,1.22,.51,25,18,[[0,.90],[.24,.86],[.48,.61],[.72,.47],[1,.65]]);
   E(-.015,.96,0,.32,.38,.38,19,12,plate);E(-.035,1.28,0,.35,.49,.33,25,18,cloth);E(.065,1.34,0,.25,.30,.25,16,14);
   for(const k of [-1,1])eye(.218,1.46,k*.057,.036,24);organicArms(27,.21,.057);staff(-.22,19,1.75);
-  for(let j=0;j<2;j++){const r=.20+j*.075,tilt=j?.25:-.23,points=Array.from({length:25},(_,i)=>{const a=i*2*Math.PI/24;return [-.14+Math.sin(a)*r*tilt,1.40+j*.055+Math.cos(a)*r,Math.sin(a)*r,.015,.013];}); // open seam joined by coincident caps, no detached segment chain
+  for(let j=0;j<2;j++){const r=.20+j*.075,tilt=j?.25:-.23,points=Array.from({length:25},(_,i)=>{const a=i*2*Math.PI/24;return [-.14+Math.sin(a)*r*tilt,1.40+j*.055+Math.cos(a)*r,Math.sin(a)*r,.015,.013];}); // closed orbital tube; sweep welds the repeated endpoint without caps
    tube(points,19,8);for(let i=0;i<4;i++){const a=i*Math.PI/2+j*.6;E(-.14+Math.sin(a)*r*tilt,1.40+j*.055+Math.cos(a)*r-.035,Math.sin(a)*r,.063,.085,.065,24,8,point);}
   }for(const k of [-1,1])tube([[-.10,1.06,k*.13,.024,.019],[-.17,1.23,k*.17,.027,.021],[-.14,1.40,k*.19,.017,.016]],19,8);
   ring(.17,1.08,0,.09,19,12);return true;

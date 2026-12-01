@@ -43,14 +43,15 @@ export function sculpt(out,x,y,z,w,h,d,m,angle=0,profile=[[0,.62],[.18,1],[.75,.
 export function organicSweep(out,knots,m,sides=10){
  const sub=(a,b)=>a.slice(0,3).map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const d=Math.hypot(...a);if(d<1e-8)throw Error('Degenerate sweep');return a.map(v=>v/d);};
  if(knots.length<2||sides<3||knots.some(k=>k.length!==5||!k.every(Number.isFinite)||k[3]<=0||k[4]<=0))throw Error('Invalid sweep');
+ const closed=knots.length>=4&&Math.hypot(...sub(knots[0],knots.at(-1)))<1e-8&&knots[0][3]===knots.at(-1)[3]&&knots[0][4]===knots.at(-1)[4];
  let axis=null;const rings=[],normals=[];
- for(let j=0;j<knots.length;j++){const k=knots[j],p=knots[Math.max(0,j-1)],q=knots[Math.min(knots.length-1,j+1)],t=unit(sub(q,p));let ref=axis??(Math.abs(t[0])<.9?[1,0,0]:[0,0,1]);if(Math.abs(dot(ref,t))>.98)ref=Math.abs(t[0])<.9?[1,0,0]:[0,0,1];axis=unit(ref.map((v,i)=>v-dot(ref,t)*t[i]));const b=cross(t,axis),length=Math.hypot(...sub(q,p)),dr=(q[3]-p[3])/length,dd=(q[4]-p[4])/length;
+ for(let j=0;j<knots.length;j++){if(closed&&j===knots.length-1){rings.push(rings[0]);normals.push(normals[0]);break;}const k=knots[j],p=knots[closed&&j===0?knots.length-2:Math.max(0,j-1)],q=knots[Math.min(knots.length-1,j+1)],t=unit(sub(q,p));let ref=axis??(Math.abs(t[0])<.9?[1,0,0]:[0,0,1]);if(Math.abs(dot(ref,t))>.98)ref=Math.abs(t[0])<.9?[1,0,0]:[0,0,1];axis=unit(ref.map((v,i)=>v-dot(ref,t)*t[i]));const b=cross(t,axis),length=Math.hypot(...sub(q,p)),dr=(q[3]-p[3])/length,dd=(q[4]-p[4])/length;
   rings.push(Array.from({length:sides},(_,i)=>{const a=i*2*Math.PI/sides,c=Math.cos(a),s=Math.sin(a);return k.slice(0,3).map((v,n)=>v+axis[n]*k[3]*c+b[n]*k[4]*s);}));
   normals.push(Array.from({length:sides},(_,i)=>{const a=i*2*Math.PI/sides,c=Math.cos(a),s=Math.sin(a);return unit(axis.map((v,n)=>v*c/k[3]+b[n]*s/k[4]-t[n]*(dr*c*c/k[3]+dd*s*s/k[4])));}));
  }
  const tri=(a,b,c,na,nb,nc,u,v,w)=>{const face=cross(sub(b,a),sub(c,a));if(Math.hypot(...face)<1e-9)return;if(dot(face,na)<0){[b,c]=[c,b];[nb,nc]=[nc,nb];[v,w]=[w,v];}out.push(...a,...na,...u,m,...b,...nb,...v,m,...c,...nc,...w,m);};
  for(let j=0;j<rings.length-1;j++)for(let i=0;i<sides;i++){const k=(i+1)%sides,a=rings[j][i],b=rings[j+1][i],c=rings[j+1][k],d=rings[j][k],A=normals[j][i],B=normals[j+1][i],C=normals[j+1][k],D=normals[j][k],u=i/sides,v=(i+1)/sides,h=j/(rings.length-1),l=(j+1)/(rings.length-1);tri(a,b,c,A,B,C,[u,h],[u,l],[v,l]);tri(a,c,d,A,C,D,[u,h],[v,l],[v,h]);}
- for(const j of [0,rings.length-1]){const n=unit(j===0?sub(knots[0],knots[1]):sub(knots[j],knots[j-1]));for(let i=0;i<sides;i++)tri(knots[j].slice(0,3),rings[j][i],rings[j][(i+1)%sides],n,n,n,[.5,.5],[0,0],[1,0]);}
+ if(!closed)for(const j of [0,rings.length-1]){const n=unit(j===0?sub(knots[0],knots[1]):sub(knots[j],knots[j-1]));for(let i=0;i<sides;i++)tri(knots[j].slice(0,3),rings[j][i],rings[j][(i+1)%sides],n,n,n,[.5,.5],[0,0],[1,0]);}
 }
 
 // A tapered limb aligned with its two joints, including transformed normals.

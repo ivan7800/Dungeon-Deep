@@ -1,0 +1,3 @@
+# Pilot 8.1 — regression correction
+
+Commit 348de8d: dual workflow 46683637346 passed all build, strict release verification and both Chromium smoke tests; 51 GLBs, 1440 skinned samples, 912 WebGL spawn poses with zero wall/floor/ceiling contacts. Quality 46683636990 failed because Rootmother's authored surface 9 was no longer present. Restore surface 9 to the ventral root fibers, preserving original material contract instead of weakening the regression test. Fix closed orbital tubes: duplicate endpoints share exact initial ring/normals, no internal cap at seam. Isolated test of planar orbit: 384 triangles, 8 identical shared vertices. New CI pending. No change to combat, maps, saves, collision or other creatures. No human visual acceptance.
