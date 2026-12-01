@@ -1,3 +1,7 @@
+# 7.7 — Combat Excellence: impacto y lectura
+
+- Indicadores de anticipación y recuperación sincronizados con los tiempos efectivos; aviso de ataques imbloqueables y marcas según la zona de daño real. Historial visual transitorio acotado, contraataques, interrupciones, daño efectivo y respuesta arcana. Fragmentos de impacto posicionales en ambos motores, incluso en golpes letales, con reducción de movimiento respetada. Sin rebalanceo ni cambios de guardado.
+
 # 7.7 — Locomoción direccional y reloj de animación
 
 - Apoyo y vuelo de pies según desplazamiento real en bípedos y cuadrúpedos; depredadores y serpentinos orientan su marcha hacia el desplazamiento. Three sincroniza la fase de marcha, anticipación y recuperación con la simulación. Recuperación suave del tamaño visual al salir de pasillos; contracción inmediata conservadora. Sin cambios de IA, ataques o guardados.
