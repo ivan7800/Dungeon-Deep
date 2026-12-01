@@ -1,0 +1,3 @@
+# 8.3 — Legendary Boss Encounters, primer bloque
+
+Base f80c62c, Quality 46721614454 y dual 46721614693 correctos. Doce perfiles, seguimiento de presentación visible en WeakMap, segunda fase con transformación de escala hacia dentro, seis comportamientos de fragmentos durante los 0.72 segundos de colapso existentes. Conserva los avisos, audio de fase, ataques y reglas de daño. Prueba aislada: 12 perfiles y 1212 transformaciones acotadas; sintaxis correcta. Se añaden pruebas de integración de mallas, efectos reducidos, expiración y ausencia de mutación. CI pendiente. No se afirma cinematografía de cámara, transformación anatómica compleja, muerte esquelética ni aceptación visual. No se altera guardado, mapas, colisiones o economía.

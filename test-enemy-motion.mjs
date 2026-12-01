@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {MOTION_IDS,createMotionTracker,gaitProfile,turnToward,footContact,easedFit} from './enemy-motion.mjs';
+import {MOTION_IDS,createMotionTracker,gaitProfile,turnToward,footContact,easedFit,encounterProfile,bossBodyPose,createEncounterTracker} from './enemy-motion.mjs';
 import {TYPES} from './combat.mjs';
 import {animationRole,clipRate,clipPhase} from './three-bridge.mjs';
 import {objects} from './renderer.mjs';
@@ -30,3 +30,5 @@ for(const kind of MOTION_IDS){
  const s=create();const actor={...e,x:2.5,y:2.5,type:'m',mode:'chase',phase:1},state={...s,objects:[actor]};for(const side of [-1,1]){const data=objects(state,()=>false,()=>({...start,phase:1.9,travelForward:0,travelSide:side,angle:0,fit:1,strideWave:.5}));assert(data.length&&data.every(Number.isFinite));}
 }
 assert.equal(easedFit(.9,.75,.016),.75);assert(easedFit(.75,1,.016)<.80);assert.equal(easedFit(undefined,1,0),1);console.log('PASS directional contacts, absolute clip phases, and bounded visual size recovery for all 32 creatures');
+
+let signatures=0;for(let level=0;level<12;level++){const s=create(level),e=s.objects.find(o=>o.type==='b'),p=encounterProfile(e.kind),tr=createEncounterTracker();assert(p);assert.equal(tr.sample(e,0,false),null);assert.equal(tr.sample(e,.1,true).kind,'intro');assert.equal(tr.sample(e,3,true),null);e.phase=2;assert.equal(tr.sample(e,3.1,true).kind,'phase');assert.equal(tr.sample(e,5,true),null);e.alive=false;assert.equal(tr.sample(e,5.1,true).kind,'death');assert.equal(tr.sample(e,8,true),null);const reload=createEncounterTracker();assert.equal(reload.sample(e,0,true),null);e.alive=true;assert.equal(createEncounterTracker().sample(e,0,true).kind,'intro');for(let j=0;j<=100;j++){const v=bossBodyPose(e,{deathActive:true,deathProgress:j/100,deathScale:1-.86*j/100});assert(v.every(x=>Number.isFinite(x)&&x>0&&x<=1));}signatures++;}assert.equal(signatures,12);console.log('PASS 12 nonblocking encounter signatures, phase/death transitions and bounded body transforms');

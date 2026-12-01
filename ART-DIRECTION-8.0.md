@@ -21,3 +21,7 @@ Dos relieves explícitos por reino, uno en la sala existente y otro en la aproxi
 ## Master Rooms: pavimentos y arenas
 
 Doce motivos de suelo específicos del reino, doce emblemas de arena anclados al guardián original; sustituye los círculos genéricos de arena en world(). No se usan materiales emisivos ni se cubren celdas de agua, veneno, muros o umbrales. El acabado queda por debajo de los avisos de ataque. Se mantienen las bóvedas, coronas y relieves anteriores. No se crean salas nuevas ni se altera la altura física. La aceptación visual sigue pendiente.
+
+## Guardianes 8.3
+
+Presentaciones textuales al detectar por primera vez al guardián visible, transiciones de fase con proporciones acotadas, seis familias de colapso con doce perfiles de materiales y títulos propios. Sin bloquear control, ampliar colisiones ni modificar ataques. No son cinemáticas de cámara ni nuevas animaciones esqueléticas de muerte; Three y WebGL comparten transformaciones y fragmentos. Revisión visual pendiente.
