@@ -1,7 +1,7 @@
 // Organic 7.7.4: shared normalized curves; no logical movement or damage changes.
 export const ORGANIC_KEYS=17;
 const TAU=Math.PI*2,clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
-export function attackEnvelope(progress){const p=clamp(progress);return p<.75?-.32*smooth(p/.75):-.32+1.32*smooth((p-.75)/.25);}
+export function attackEnvelope(progress){const p=clamp(progress);if(p===0)return 0;return p<.75?-.32*smooth(p/.75):-.32+1.32*smooth((p-.75)/.25);}
 export function recoverEnvelope(progress){return 1-smooth(progress);}
 export function deathScale(progress){return 1-.86*smooth(progress);}
 const HEAVY=new Set(['brute','shellback','ossuary','bellkeeper','orbitguard','saltking','colossus','fleshsaint']);
