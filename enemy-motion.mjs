@@ -46,7 +46,7 @@ const ENCOUNTERS={
 export function encounterProfile(kind){const p=ENCOUNTERS[kind];return p?{intro:p[0],phase:p[1],death:p[2],material:p[3],accent:p[4],effect:p[5],width:p[6],height:p[7]}:null;}
 // Phase-two silhouette changes are strictly inward, retaining existing clearance.
 export function bossBodyPose(e,m,reduced=false){const p=encounterProfile(e.kind);if(!p||e.type!=='b')return [1,m?.deathActive?m.deathScale:1,1];
- const t=m?.deathActive?clamp(m.deathProgress??0,0,1):0,phase=e.phase===2?1:0,s=t*t*(3-2*t),width=(1-phase*(1-p.width))*(m?.deathActive?1-s*(p.effect==='wilt'?.68:p.effect==='scatter'?.55:.24):1),height=(1-phase*(1-p.height))*(m?.deathActive?m.deathScale:1);
+ const t=m?.deathActive?clamp(m.deathProgress??0,0,1):0,raw=e.phase===2?clamp(m?.phaseBlend??1,0,1):0,phase=raw*raw*(3-2*raw),s=t*t*(3-2*t),width=(1-phase*(1-p.width))*(m?.deathActive?1-s*(p.effect==='wilt'?.68:p.effect==='scatter'?.55:.24):1),height=(1-phase*(1-p.height))*(m?.deathActive?m.deathScale:1);
  return [width,height,width];
 }
 // Presentation is once per live object in this session. A loaded phase-two boss
@@ -68,10 +68,10 @@ export function createMotionTracker(){
   const old=states.get(e),dt=time-(old?.time??time);
   const reset=!old||old.alive===false||!Number.isFinite(dt)||dt<0||dt>.35||Math.hypot(e.x-old.x,e.y-old.y)>Math.max(.35,dt*Math.max(1,nominal)*3);
   const alive=e.alive!==false,fit=easedFit(reset?undefined:old?.fit,clearance,reset?0:dt);
-  if(!alive){const start=old?.alive?time:old?.deathStart;const age=time-start,active=Number.isFinite(age)&&age>=0&&age<.72;const result={...gait,time,x:e.x,y:e.y,alive:false,deathStart:start,deathActive:active,deathScale:active?deathScale(age/.72):0,deathProgress:active?age/.72:1,fit,angle:old?.angle??target,moving:false,phase:0,blend:0,strideWave:0,stepRate:0,speed:0};states.set(e,result);return result;}
+  if(!alive){const start=old?.alive?time:old?.deathStart;const age=time-start,active=Number.isFinite(age)&&age>=0&&age<.72;const result={...gait,time,x:e.x,y:e.y,alive:false,deathStart:start,deathActive:active,deathScale:active?deathScale(age/.72):0,deathProgress:active?age/.72:1,phaseBlend:old?.phaseBlend??(e.phase===2?1:0),fit,angle:old?.angle??target,moving:false,phase:0,blend:0,strideWave:0,stepRate:0,speed:0};states.set(e,result);return result;}
   const locked=['windup','recover','stagger'].includes(e.mode);
   if(!reset&&dt===0){old.fit=fit;if(locked){old.angle=target;old.moving=false;old.speed=0;old.stepRate=0;old.travelForward=0;old.travelSide=0;}return old;}
-  const elapsed=reset?0:dt,distance=reset?0:Math.hypot(e.x-old.x,e.y-old.y),speed=elapsed?distance/elapsed:0;
+  const elapsed=reset?0:dt,phaseBlend=e.phase===2?(reset?1:Math.min(1,(old.phaseBlend??0)+elapsed/.65)):0,distance=reset?0:Math.hypot(e.x-old.x,e.y-old.y),speed=elapsed?distance/elapsed:0;
   const moving=!locked&&speed>.035;
   const visualSpeed=moving?speed:0,phase=reset?0:(old.phase+(moving?distance/gait.stride*2*Math.PI:0))%(2*Math.PI);
   const blend=reset?0:(old.blend+(Number(moving)-old.blend)*(1-Math.exp(-elapsed*(moving?12:18))));
@@ -80,7 +80,7 @@ export function createMotionTracker(){
   const angle=reset||locked?target:turnToward(old.angle,goal,gait.turn*elapsed);
   const f=moving?(dx*Math.cos(angle)+dy*Math.sin(angle))/distance:0,l=moving?(-dx*Math.sin(angle)+dy*Math.cos(angle))/distance:0;
   const travelForward=clamp(f,-1,1),travelSide=clamp(l,-1,1);
-  const result={...gait,time,x:e.x,y:e.y,alive:true,deathActive:false,deathScale:1,fit,travelForward,travelSide,speed:visualSpeed,moving,phase,blend,angle,stepRate:visualSpeed/gait.stride,strideWave:Math.sin(phase)*blend*gait.amplitude};
+  const result={...gait,time,x:e.x,y:e.y,alive:true,deathActive:false,deathScale:1,phaseBlend,fit,travelForward,travelSide,speed:visualSpeed,moving,phase,blend,angle,stepRate:visualSpeed/gait.stride,strideWave:Math.sin(phase)*blend*gait.amplitude};
   states.set(e,result);return result;
  }};
 }

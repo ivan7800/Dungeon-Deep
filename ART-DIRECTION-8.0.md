@@ -25,3 +25,7 @@ Doce motivos de suelo específicos del reino, doce emblemas de arena anclados al
 ## Guardianes 8.3
 
 Presentaciones textuales al detectar por primera vez al guardián visible, transiciones de fase con proporciones acotadas, seis familias de colapso con doce perfiles de materiales y títulos propios. Sin bloquear control, ampliar colisiones ni modificar ataques. No son cinemáticas de cámara ni nuevas animaciones esqueléticas de muerte; Three y WebGL comparten transformaciones y fragmentos. Revisión visual pendiente.
+
+## Guardianes: lectura de ataques
+
+Transición de proporciones durante 0.65 segundos en ambos motores; una partida cargada en fase dos mantiene su forma. Doce perfiles de glifos, con cinco formas rituales. Son marcas complementarias dentro de la zona de daño, no límites nuevos. Se mantiene el contorno previo y la señal de peligro del HUD. El generador comprueba esquinas, centros y puntos medios con attackContains y celdas libres; no representa todo el interior del área. Caché por objeto, mapa, fase y coordenadas del ataque. No se modifican ataques ni daño.
