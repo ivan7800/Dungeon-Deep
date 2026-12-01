@@ -1,5 +1,6 @@
 // Original normal-enemy sculptures converted from shared WebGL geometry.
 import {objects} from './renderer.mjs';
+import {AUTHENTIC_IDS} from './enemy-sculpt.mjs';
 import {packAnatomy} from './boss-art.mjs';
 import {TYPES} from './combat.mjs';
 export const CREATURE_MODEL_IDS=['stalker','brute','whisperer','eyehound','bellkeeper','reefwalker','eel','drownedoracle','shellback','shardling','prism','ossuary','clockhand','starlarva','astrologer','orbitguard','eclipse'];
@@ -50,4 +51,12 @@ export function makeCreatureModel(id){
  if(!CREATURE_MODEL_IDS.includes(id))throw Error('Unknown creature '+id);
  const raw=objects({time:0,objects:[{type:'m',kind:id,x:0,y:0,alive:true,facing:0,mode:'idle',hitFlash:0}]});
  return packAnatomy(id,anatomy(id),raw,creatureAnimation,'Dungeon Deep creature rig v1','Creature anatomy');
+}
+
+// Keep archived generators reproducible; the new build chooses these replacements.
+export function makeAuthenticCreature(id){
+ if(!AUTHENTIC_IDS.includes(id))throw Error('Unknown authentic creature '+id);
+ const raw=objects({time:0,objects:[{type:'m',kind:id,x:0,y:0,alive:true,facing:0,mode:'idle',hitFlash:0}]},()=>false,()=>null,true);
+ let lo=Infinity,hi=-Infinity;for(let i=1;i<raw.length;i+=9){lo=Math.min(lo,raw[i]);hi=Math.max(hi,raw[i]);}
+ const bytes=packAnatomy(id,anatomy(id),raw,creatureAnimation,'Dungeon Deep Authenticity 7.7.2','Creature anatomy');return {bytes,height:hi-lo};
 }

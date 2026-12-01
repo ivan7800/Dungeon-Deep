@@ -1,3 +1,7 @@
+# 7.7.2 — Creature Anatomy
+
+- 20 esculturas procedurales nuevas, compartidas por WebGL y la generación GLB de Three. Se conservan los originales de referencia y los 12 jefes. No se modifican reglas de combate.
+
 # 7.7.1 — Natural Motion Engine
 
 - Locomoción visual ligada a desplazamiento real, giros amortiguados, seis familias, cadencia Three.js y zancadas WebGL. Sin cambios de combate ni de guardados.
