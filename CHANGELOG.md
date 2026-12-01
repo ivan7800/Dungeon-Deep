@@ -1,3 +1,9 @@
+# 6.0 Web Edition RC1 — Fase 5 / inmersión sonora
+
+- 32 perfiles de presencia, preparación y pasos de criaturas, con voces limitadas y fuentes reales.
+- 12 paisajes sonoros posicionales junto a muros, reflejos tempranos y reverberación por región y apertura.
+- Pausas musicales de exploración y aceleración de segunda fase de jefe. Audio original sintetizado, sin descargas ni cambios en guardados.
+
 # 6.0 Web Edition RC1 — Fase 4 / combate
 
 - Respuesta visual tipada de golpes, bajas, guardia y esquiva, sin cambios de guardado.

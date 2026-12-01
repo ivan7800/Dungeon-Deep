@@ -1,5 +1,5 @@
 // Original procedural score and sound design. No external samples or network.
-import {clear,isEnemy,combatFeedback,WEAPONS} from './combat.mjs';
+import {clear,isEnemy,combatFeedback,WEAPONS,combatTiming,TYPES} from './combat.mjs';
 import {terrainAt,themeFor} from './regions.mjs';
 import {solidAt} from './doors.mjs';
 export const THEMES=[
@@ -26,29 +26,94 @@ export function weaponSound(weapon,heavy=false){const family=weapon?.family??'sw
 export function impactSound(weapon,heavy=false){const family=weapon?.family??'sword',blunt=['mace','hammer','staff'].includes(family),thrust=['rapier','spear','trident','dagger','knife'].includes(family);return [blunt?95:thrust?510:280,blunt?34:thrust?105:65,heavy?.25:blunt?.20:.13,heavy?.18:.13,blunt?'triangle':'noise'];}
 export function acousticWet(s){let sum=0;for(let i=0;i<8;i++){const a=i*Math.PI/4;let d=.25;for(;d<4;d+=.25)if(solidAt(s,s.x+Math.cos(a)*d,s.y+Math.sin(a)*d))break;sum+=d;}return .08+.24*Math.min(1,sum/32);}
 export function footstepSound(s){const tile=terrainAt(s);if(tile==='~')return SFX.water;if(tile==='^')return SFX.toxic;const mat=themeFor(s).floor;return ({1:[190,80,.11,.10,'noise'],3:[320,105,.13,.09,'noise'],4:[110,44,.16,.09,'noise'],5:[460,160,.12,.08,'noise'],6:[95,35,.18,.10,'noise'],10:[530,125,.13,.10,'noise'],11:[280,90,.16,.10,'noise']})[mat]??SFX.step;}
+// Creature voices are authored individually: breath frequency, tail, duration, level,
+// timbre, cadence and gait. All sound is synthesized; no third-party recordings.
+const CREATURE_VOICES={
+ sentinel:[460,160,.42,.085,'noise',2.4,.65],stalker:[1240,210,.48,.10,'noise',1.8,.46],brute:[110,42,.75,.115,'triangle',2.8,.85],
+ blindguard:[330,95,.55,.09,'noise',2.5,.70],whisperer:[1900,320,.82,.075,'noise',3.3,.68],eyehound:[185,70,.36,.105,'sawtooth',1.7,.48],
+ bellkeeper:[290,286,1.15,.095,'sine',3.2,.92],reefwalker:[570,130,.64,.095,'noise',2.3,.70],eel:[1550,400,.35,.08,'noise',1.55,.50],
+ drownedoracle:[133,88,.95,.085,'triangle',3.1,.78],shellback:[82,33,.52,.11,'triangle',2.8,.98],glassknight:[680,410,.48,.08,'triangle',2.4,.70],
+ shardling:[1080,620,.23,.075,'sine',1.5,.42],prism:[390,585,.9,.075,'sine',3.1,.72],ossuary:[235,72,.72,.10,'noise',2.7,.88],
+ clockhand:[760,190,.18,.085,'triangle',1.4,.51],starlarva:[920,180,.46,.085,'noise',1.9,.45],astrologer:[196,147,1.05,.08,'sine',3.6,.80],
+ orbitguard:[260,130,.62,.095,'triangle',2.9,.88],eclipse:[95,55,.98,.08,'sine',3.4,.65],
+ abbot:[155,78,.95,.115,'triangle',2.8,.82],saltking:[310,155,.90,.10,'sine',3.0,.86],rootmother:[730,120,1.1,.10,'noise',3.0,.95],
+ colossus:[62,28,1.1,.14,'triangle',3.3,1.0],drownedking:[145,45,1.15,.11,'triangle',2.7,.88],scribe:[440,220,.94,.085,'sine',3.5,.76],
+ fleshsaint:[105,36,.88,.13,'sawtooth',2.2,.82],boss:[73,26,1.25,.13,'triangle',3.0,.92],eyeking:[175,117,1.1,.10,'sine',3.2,.90],
+ leviathan:[55,24,1.3,.14,'sine',2.9,1.0],glassqueen:[880,440,1.2,.095,'sine',3.4,.83],astronomer:[98,196,1.3,.10,'triangle',3.7,.85]
+};
+export const AUDIO_CREATURE_IDS=Object.freeze(Object.keys(CREATURE_VOICES));
+export function creatureSound(kind,role='presence',phase=1){
+ const [f0,f1,duration,volume,type,cadence,gait]=CREATURE_VOICES[kind]??CREATURE_VOICES.sentinel;
+ if(role==='windup'){const ratio=phase===2?1.18:1;return {voice:[f0*ratio,Math.max(25,f1*.85),Math.min(.85,duration*.8),Math.min(.17,volume*1.35),type],cadence,gait};}
+ if(role==='step'){const metal=['sentinel','blindguard','glassknight','clockhand','orbitguard','colossus','bellkeeper'].includes(kind),water=['eel','reefwalker','drownedoracle','drownedking','leviathan'].includes(kind);return {voice:[metal?530:water?390:Math.max(95,f0*.32),metal?160:water?130:55,.12+gait*.08,volume*.58,'noise'],cadence,gait};}
+ return {voice:[f0,f1,duration,volume,type],cadence,gait};
+}
+// Realm-specific environmental emitters: chosen from traversable cells beside walls.
+// Coordinates are derived from the authored map, not random phantom enemies.
+const REALM_CUES=[
+ ['bell','grain'],['grain','drip'],['whisper','grain'],['metal','grain'],
+ ['drip','void'],['paper','whisper'],['pulse','whisper'],['void','pulse'],
+ ['bell','metal'],['drip','void'],['metal','bell'],['void','bell']
+];
+export function ambientSite(s,index=0){
+ const sites=[],px=Math.floor(s.x),py=Math.floor(s.y);
+ for(let y=py-4;y<=py+4;y++)for(let x=px-4;x<=px+4;x++){
+  const p={x:x+.5,y:y+.5},dist=Math.hypot(p.x-s.x,p.y-s.y);
+  if(dist<1.6||dist>5.2||solidAt(s,p.x,p.y))continue;
+  if([[1,0],[0,1],[-1,0],[0,-1]].some(([dx,dy])=>solidAt(s,p.x+dx,p.y+dy)))sites.push(p);
+ }
+ if(!sites.length)return null;
+ const n=Math.max(0,Math.floor(Number.isFinite(index)?index:0)),p=sites[(n*7+(s.level??0)*3)%sites.length];
+ return {...p,cue:(REALM_CUES[s.level]??REALM_CUES[0])[n%2]};
+}
+export function scoreStep(level,mode,n,phase=1){
+ const theme=THEMES[level]??THEMES[0],motif=mode==='boss'?(BOSS_MOTIFS[level]??BOSS_MOTIFS[0]):theme.notes;
+ const beat=theme.beat*(mode==='boss'?(phase===2?.43:.49):mode==='combat'?.67:1);
+ return {beat,f:hz(theme.root+motif[n%motif.length]),bass:hz(theme.root-12),rest:mode==='explore'&&n%8>=6,accent:mode==='boss'&&phase===2};
+}
 export class DungeonAudio {
  constructor(settings=DEFAULT_AUDIO,contextFactory=()=>new (globalThis.AudioContext||globalThis.webkitAudioContext)()){this.settings=normalizeAudio(settings);this.factory=contextFactory;this.ctx=null;this.running=false;this.voices=new Set();this.reset();}
- reset(){this.region=-1;this.mode='';this.note=0;this.nextMusic=0;this.nextAmbient=0;this.nextCamp=0;this.nextBreath=0;this.nextAcoustic=0;this.steps=0;this.prev=null;this.enemyState=new Map();}
+ reset(){this.region=-1;this.mode='';this.note=0;this.nextMusic=0;this.nextAmbient=0;this.nextCamp=0;this.nextBreath=0;this.nextAcoustic=0;this.steps=0;this.prev=null;this.enemyState=new Map();this.ambientIndex=0;this.presenceIndex=0;}
  async unlock(){try{if(!this.ctx){const c=this.ctx=this.factory();this.master=c.createGain();this.world=c.createGain();this.music=c.createGain();this.ambience=c.createGain();this.effects=c.createGain();this.master.connect(c.destination);this.world.connect(this.master);for(const b of [this.music,this.ambience,this.effects])b.connect(this.world);this.world.gain.value=this.running?1:0;this.master.gain.value=0;
  const n=Math.floor(c.sampleRate*2),noise=c.createBuffer(1,n,c.sampleRate),data=noise.getChannelData(0);let seed=1947;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296*2-1;};for(let i=0;i<n;i++)data[i]=rand();this.noise=noise;
  this.reverb=c.createConvolver();this.reverbGain=c.createGain();this.reverbGain.gain.value=.16;this.reverb.connect(this.reverbGain).connect(this.world);for(const b of [this.music,this.ambience,this.effects])b.connect(this.reverb);this.setReverb(0);this.apply();}if(this.ctx.state!=='running')await this.ctx.resume();return this.ctx.state==='running';}catch{try{await this.ctx?.close();}catch{}this.ctx=null;return false;}}
- setReverb(region){const c=this.ctx,t=THEMES[region]||THEMES[0],n=Math.floor(c.sampleRate*t.decay),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const a=b.getChannelData(ch);let seed=region*193+ch*765+37;for(let i=0;i<n;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;a[i]=(seed/4294967296*2-1)*Math.pow(1-i/n,3)*.32;}}this.reverb.buffer=b;}
+ setReverb(region){const c=this.ctx,t=THEMES[region]||THEMES[0],n=Math.floor(c.sampleRate*t.decay),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const a=b.getChannelData(ch);let seed=region*193+ch*765+37;for(let i=0;i<n;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;a[i]=(seed/4294967296*2-1)*Math.pow(1-i/n,3)*.32;} // Early reflections precede the diffuse tail.
+ for(const [delay,gain] of [[.031,.22],[.067,.14],[.113,.09]]){const at=Math.round(c.sampleRate*(delay+ch*.004+region*.001));if(at<n)a[at]+=gain;}}this.reverb.buffer=b;}
  apply(){if(!this.ctx||!this.master)return;const t=this.ctx.currentTime;for(const [node,v] of [[this.master,this.settings.muted?0:this.settings.master/100],[this.music,this.settings.music/100],[this.ambience,this.settings.ambience/100],[this.effects,this.settings.effects/100]])node.gain.setTargetAtTime(v,t,.045);}
  configure(settings){this.settings=normalizeAudio(settings);this.apply();return this.settings;}
  setActive(on){on=!!on;if(this.running===on)return;this.running=on;if(this.ctx&&this.world)this.world.gain.setTargetAtTime(on?1:0,this.ctx.currentTime,.06);if(!on){this.prev=null;this.enemyState.clear();this.steps=0;this.stopVoices();this.nextMusic=this.nextAmbient=this.nextCamp=this.nextBreath=0;} }
  stopVoices(){if(!this.ctx)return;for(const v of this.voices){try{v.stop(this.ctx.currentTime+.12);}catch{}}}
- voice(bus,f0,f1,duration,volume,type='sine',pos={pan:0,gain:1,cutoff:8500},delay=0){const c=this.ctx;if(!c||c.state!=='running'||!this.running||!pos.gain||this.voices.size>=48||this.settings.muted||!this.settings.master)return;const t=c.currentTime+delay;const src=type==='noise'?c.createBufferSource():c.createOscillator();if(type==='noise')src.buffer=this.noise;else{src.type=type;src.frequency.setValueAtTime(Math.max(20,f0),t);src.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+duration*.85);}const env=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=Math.min(pos.cutoff,type==='noise'?Math.max(150,f0):8500);if(type==='noise')f.frequency.setTargetAtTime(Math.min(pos.cutoff,Math.max(90,f1)),t+duration*.2,.06);const peak=Math.max(.0002,volume*pos.gain);env.gain.setValueAtTime(.0001,t);env.gain.linearRampToValueAtTime(peak,t+Math.min(.07,duration*.22));env.gain.exponentialRampToValueAtTime(.0001,t+duration);src.connect(f).connect(env);const pan=c.createStereoPanner?.();const end=pan||env;if(pan){env.connect(pan);pan.pan.value=pos.pan;}end.connect(bus);this.voices.add(src);src.onended=()=>{this.voices.delete(src);for(const n of [src,f,env,pan])n?.disconnect();};src.start(t);src.stop(t+duration+.025);}
+ voice(bus,f0,f1,duration,volume,type='sine',pos={pan:0,gain:1,cutoff:8500},delay=0){const c=this.ctx;if(!c||c.state!=='running'||!this.running||!pos.gain||this.voices.size>=(bus===this.ambience?36:bus===this.music?40:48)||this.settings.muted||!this.settings.master)return;const t=c.currentTime+delay;const src=type==='noise'?c.createBufferSource():c.createOscillator();if(type==='noise')src.buffer=this.noise;else{src.type=type;src.frequency.setValueAtTime(Math.max(20,f0),t);src.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+duration*.85);}const env=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=Math.min(pos.cutoff,type==='noise'?Math.max(150,f0):8500);if(type==='noise')f.frequency.setTargetAtTime(Math.min(pos.cutoff,Math.max(90,f1)),t+duration*.2,.06);const peak=Math.max(.0002,volume*pos.gain);env.gain.setValueAtTime(.0001,t);env.gain.linearRampToValueAtTime(peak,t+Math.min(.07,duration*.22));env.gain.exponentialRampToValueAtTime(.0001,t+duration);src.connect(f).connect(env);const pan=c.createStereoPanner?.();const end=pan||env;if(pan){env.connect(pan);pan.pan.value=pos.pan;}end.connect(bus);this.voices.add(src);src.onended=()=>{this.voices.delete(src);for(const n of [src,f,env,pan])n?.disconnect();};src.start(t);src.stop(t+duration+.025);}
  play(id,s=null,o=null,bus='effects'){const p=SFX[id];if(!p||!this.ctx)return;this.voice(this[bus],...p,s&&o?spatial(s,o):undefined);}
  event(id,s=null,o=null){this.play(id,s,o);}
  weaponSwing(weapon,heavy=false){if(!this.ctx)return;this.voice(this.effects,...weaponSound(weapon,heavy));}
  update(s,dt,active=true){this.setActive(active);if(!active||!this.ctx||this.ctx.state!=='running')return;const t=this.ctx.currentTime,theme=THEMES[s.level],mode=mood(s);if(!theme)return;if(this.region!==s.level){this.stopVoices();this.reset();this.region=s.level;this.setReverb(s.level);this.nextMusic=t;this.nextAmbient=t+.3;}
  if(t>=this.nextAcoustic){this.reverbGain.gain.setTargetAtTime(acousticWet(s),t,.18);this.nextAcoustic=t+.25;}
  if(this.mode!==mode){this.mode=mode;this.note=0;this.nextMusic=t;}
- if(t>=this.nextMusic){const motif=mode==='boss'?BOSS_MOTIFS[s.level]:theme.notes;const n=this.note++,f=hz(theme.root+motif[n%motif.length]);const beat=theme.beat*(mode==='boss'?.49:mode==='combat'?.67:1);this.voice(this.music,f,f*.999,beat*1.65,.095,mode==='explore'?'sine':'triangle');if(n%2===0)this.voice(this.music,hz(theme.root-12),hz(theme.root-12),beat*2,.085,'triangle');if(mode==='boss'||mode==='combat')this.voice(this.music,75,32,.19,.11,'sine');else if(n%4===0)this.voice(this.music,f*2,f*2,beat*1.8,.035,'sine');this.nextMusic=t+beat;}
- if(t>=this.nextAmbient){this.voice(this.ambience,theme.texture,theme.texture*.58,1.6,.075,'noise');this.play(theme.accent,null,null,'ambience');this.nextAmbient=t+2.7+(s.level%3)*.6;}
+ if(t>=this.nextMusic){const n=this.note++,phase=mode==='boss'&&s.objects.some(o=>o.alive&&o.type==='b'&&o.phase===2&&Math.hypot(o.x-s.x,o.y-s.y)<9)?2:1,step=scoreStep(s.level,mode,n,phase),{beat,f,bass}=step;
+  if(!step.rest){this.voice(this.music,f,f*.999,beat*1.65,.085,mode==='explore'?'sine':'triangle');
+   if(n%2===0)this.voice(this.music,bass,bass,beat*2,.075,'triangle');
+   if(mode!=='explore')this.voice(this.music,step.accent?89:75,32,.19,.10,'sine');
+   else if(n%4===0)this.voice(this.music,f*2,f*2,beat*1.8,.035,'sine');
+  }this.nextMusic=t+beat;
+ }
+ if(t>=this.nextAmbient){const n=this.ambientIndex++,site=ambientSite(s,n);
+  this.voice(this.ambience,theme.texture,theme.texture*.58,1.6,mode==='explore'?.065:.040,'noise');
+  if(site)this.play(site.cue,s,site,'ambience');else this.play(theme.accent,null,null,'ambience');
+  this.nextAmbient=t+2.7+(s.level%3)*.6+(n%3)*.45;
+ }
  const camp=s.objects.find(o=>o.type==='c'&&o.alive&&Math.hypot(o.x-s.x,o.y-s.y)<5);if(camp&&t>=this.nextCamp){this.play('fire',s,camp,'ambience');this.nextCamp=t+.38;}
  if(this.prev){const d=Math.hypot(s.x-this.prev.x,s.y-this.prev.y);if(d<1)this.steps+=d;if(this.steps>=.68){this.steps%=.68;this.voice(this.effects,...footstepSound(s));}if(s.hp<this.prev.hp-.04&&s.damageFlash>0){this.play(s.guardLock>0?'guardbreak':s.guard?'block':'hurt');}}
- this.prev={x:s.x,y:s.y,hp:s.hp,won:s.won};let nearest=null;for(const o of s.objects){if(!isEnemy(o))continue;const prev=this.enemyState.get(o);if(prev){if(prev.alive&&!o.alive)this.play(o.type==='b'?'bossKill':'kill',s,o);else if(o.alive&&o.hp<prev.hp){const f=combatFeedback(s);if(f?.target===o&&['hit','heavy'].includes(f.kind))this.voice(this.effects,...impactSound(WEAPONS[f.weapon],f.heavy),spatial(s,o));else this.play('hit',s,o);}if(o.alive&&o.mode==='windup'&&prev.mode!=='windup')this.voice(this.effects,o.type==='b'?82:155,38,.42,.15,'triangle',spatial(s,o));}this.enemyState.set(o,{alive:o.alive,hp:o.hp,mode:o.mode});if(o.alive&&(!nearest||Math.hypot(s.x-o.x,s.y-o.y)<Math.hypot(s.x-nearest.x,s.y-nearest.y)))nearest=o;}
- if(nearest&&t>=this.nextBreath&&Math.hypot(s.x-nearest.x,s.y-nearest.y)<8){this.voice(this.ambience,nearest.type==='b'?380:900,150,.65,.11,'noise',spatial(s,nearest));this.nextBreath=t+2.3;}
+ this.prev={x:s.x,y:s.y,hp:s.hp,won:s.won};const nearby=[],footsteps=[];for(const o of s.objects){if(!isEnemy(o))continue;const prev=this.enemyState.get(o);if(prev){if(prev.alive&&!o.alive)this.play(o.type==='b'?'bossKill':'kill',s,o);else if(o.alive&&o.hp<prev.hp){const f=combatFeedback(s);if(f?.target===o&&['hit','heavy'].includes(f.kind))this.voice(this.effects,...impactSound(WEAPONS[f.weapon],f.heavy),spatial(s,o));else this.play('hit',s,o);}if(o.alive&&o.mode==='windup'&&prev.mode!=='windup'){const v=creatureSound(o.kind,'windup',o.phase).voice.slice();v[2]=Math.min(v[2],TYPES[o.kind]?combatTiming(s,o).windup:.5);this.voice(this.effects,...v,spatial(s,o));}}
+  let steps=prev?.steps??0;const moved=prev?Math.hypot(o.x-prev.x,o.y-prev.y):0,d=Math.hypot(s.x-o.x,s.y-o.y);
+  if(o.alive&&moved<1)steps+=moved;const gait=creatureSound(o.kind,'step').gait;
+  if(steps>=gait){steps%=gait;if(o.alive&&d<6)footsteps.push({o,d});}
+  this.enemyState.set(o,{alive:o.alive,hp:o.hp,mode:o.mode,x:o.x,y:o.y,steps});if(o.alive&&d<8)nearby.push({o,d});
+ }
+ // Limit movement cues and rotate between the two closest actual creatures.
+ footsteps.sort((a,b)=>a.d-b.d);for(const {o} of footsteps.slice(0,2))this.voice(this.effects,...creatureSound(o.kind,'step').voice,spatial(s,o));
+ nearby.sort((a,b)=>a.d-b.d);if(nearby.length&&t>=this.nextBreath){const {o}=nearby[this.presenceIndex++%Math.min(2,nearby.length)],p=creatureSound(o.kind,'presence',o.phase);
+  this.voice(this.ambience,...p.voice,spatial(s,o));this.nextBreath=t+p.cadence;
+ }
  }
 }

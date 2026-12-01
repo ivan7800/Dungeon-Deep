@@ -1,0 +1,5 @@
+# Fase 5 — Inmersión sonora
+
+32 firmas de criatura, tres roles (presencia, anticipación y pasos), sonidos de movimiento condicionados al desplazamiento real, selección de las dos criaturas próximas, máximo dos pasos por actualización y prioridad de voces de efectos sobre música y ambiente. Emisores ambientales deterministas en celdas libres junto a muros de los 12 reinos; conservan oclusión, paneo y atenuación. Reflexiones tempranas en la respuesta al impulso y reverberación ajustada a la apertura local. La partitura original conserva motivos; dos silencios cada ocho pasos de exploración y segunda fase de jefe acelera la cadencia. No se crean enemigos falsos ni se alteran ataques, guardados o opciones. No hay muestras externas ni red.
+
+Pruebas: firmas y rangos, emisores en suelo útil, pausas, cambio musical y reproducción programada en Web Audio simulado. No equivale a una escucha humana, prueba binaural HRTF ni medición acústica física. Revisión auditiva con auriculares y hardware pendiente.

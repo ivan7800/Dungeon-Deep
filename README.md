@@ -4,7 +4,7 @@ Edición para GitHub Pages de Dungeon Deep. El juego es HTML/JavaScript estátic
 
 **Jugar online:** https://ivan7800.github.io/Dungeon-Deep/
 
-Consulta [QA-ARCHITECTURE.md](QA-ARCHITECTURE.md) y [FASE-1-ARQUITECTURA.md](FASE-1-ARQUITECTURA.md), [FASE-2-IDENTIDAD-VISUAL.md](FASE-2-IDENTIDAD-VISUAL.md), [FASE-3-CRIATURAS.md](FASE-3-CRIATURAS.md) y [FASE-4-COMBATE.md](FASE-4-COMBATE.md) para los cambios recientes y sus límites.
+Consulta [QA-ARCHITECTURE.md](QA-ARCHITECTURE.md) y [FASE-1-ARQUITECTURA.md](FASE-1-ARQUITECTURA.md), [FASE-2-IDENTIDAD-VISUAL.md](FASE-2-IDENTIDAD-VISUAL.md), [FASE-3-CRIATURAS.md](FASE-3-CRIATURAS.md) y [FASE-4-COMBATE.md](FASE-4-COMBATE.md) y [FASE-5-AUDIO.md](FASE-5-AUDIO.md) para los cambios recientes y sus límites.
 
 ## Jugar localmente
 
