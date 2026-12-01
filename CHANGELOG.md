@@ -1,3 +1,7 @@
+# 7.7 — Corrección de ajuste visual
+
+- Ajuste proporcional limitado en ambos motores; cap de altura del Rey de la Sal. Se informa y compara la geometría ajustada con la original en CI. Sin cambios de colisión, mapa o guardado.
+
 # 7.7.0-rc.1 — Enemy Authenticity Edition
 
 - Cierre de implementación del bestiario, auditoría ampliada de 1440 poses y geometría WebGL en ubicaciones de campaña. Protecciones ante movimientos extremos. Se mantiene la aceptación manual pendiente.

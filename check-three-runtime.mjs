@@ -57,7 +57,7 @@ for(const category of ['creatures','weapons'])for(const [id,entry] of Object.ent
 
 // Measure the actual default renderer at authored enemy placements, not just archived meshes.
 const {create}=await moduleAt('world.mjs');
-const {objects}=await moduleAt('renderer.mjs');
+const {objects,creatureVisualFit}=await moduleAt('renderer.mjs');
 const {TYPES,combatTiming}=await moduleAt('combat.mjs');
 const {themeFor}=await moduleAt('regions.mjs');
 const {effectiveMap}=await moduleAt('doors.mjs');
@@ -65,12 +65,13 @@ const spawnAudit=[];
 for(let level=0;level<12;level++){
  const s=create(level),map=effectiveMap(s),ceiling=themeFor(s).height;
  for(const original of s.objects.filter(o=>o.alive&&TYPES[o.kind])){
-  const record={level,kind:original.kind,x:original.x,y:original.y,poses:0,trianglesMax:0,wallVertices:0,ceilingVertices:0,floorVertices:0,vertices:0};
+  const record={level,kind:original.kind,x:original.x,y:original.y,fit:creatureVisualFit(s,original),poses:0,trianglesMax:0,wallVertices:0,ceilingVertices:0,floorVertices:0,vertices:0,unfittedWallVertices:0,unfittedCeilingVertices:0};
   for(const angle of [0,Math.PI/2,Math.PI,Math.PI*1.5])for(const mode of ['idle','chase','windup','recover']){
    const e={...original,mode,facing:angle,phase:1},timing=combatTiming(s,e);e.timer=mode==='windup'?timing.windup*.20:mode==='recover'?timing.recovery*.5:0;
    const state={...s,time:.75,objects:[e]},motion={angle,phase:1.2,blend:mode==='chase'?1:0,strideWave:mode==='chase'?.65:0};
    const warning=objects(state,()=>true,()=>motion,true).length,mesh=objects(state,()=>false,()=>motion,true).subarray(warning);
    assert(mesh.length>0&&mesh.length%27===0&&mesh.every(Number.isFinite),e.kind+' WebGL pose');
+   const raw=objects(state,()=>false,()=>motion,true,false).subarray(warning);assert.equal(raw.length,mesh.length);for(let i=0;i<raw.length;i+=9){if(map[Math.floor(raw[i+2])]?.[Math.floor(raw[i])]!=='.')record.unfittedWallVertices++;if(raw[i+1]>ceiling+.001)record.unfittedCeilingVertices++;}
    const triangles=mesh.length/27;assert(triangles<=12000,e.kind+' geometry budget');record.trianglesMax=Math.max(record.trianglesMax,triangles);record.poses++;
    for(let i=0;i<mesh.length;i+=9){const [x,y,z,nx,ny,nz]=mesh.subarray(i,i+6);assert(Math.abs(Math.hypot(nx,ny,nz)-1)<1e-5);record.vertices++;if(map[Math.floor(z)]?.[Math.floor(x)]!=='.')record.wallVertices++;if(y>ceiling+.001)record.ceilingVertices++;if(y<-.001)record.floorVertices++;}
   }
@@ -78,7 +79,8 @@ for(let level=0;level<12;level++){
  }
 }
 assert.deepEqual([...new Set(spawnAudit.map(a=>a.kind))].sort(),Object.keys(TYPES).sort());
-const summary={actors:spawnAudit.length,poses:spawnAudit.reduce((n,a)=>n+a.poses,0),maxTriangles:Math.max(...spawnAudit.map(a=>a.trianglesMax)),wallActors:spawnAudit.filter(a=>a.wallVertices>0).length,ceilingActors:spawnAudit.filter(a=>a.ceilingVertices>0).length,floorActors:spawnAudit.filter(a=>a.floorVertices>0).length};
+const summary={unfittedWallActors:spawnAudit.filter(a=>a.unfittedWallVertices>0).length,unfittedWallVertices:spawnAudit.reduce((n,a)=>n+a.unfittedWallVertices,0),wallVertices:spawnAudit.reduce((n,a)=>n+a.wallVertices,0),unfittedCeilingActors:spawnAudit.filter(a=>a.unfittedCeilingVertices>0).length,actors:spawnAudit.length,poses:spawnAudit.reduce((n,a)=>n+a.poses,0),maxTriangles:Math.max(...spawnAudit.map(a=>a.trianglesMax)),wallActors:spawnAudit.filter(a=>a.wallVertices>0).length,ceilingActors:spawnAudit.filter(a=>a.ceilingVertices>0).length,floorActors:spawnAudit.filter(a=>a.floorVertices>0).length};
+assert.equal(summary.ceilingActors,0);assert.equal(summary.floorActors,0);assert(summary.wallActors<summary.unfittedWallActors&&summary.wallVertices<summary.unfittedWallVertices);assert(spawnAudit.every(a=>a.fit>=.75&&a.fit<=1));
 console.log('WebGL spawn audit (vertex samples; contacts reported, not visually approved): '+JSON.stringify(summary));
 writeFileSync(join(dir,'ART-AUDIT.json'),JSON.stringify({scope:'CPU skinning and bounds; WebGL sampled spawn geometry; not visual approval',assets:report,spawnAudit,summary},null,2));
 

@@ -23,6 +23,6 @@ if(dual){
   if(category==='creatures')for(const record of records){assert.equal(record.samples.length,45);for(const role of roles){const samples=record.samples.filter(s=>s.role===role);assert.deepEqual(samples.map(s=>s.fraction),[0,.125,.25,.375,.5,.625,.75,.875,1]);assert(samples.every(s=>s.size.length===3&&s.size.every(v=>Number.isFinite(v)&&v>=0)&&s.size[1]>0));}}
  }
  assert.equal(art.assets.length,51);
- assert.deepEqual([...new Set(art.spawnAudit.map(a=>a.kind))].sort(),[...REQUIRED.creatures].sort());assert(art.spawnAudit.every(a=>a.poses===16&&a.trianglesMax>0&&a.trianglesMax<=12000&&a.vertices>0));assert.equal(art.summary.poses,art.spawnAudit.length*16);assert.equal(art.summary.actors,art.spawnAudit.length);
+ assert.deepEqual([...new Set(art.spawnAudit.map(a=>a.kind))].sort(),[...REQUIRED.creatures].sort());assert(art.spawnAudit.every(a=>a.poses===16&&a.trianglesMax>0&&a.trianglesMax<=12000&&a.vertices>0));assert.equal(art.summary.poses,art.spawnAudit.length*16);assert.equal(art.summary.actors,art.spawnAudit.length);assert.equal(art.summary.ceilingActors,0);assert.equal(art.summary.floorActors,0);assert(art.summary.wallActors<art.summary.unfittedWallActors&&art.summary.wallVertices<art.summary.unfittedWallVertices);
 }else{assert.deepEqual(meta.modes,['webgl']);assert(!existsSync(join(dir,'three.html')));}
 console.log('PASS release '+RELEASE+' · '+(dual?'dual · 51 GLB and 1440 sampled animation poses':'classic')+' · '+inventory.length+' cached files');
