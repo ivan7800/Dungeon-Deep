@@ -17,3 +17,7 @@ IK analítica de dos segmentos, plano de flexión anatómico derivado de pose ne
 ## Arquitectura 8.2
 
 Dos relieves explícitos por reino, uno en la sala existente y otro en la aproximación. Retablos, lápidas, raíces, herramientas, compuertas, archivos, exvotos, mandorlas, campanas, válvulas, espejos y meridianos, con lenguaje material local. Sustituyen el detalle mural anterior en puntos concretos; no cambian topología ni colisión. Son composiciones murales dentro de salas existentes, no 24 salas nuevas. Revisión visual pendiente.
+
+## Master Rooms: pavimentos y arenas
+
+Doce motivos de suelo específicos del reino, doce emblemas de arena anclados al guardián original; sustituye los círculos genéricos de arena en world(). No se usan materiales emisivos ni se cubren celdas de agua, veneno, muros o umbrales. El acabado queda por debajo de los avisos de ataque. Se mantienen las bóvedas, coronas y relieves anteriores. No se crean salas nuevas ni se altera la altura física. La aceptación visual sigue pendiente.

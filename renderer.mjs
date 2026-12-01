@@ -220,6 +220,68 @@ export function atmosphereMesh(s,reduced=false){
 // Boss chamber inlays use only reachable floor around the authored spawn, never a wall.
 const ARENA_STYLES=[3,8,6,4,11,12,13,14,19,11,15,26];
 export function arenaMesh(s){const e=s.objects.find(o=>o.type==='b');if(!e)return [];const out=[],x=e.homeX??e.x,z=e.homeY??e.y,m=ARENA_STYLES[s.level],map=effectiveMap(s);const ok=(a,b)=>map[Math.floor(b)]?.[Math.floor(a)]==='.';const n=6+s.level%5;for(const r of [.65,1.25,1.8])for(let i=0;i<n*2;i++){const a=i*Math.PI/n,b=a+.66*Math.PI/n,P=(t,r)=>[x+Math.cos(t)*r,.012,z+Math.sin(t)*r];const points=[P(a,r-.06),P(a,r),P(b,r),P(b,r-.06),P((a+b)/2,r)];if(!points.every(p=>ok(p[0],p[2])&&clear(s,{x,y:z},{x:p[0],y:p[2]})))continue;quad(out,...points.slice(0,4),[0,1,0],m);}return out;}
+// Master Rooms 8.2: distinctive, non-emissive stone/metal inlays, not attack cues.
+// All ribbons are split into short quads and rejected across walls, gates and hazardous terrain.
+const MASTER_ROOM_ART=[
+ ['El camino de los votos',31,5,'cross'],
+ ['La losa de los olvidados',8,16,'tombs'],
+ ['El árbol invertido',9,21,'branches'],
+ ['La vía de la veta negra',10,4,'tracks'],
+ ['La plaza de las aguas',2,5,'waves'],
+ ['El índice de los ausentes',3,12,'pages'],
+ ['La costilla del santo',13,16,'ribs'],
+ ['El ojo que no ve',14,25,'eye'],
+ ['El juramento de las campanas',8,19,'bells'],
+ ['La rosa de las mareas',11,19,'compass'],
+ ['La fractura de los nombres',10,26,'fracture'],
+ ['El mapa del cielo enterrado',14,5,'orbits']
+];
+export function masterRoomPlan(s){const r=roomLandmark(s),a=MASTER_ROOM_ART[s.level];if(!r||!a)return null;return {...r,title:a[0],primary:a[1],secondary:a[2],motif:a[3]};}
+function inlayWriter(s,out,y,accept){const map=effectiveMap(s),gates=thresholds(s),valid=(x,z)=>{const a=Math.floor(x),b=Math.floor(z);return map[b]?.[a]==='.'&&!atThreshold(gates,a,b)&&!['~','^'].includes(terrainAt(s,x,z))&&accept(x,z);};
+ return (a,b,m,width=.045)=>{const dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz);if(d<1e-6)return;const n=Math.ceil(d/.15),nx=-dz/d*width/2,nz=dx/d*width/2;
+  for(let i=0;i<n;i++){const u=i/n,v=(i+1)/n,x=a[0]+dx*u,z=a[1]+dz*u,X=a[0]+dx*v,Z=a[1]+dz*v,p=[[x+nx,z+nz],[X+nx,Z+nz],[X-nx,Z-nz],[x-nx,z-nz]];if(!p.concat([[(x+X)/2,(z+Z)/2]]).every(q=>valid(...q)))continue;quad(out,...p.map(q=>[q[0],y,q[1]]),[0,1,0],m);}
+ };
+}
+// Inlays remain underneath combat warnings; never use glowing materials or obstacles.
+export function masterRoomMesh(s){const r=masterRoomPlan(s),out=[];if(!r)return out;const cx=r.x+r.w/2,cz=r.z+r.d/2,rx=r.w/2-.23,rz=r.d/2-.23,m=r.primary,t=r.secondary,write=inlayWriter(s,out,.006,(x,z)=>x>r.x&&x<r.x+r.w&&z>r.z&&z<r.z+r.d);
+ const line=(a,b,c=m,w=.065)=>write([cx+a[0]*rx,cz+a[1]*rz],[cx+b[0]*rx,cz+b[1]*rz],c,w);
+ const path=(p,c=m,w=.065)=>{for(let i=1;i<p.length;i++)line(p[i-1],p[i],c,w);};
+ const ring=(x,z,a,b,c=m,n=24,offset=0)=>path(Array.from({length:n+1},(_,i)=>{const q=offset+i*2*Math.PI/n;return [x+a*Math.cos(q),z+b*Math.sin(q)];}),c,.045);
+ switch(r.motif){
+ case 'cross':for(const k of [-.15,.15]){line([k,-.93],[k,.93],t);line([-.67,k],[.67,k],t);}ring(0,0,.49,.43,m,12);break;
+ case 'tombs':for(const k of [-.58,0,.58]){path([[k-.19,-.66],[k-.19,.66],[k+.19,.66],[k+.19,-.66],[k-.19,-.66]],t);line([k-.13,.15],[k+.13,.15],m);}break;
+ case 'branches':line([0,-.92],[0,.92],m,.09);for(const k of [-1,1])for(const v of [-.55,0,.55])path([[0,v],[k*.36,v-.14],[k*.72,v-.29]],t);ring(0,-.63,.19,.15,m,12);break;
+ case 'tracks':for(const k of [-.38,.38])line([k,-.92],[k,.92],t,.09);for(let i=0;i<6;i++)line([-.47,-.80+i*.32],[.47,-.80+i*.32],m);break;
+ case 'waves':for(const k of [-.55,0,.55])path(Array.from({length:17},(_,i)=>{const a=-.92+i*1.84/16;return [a,k+.13*Math.cos(a*Math.PI*2)];}),t);break;
+ case 'pages':for(const k of [-1,1]){path([[0,-.65],[k*.73,-.80],[k*.73,.62],[0,.77],[0,-.65]],t);for(let j=0;j<4;j++)line([k*.13,-.39+j*.23],[k*.58,-.50+j*.23],m,.04);}break;
+ case 'ribs':line([0,-.90],[0,.90],t,.085);for(const k of [-1,1])for(const v of [-.72,-.36,0,.36,.72])path([[0,v],[k*.42,v-.11],[k*.72,v-.06]],m);break;
+ case 'eye':path([[-.9,0],[-.44,-.45],[0,-.55],[.44,-.45],[.9,0],[.44,.45],[0,.55],[-.44,.45],[-.9,0]],t);ring(0,0,.24,.35,m,16);break;
+ case 'bells':for(const k of [-.42,.42]){path([[k,-.65],[k-.27,.27],[k+.27,.27],[k,-.65]],t);line([k-.34,.40],[k+.34,.40],m);ring(k,.58,.06,.10,t,8);}break;
+ case 'compass':ring(0,0,.75,.75,t);for(let j=0;j<8;j++){const a=j*Math.PI/4,b=a+.13;path([[Math.cos(a)*.70,Math.sin(a)*.70],[0,0],[Math.cos(b)*.48,Math.sin(b)*.48]],m);}break;
+ case 'fracture':ring(0,0,.86,.78,t,4);path([[-.70,-.40],[-.20,-.11],[-.38,.17],[.24,.32],[.55,.76]],m,.085);path([[-.20,-.11],[.28,-.38],[.52,-.72]],t);break;
+ case 'orbits':ring(0,0,.84,.80,t,32);ring(0,0,.51,.51,m,24);line([-.91,0],[.91,0],t);line([0,-.91],[0,.91],t);for(let j=0;j<8;j++){const a=j*Math.PI/4;ring(.68*Math.cos(a),.68*Math.sin(a),.045,.06,t,6);}break;
+ }
+ return out;
+}
+// Guardian-specific pavement geometry; anchored to original encounter, not current position.
+export function masterArenaMesh(s){const e=s.objects.find(o=>o.type==='b'),out=[];if(!e)return out;const x=e.homeX??e.x,z=e.homeY??e.y,p=MASTER_ROOM_ART[s.level];if(!p)return out;const write=inlayWriter(s,out,.012,(a,b)=>clear(s,{x,y:z},{x:a,y:b})),m=p[1],t=p[2];
+ // Continuous small central emblem with outer motifs clipped to valid dry floor.
+ const line=(a,b,c=m,w=.055)=>write([x+a[0],z+a[1]],[x+b[0],z+b[1]],c,w);
+ const path=(a,c=m,w=.055)=>{for(let i=1;i<a.length;i++)line(a[i-1],a[i],c,w);};
+ const ring=(r,n,c=m,offset=0)=>path(Array.from({length:n+1},(_,i)=>{const a=offset+i*2*Math.PI/n;return [Math.cos(a)*r,Math.sin(a)*r];}),c);
+ const spoke=(a,b,c,d,mat=t)=>line([Math.cos(a)*c,Math.sin(a)*c],[Math.cos(b)*d,Math.sin(b)*d],mat);
+ const [n,turn]=[[4,Math.PI/4],[6,0],[6,Math.PI/6],[4,0],[8,Math.PI/8],[4,Math.PI/4],[8,0],[3,Math.PI/2],[6,0],[12,0],[5,Math.PI/2],[12,Math.PI/12]][s.level];
+ ring(.30,n,t,turn);ring(.85,n,m,turn);
+ for(let j=0;j<n;j++){const a=j*2*Math.PI/n+turn;switch(p[3]){
+ case 'branches':case 'ribs':spoke(a,a,.43,1.22);spoke(a,a+.26,.79,1.40);spoke(a,a-.26,.79,1.40);break;
+ case 'waves':case 'compass':spoke(a,a+.26,.50,1.27);spoke(a+.26,a+.48,1.27,1.46);break;
+ case 'fracture':spoke(a,a+.18,.36,1.03);spoke(a+.18,a-.12,1.03,1.43);break;
+ case 'orbits':spoke(a,a,.84,1.36);spoke(a,a+.12,1.36,1.36,m);break;
+ default:spoke(a,a,.45,1.38);spoke(a,a+.23,1.38,1.38,m);break;
+ }}
+ return out;
+}
+
 // Cornices bridge the narrow seam between the vault and the original room.
 export function roomBorderMesh(s){const r=roomLandmark(s),out=[];if(!r)return out;
  const H=themeFor(s).height,[main,trim]=REGION_MARKS[s.level],cx=r.x+r.w/2,cz=r.z+r.d/2;
@@ -248,7 +310,7 @@ export function arenaCrownMesh(s){const e=s.objects.find(o=>o.type==='b'),out=[]
 export function architectureMesh(s){const out=[],map=effectiveMap(s),H=themeFor(s).height,gates=thresholds(s),[main,trim]=REGION_MARKS[s.level]??REGION_MARKS[0];
  for(let z=1;z<map.length-1;z++)for(let x=1;x<map[z].length-1;x++){if(map[z][x]!=='.'||atThreshold(gates,x,z))continue;const ew=map[z][x-1]==='#'&&map[z][x+1]==='#',ns=map[z-1][x]==='#'&&map[z+1][x]==='#';if(ew===ns||(x+z+s.level)%3!==0)continue;const a=ew?0:Math.PI/2;box(out,x+.5,H-.22,z+.5,1,.18,.13,main,a);for(const d of [-.36,.36])box(out,x+.5+Math.cos(a)*d,H-.28,z+.5+Math.sin(a)*d,.14,.12,.19,trim,a);}
  const seal=s.objects.find(e=>e.type==='D');if(seal){const x=seal.x,z=seal.y;for(let j=0;j<4;j++){const a=j*Math.PI/2+s.level*Math.PI/12;box(out,x+Math.cos(a)*.28,.006,z+Math.sin(a)*.28,.16,.009,.055,trim,a);}for(let j=0;j<3+s.level%4;j++){const a=j*2*Math.PI/(3+s.level%4);box(out,x+Math.cos(a)*.39,.006,z+Math.sin(a)*.39,.09,.009,.035,main,a);}}
- for(const mesh of [roomMesh(s),roomBorderMesh(s),arenaMesh(s),arenaCrownMesh(s)])for(const v of mesh)out.push(v);return out;
+ for(const mesh of [roomMesh(s),roomBorderMesh(s),masterRoomMesh(s),masterArenaMesh(s),arenaCrownMesh(s)])for(const v of mesh)out.push(v);return out;
 }
 // Wall-mounted set dressing. The footprint stays outside the player's body clearance.
 const FIXTURE_STYLES=['reliquary panel','ossuary plaque','root lattice','tool rack','water gauge','scroll cabinet','rib shrine','void sigil','bell rack','tide valve','crystal mirror','star chart'];
