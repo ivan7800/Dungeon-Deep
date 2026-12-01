@@ -21,7 +21,7 @@ export function deriveSurfaceMaps(color,size,id){if(!Number.isInteger(size)||siz
  return {normal,roughness};}
 export function verticalFov(aspect){return 2*Math.atan(1/(1.55*aspect))*180/Math.PI;}
 export function facingYaw(angle){return Math.PI/2-angle;}
-export function animationRole(enemy){if(enemy.hitFlash>0)return 'hit';return ({windup:'attack',recover:'recover',stagger:'hit',chase:'walk',patrol:'walk',search:'walk'})[enemy.mode]??'idle';}
+export function animationRole(enemy,motion){if(motion){if(enemy.mode==='windup')return 'attack';if(enemy.mode==='recover')return 'recover';if(enemy.hitFlash>0||enemy.mode==='stagger')return 'hit';return motion.moving?'walk':'idle';}if(enemy.hitFlash>0)return 'hit';return ({windup:'attack',recover:'recover',stagger:'hit',chase:'walk',patrol:'walk',search:'walk'})[enemy.mode]??'idle';}
 export function entityKey(s,e){return `${s.level}:${e.kind}:${e.homeX}:${e.homeY}`;}
 
 // Pure first-person weapon pose. A swing is driven only by accepted physical attacks.
@@ -29,4 +29,4 @@ export function weaponPose(entry,family,{swing=0,heavy=false,guard=false,time=0,
  const pos=entry.position.slice(),rot=entry.rotation.slice();pos[1]+=bob;const kick=Math.max(0,Math.min(1,Number.isFinite(recoil)?recoil:0))*(reduced?.2:1);pos[2]+=.045*kick;rot[0]-=.12*kick;pos[1]-=.045*Math.max(0,Math.min(1,evade||0))*(reduced?.2:1);if(guard){pos[0]-=.12;pos[1]+=.08;rot[2]+=.80;}else if(thrust){pos[2]-=.26*wave;pos[0]-=.07*wave;rot[0]-=.20*wave;}else if(impact){pos[1]+=.06*wave;rot[0]+=.65*wave;rot[2]-=.70*wave;}else{pos[0]-=.11*wave;rot[0]+=.24*wave;rot[2]-=.82*wave;}return {position:pos,rotation:rot};}
 
  // Visual clips track the real attack preparation and recovery windows, including phase two.
-export function clipRate(role,duration,profile){const target=role==='attack'?profile?.windup:role==='recover'?profile?.recovery:null;return Number.isFinite(target)&&target>0&&Number.isFinite(duration)&&duration>0?Math.max(.25,Math.min(4,duration/target)):1;}
+export function clipRate(role,duration,profile,motion){if(role==='walk'&&motion)return Math.max(.02,Math.min(4,duration*motion.stepRate));const target=role==='attack'?profile?.windup:role==='recover'?profile?.recovery:null;return Number.isFinite(target)&&target>0&&Number.isFinite(duration)&&duration>0?Math.max(.25,Math.min(4,duration/target)):1;}

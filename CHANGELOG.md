@@ -1,3 +1,7 @@
+# 7.7.1 — Natural Motion Engine
+
+- Locomoción visual ligada a desplazamiento real, giros amortiguados, seis familias, cadencia Three.js y zancadas WebGL. Sin cambios de combate ni de guardados.
+
 # 7.1.0-rc.1 — Masterpiece Edition
 
 - Cierre de implementación, versión coherente y gate de distribución; se mantienen ambas campañas y guardado v7.

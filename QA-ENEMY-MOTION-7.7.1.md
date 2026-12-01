@@ -1,0 +1,3 @@
+# Natural Motion Engine
+
+32 perfiles repartidos en seis familias. Seguimiento visual por objeto mediante WeakMap: distancia, fase, cadencia, amplitud y giro. No se serializa ni se altera la orientación lógica del ataque. Durante windup y recuperación la dirección se mantiene exacta para respetar el telegráfo. Three usa idle al detenerse y ajusta la reproducción de marcha; WebGL liga zancada, brazos y algunas patas/segmentos a movimiento real. Los generadores GLB conservan su geometría de referencia al no pasar seguimiento visual. No equivale a IK ni a nuevos clips; quedan rediseños y comprobaciones visuales humanas. CI pendiente.
