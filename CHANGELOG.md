@@ -1,3 +1,7 @@
+# 7.7.6 — Surface & Sound
+
+- Materiales literales del nuevo bestiario, ocho acabados procedurales refinados y rugosidad diferenciada en ambos motores. Nueve familias acústicas, ritmo de contacto compartido con la locomoción y capas de material al impactar, atacar y morir.
+
 # 7.7.5 — Creature Intelligence
 
 - 32 políticas tácticas explícitas: memoria, orientación de búsqueda, flanqueo y retirada según criatura. Los dos jefes con anillos intentan salir del centro seguro antes de atacar. Sin nuevos estados serializados ni cambios a daño o alcance.

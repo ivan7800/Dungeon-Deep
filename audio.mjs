@@ -2,6 +2,7 @@
 import {clear,isEnemy,combatFeedback,WEAPONS,combatTiming,TYPES} from './combat.mjs';
 import {terrainAt,themeFor} from './regions.mjs';
 import {solidAt} from './doors.mjs';
+import {gaitProfile} from './enemy-motion.mjs';
 export const THEMES=[
  {root:50,notes:[0,7,3,10,0,5,3,7],beat:.86,texture:700,decay:2.1,accent:'bell'},
  {root:45,notes:[0,1,7,8,3,1,10,7],beat:1.02,texture:430,decay:2.7,accent:'grain'},
@@ -41,11 +42,31 @@ const CREATURE_VOICES={
  fleshsaint:[105,36,.88,.13,'sawtooth',2.2,.82],boss:[73,26,1.25,.13,'triangle',3.0,.92],eyeking:[175,117,1.1,.10,'sine',3.2,.90],
  leviathan:[55,24,1.3,.14,'sine',2.9,1.0],glassqueen:[880,440,1.2,.095,'sine',3.4,.83],astronomer:[98,196,1.3,.10,'triangle',3.7,.85]
 };
+// Surface-specific synthesized layers, sharing stride with visual locomotion.
+const BODY_GROUPS={
+ metal:['sentinel','blindguard','bellkeeper','clockhand','orbitguard','abbot','eyeking','astronomer'],
+ crystal:['glassknight','shardling','prism','glassqueen'],bone:['ossuary','saltking','scribe'],
+ hide:['stalker','eyehound','fleshsaint','boss','eclipse'],bark:['brute','rootmother'],rock:['colossus'],
+ water:['reefwalker','eel','drownedoracle','drownedking','leviathan'],chitin:['shellback','starlarva'],cloth:['whisperer','astrologer']
+};
+const CONTACT={
+ metal:[940,210,.17,.065,'triangle'],crystal:[1580,720,.16,.052,'sine'],bone:[550,120,.16,.065,'noise'],
+ hide:[220,58,.15,.077,'noise'],bark:[380,90,.18,.067,'noise'],rock:[115,32,.24,.084,'triangle'],
+ water:[590,150,.19,.075,'noise'],chitin:[820,190,.12,.064,'noise'],cloth:[760,230,.16,.045,'noise']
+};
+export function creatureBody(kind){return Object.keys(BODY_GROUPS).find(k=>BODY_GROUPS[k].includes(kind))??'hide';}
+export function creatureContact(kind,role='step'){const body=creatureBody(kind),g=gaitProfile(kind),v=CONTACT[body].slice(),hover=g.family==='hover',gait=g.stride/(hover||g.family==='serpent'?1:2);
+ if(role==='step'&&hover){v[0]*=.8;v[1]*=.85;v[2]*=1.35;v[3]*=.55;}
+ if(role==='impact'){v[0]*=1.35;v[2]*=1.15;v[3]*=.9;}
+ if(role==='strike'){v[0]*=.78;v[1]*=.67;v[2]*=1.5;v[3]*=1.10;}
+ if(role==='death'){v[0]*=.62;v[1]*=.65;v[2]*=2.2;v[3]*=.85;}
+ return {body,gait,voice:v};}
+
 export const AUDIO_CREATURE_IDS=Object.freeze(Object.keys(CREATURE_VOICES));
 export function creatureSound(kind,role='presence',phase=1){
  const [f0,f1,duration,volume,type,cadence,gait]=CREATURE_VOICES[kind]??CREATURE_VOICES.sentinel;
  if(role==='windup'){const ratio=phase===2?1.18:1;return {voice:[f0*ratio,Math.max(25,f1*.85),Math.min(.85,duration*.8),Math.min(.17,volume*1.35),type],cadence,gait};}
- if(role==='step'){const metal=['sentinel','blindguard','glassknight','clockhand','orbitguard','colossus','bellkeeper'].includes(kind),water=['eel','reefwalker','drownedoracle','drownedking','leviathan'].includes(kind);return {voice:[metal?530:water?390:Math.max(95,f0*.32),metal?160:water?130:55,.12+gait*.08,volume*.58,'noise'],cadence,gait};}
+ if(role==='step'){const c=creatureContact(kind);return {voice:c.voice,cadence,gait:c.gait};}
  return {voice:[f0,f1,duration,volume,type],cadence,gait};
 }
 // Realm-specific environmental emitters: chosen from traversable cells beside walls.
@@ -104,9 +125,9 @@ export class DungeonAudio {
  }
  const camp=s.objects.find(o=>o.type==='c'&&o.alive&&Math.hypot(o.x-s.x,o.y-s.y)<5);if(camp&&t>=this.nextCamp){this.play('fire',s,camp,'ambience');this.nextCamp=t+.38;}
  if(this.prev){const d=Math.hypot(s.x-this.prev.x,s.y-this.prev.y);if(d<1)this.steps+=d;if(this.steps>=.68){this.steps%=.68;this.voice(this.effects,...footstepSound(s));}if(s.hp<this.prev.hp-.04&&s.damageFlash>0){this.play(s.guardLock>0?'guardbreak':s.guard?'block':'hurt');}}
- this.prev={x:s.x,y:s.y,hp:s.hp,won:s.won};const nearby=[],footsteps=[];for(const o of s.objects){if(!isEnemy(o))continue;const prev=this.enemyState.get(o);if(prev){if(prev.alive&&!o.alive)this.play(o.type==='b'?'bossKill':'kill',s,o);else if(o.alive&&o.hp<prev.hp){const f=combatFeedback(s);if(f?.target===o&&['hit','heavy'].includes(f.kind))this.voice(this.effects,...impactSound(WEAPONS[f.weapon],f.heavy),spatial(s,o));else this.play('hit',s,o);}if(o.alive&&o.mode==='windup'&&prev.mode!=='windup'){const v=creatureSound(o.kind,'windup',o.phase).voice.slice();v[2]=Math.min(v[2],TYPES[o.kind]?combatTiming(s,o).windup:.5);this.voice(this.effects,...v,spatial(s,o));}}
+ this.prev={x:s.x,y:s.y,hp:s.hp,won:s.won};const nearby=[],footsteps=[];for(const o of s.objects){if(!isEnemy(o))continue;const prev=this.enemyState.get(o);if(prev){if(prev.alive&&!o.alive){this.play(o.type==='b'?'bossKill':'kill',s,o);this.voice(this.effects,...creatureContact(o.kind,'death').voice,spatial(s,o));}else if(o.alive&&o.hp<prev.hp){const f=combatFeedback(s);if(f?.target===o&&['hit','heavy'].includes(f.kind))this.voice(this.effects,...impactSound(WEAPONS[f.weapon],f.heavy),spatial(s,o));else this.play('hit',s,o);this.voice(this.effects,...creatureContact(o.kind,'impact').voice,spatial(s,o));}if(o.alive&&prev.alive&&prev.mode==='windup'&&o.mode==='recover')this.voice(this.effects,...creatureContact(o.kind,'strike').voice,spatial(s,o));if(o.alive&&o.mode==='windup'&&prev.mode!=='windup'){const v=creatureSound(o.kind,'windup',o.phase).voice.slice();v[2]=Math.min(v[2],TYPES[o.kind]?combatTiming(s,o).windup:.5);this.voice(this.effects,...v,spatial(s,o));}}
   let steps=prev?.steps??0;const moved=prev?Math.hypot(o.x-prev.x,o.y-prev.y):0,d=Math.hypot(s.x-o.x,s.y-o.y);
-  if(o.alive&&moved<1)steps+=moved;const gait=creatureSound(o.kind,'step').gait;
+  if(o.alive&&prev?.alive&&moved<1&&!['windup','recover','stagger'].includes(o.mode))steps+=moved;else if(moved>=1||!prev?.alive)steps=0;const gait=creatureSound(o.kind,'step').gait;
   if(steps>=gait){steps%=gait;if(o.alive&&d<6)footsteps.push({o,d});}
   this.enemyState.set(o,{alive:o.alive,hp:o.hp,mode:o.mode,x:o.x,y:o.y,steps});if(o.alive&&d<8)nearby.push({o,d});
  }
