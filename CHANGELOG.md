@@ -1,3 +1,7 @@
+# 7.7 — Sound & Immersion
+
+- Atenuación y filtrado posterior, tensión acústica gradual ligada a enemigos reales, reducción de nivel de nuevas notas durante peligro, silencios ambientales, doce firmas de fase dos y alertas de ataques pesados, marcas y anillos. Se conserva el mezclador, las preferencias y los límites de voces. Sin cambios de simulación.
+
 # 7.7 — Cinematic Lighting
 
 - Doce perfiles de luz principal, exposición y relleno; haz frontal direccional, contraste hemisférico, realce de silueta y acento de cámara de jefe con visibilidad y atenuación. Ambos motores comparten dirección artística; no se añaden sombras dinámicas costosas. Sin cambios de mapa, simulación ni guardados.
