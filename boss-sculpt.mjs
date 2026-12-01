@@ -1,5 +1,6 @@
 // Boss Nightmare 7.7.3. Shared original sculptures; +X is forward, +Y up.
 // Dimensions are local; renderer applies existing boss scale and combat facing.
+import {footContact} from './enemy-motion.mjs';
 export const NIGHTMARE_IDS=['abbot','saltking','rootmother','colossus','drownedking','scribe','fleshsaint','boss','eyeking','leviathan','glassqueen','astronomer'];
 export function nightmareBoss(e,t,B,S,J,motion=null){
  if(!NIGHTMARE_IDS.includes(e.kind))return false;
@@ -15,7 +16,7 @@ export function nightmareBoss(e,t,B,S,J,motion=null){
  const core=(m,w=.48,h=.55,d=.59,y=.84)=>E(-.025,y,0,w,h,d,m,14,plate);
  const skull=(m,y=1.27,w=.37,h=.37,d=.39)=>E(.065,y,0,w,h,d,m,16,oval);
  const arms=(m,w=.19,y=1.15,z=.35)=>{const f=['drownedking','astronomer'].includes(id)?.72:1;for(const k of [-1,1]){const a=[-.02*f,y,k*z],b=[(.08+reach-wave*k*.055)*f,y-.30,k*(z+.07)],c=[(.27+reach-wave*k*.08)*f,y-.55,k*(z+.06)];rod(a,b,w,m);E(b[0],b[1]-.07,b[2],w*1.1,.14,w*1.1,16,10);rod(b,c,w*.81,m);E(c[0],c[1]-.085,c[2],w,.17,w,m,10);for(let j=0;j<3;j++)rod([c[0]+.045*f,c[1]+.015,c[2]+(j-1)*.039],[c[0]+.13*f,c[1]-.065,c[2]+(j-1)*.043],.033,16);}};
- const legs=(m,w=.24,h=.52)=>{for(const k of [-1,1]){const v=wave*k,a=[-.015,h,k*.19],b=[.07+v*.08,h*.49,k*.21],c=[v*.14,.12+Math.max(0,v)*.055,k*.22];rod(a,b,w,m);E(b[0],b[1]-.07,b[2],w*1.16,.16,w*1.1,m,10,plate);rod(b,c,w*.8,m);E(c[0]+.06,c[1]-.10,c[2],.34,.16,w*1.1,m,10,plate);}};
+ const legs=(m,w=.24,h=.52)=>{for(const k of [-1,1]){const v=wave*k,f=footContact(motion,k<0?0:.5,.14,.06),a=[-.015,h,k*.19],b=[.07+(f?.x??v*.14)*.57,h*.49,k*.21+(f?.z??0)*.26],c=[f?.x??v*.14,.12+(f?.y??Math.max(0,v)*.055),k*.22+(f?.z??0)*.55];rod(a,b,w,m);E(b[0],b[1]-.07,b[2],w*1.16,.16,w*1.1,m,10,plate);rod(b,c,w*.8,m);E(c[0]+.06,c[1]-.10,c[2],.34,.16,w*1.1,m,10,plate);}};
  const staff=(z,m=19,h=1.70)=>{const f=['drownedking','astronomer'].includes(id)?.74:1;rod([.31*f,.10,z],[.31*f,h,z],.072,21);ring(.32*f,h-.04,z,.13*f,m,12);E(.35*f,h-.13,z,.16*f,.22,.16*f,24,8,point);};
  const crown=(m,y,r,count=7)=>{for(let i=0;i<count;i++){const a=i*Math.PI*2/count,x=Math.cos(a)*r,z=Math.sin(a)*r;E(x,y-.05,z,.12,.13,.12,m,8,plate);rod([x,y,z],[x*1.22,y+.18+(i%3)*.075,z*1.20],.08,m);}};
  switch(id){

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {MOTION_IDS,createMotionTracker,gaitProfile,turnToward} from './enemy-motion.mjs';
+import {MOTION_IDS,createMotionTracker,gaitProfile,turnToward,footContact,easedFit} from './enemy-motion.mjs';
 import {TYPES} from './combat.mjs';
-import {animationRole,clipRate} from './three-bridge.mjs';
+import {animationRole,clipRate,clipPhase} from './three-bridge.mjs';
 import {objects} from './renderer.mjs';
 import {create} from './world.mjs';
 assert.deepEqual([...MOTION_IDS].sort(),Object.keys(TYPES).sort());
@@ -19,3 +19,14 @@ for(const [kind,p] of Object.entries(TYPES)){
 }
 assert(Math.abs(turnToward(Math.PI-.02,-Math.PI+.02,.1)-(Math.PI+.02))<1e-8);
 console.log('PASS 32 creature gait profiles, stationary/actual movement/attack/recovery/teleport and WebGL mesh');
+
+// Directional stance, continuous swing, and same-frame changes must remain visual only.
+for(const kind of MOTION_IDS){
+ const g=gaitProfile(kind),tracker=createMotionTracker(),e={kind,x:2,y:2,facing:0,alive:true,mode:'chase',timer:0};tracker.sample(e,0,1,.75);
+ e.x-=.05;let m=tracker.sample(e,.05,1,1);assert(m.moving&&Math.abs(Math.hypot(m.travelForward,m.travelSide)-1)<1e-8);assert(m.fit>.75&&m.fit<1);assert.equal(clipPhase('walk',e,m,{}),((m.phase/(2*Math.PI))%1+1)%1);
+ m=tracker.sample(e,.05,1,.75);assert.equal(m.fit,.75);e.mode='windup';e.timer=.3;m=tracker.sample(e,.05,1,.75);assert(!m.moving&&m.stepRate===0);assert.equal(clipPhase('attack',e,m,{windup:.6}),.5);assert.equal(clipPhase('recover',{timer:0},m,{recovery:1}),1);assert.equal(clipPhase('idle',e,m,{}),null);
+ for(const [f,l] of [[1,0],[-1,0],[0,1],[0,-1]])for(let i=0;i<=100;i++){const p=i/100,c=footContact({phase:p*2*Math.PI,blend:1,travelForward:f,travelSide:l},0);assert(Math.hypot(c.x,c.z)<=.16000001);assert(c.y>=0&&c.y<=.06500001);if(c.planted)assert.equal(c.y,0);}
+ const start={phase:0,blend:1,travelForward:1,travelSide:0},end={...start,phase:2*Math.PI};assert.deepEqual(footContact(start),footContact(end));assert.equal(footContact({...start,blend:0}).y,0);assert.equal(footContact({...start,phase:.25*2*Math.PI}).y,0);
+ const s=create();const actor={...e,x:2.5,y:2.5,type:'m',mode:'chase',phase:1},state={...s,objects:[actor]};for(const side of [-1,1]){const data=objects(state,()=>false,()=>({...start,phase:1.9,travelForward:0,travelSide:side,angle:0,fit:1,strideWave:.5}));assert(data.length&&data.every(Number.isFinite));}
+}
+assert.equal(easedFit(.9,.75,.016),.75);assert(easedFit(.75,1,.016)<.80);assert.equal(easedFit(undefined,1,0),1);console.log('PASS directional contacts, absolute clip phases, and bounded visual size recovery for all 32 creatures');

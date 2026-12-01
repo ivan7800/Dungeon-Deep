@@ -30,3 +30,12 @@ export function weaponPose(entry,family,{swing=0,heavy=false,guard=false,time=0,
 
  // Visual clips track the real attack preparation and recovery windows, including phase two.
 export function clipRate(role,duration,profile,motion){if(role==='walk'&&motion)return Math.max(.02,Math.min(4,duration*motion.stepRate));const target=role==='attack'?profile?.windup:role==='recover'?profile?.recovery:null;return Number.isFinite(target)&&target>0&&Number.isFinite(duration)&&duration>0?Math.max(.25,Math.min(4,duration/target)):1;}
+
+// Absolute clip phase: movement and attacks use the simulation clock, not the
+// time since a model became visible or an animation crossfade was started.
+export function clipPhase(role,enemy,motion,timing){
+ if(role==='walk'&&Number.isFinite(motion?.phase))return ((motion.phase/(Math.PI*2))%1+1)%1;
+ const duration=role==='attack'?timing?.windup:role==='recover'?timing?.recovery:null;
+ if(Number.isFinite(duration)&&duration>0&&Number.isFinite(enemy.timer))return Math.max(0,Math.min(1,1-enemy.timer/duration));
+ return null;
+}

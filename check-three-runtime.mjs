@@ -9,6 +9,7 @@ const T=await moduleAt('three.module.min.js');
 const {GLTFLoader}=await moduleAt('GLTFLoader.js');
 const {clone}=await moduleAt('SkeletonUtils.js');
 const {makeRenderer,updateDynamicGeometry}=await moduleAt('renderer-three.mjs');
+const {clipPhase}=await moduleAt('three-bridge.mjs');
 assert.equal(T.REVISION,'180');assert.equal(typeof makeRenderer,'function');assert.equal(typeof clone,'function');
 const build=JSON.parse(readFileSync(join(dir,'GRAPHICS-BUILD.json')));assert.equal(build.three,'0.180.0');
 // Minimal real glTF triangle, with embedded binary. No external files or artist claims.
@@ -47,6 +48,8 @@ for(const category of ['creatures','weapons'])for(const [id,entry] of Object.ent
     }
     const bounds=new T.Box3().setFromObject(rig,true),size=bounds.getSize(new T.Vector3());assert(size.toArray().every(v=>Number.isFinite(v)&&v>=0)&&size.y>0,id+'/'+role+' bounds');samples.push({role,fraction,size:size.toArray(),min:bounds.min.toArray(),max:bounds.max.toArray()});
    }
+   // Runtime seeks must work on real Three actions even after offscreen time or a crossfade.
+   const fraction=clipPhase(role,{timer:.4},{phase:Math.PI},{windup:.8,recovery:.8});if(fraction!==null){action.enabled=true;action.paused=false;action.time=fraction*clip.duration;action.setEffectiveTimeScale(0);mixer.update(.04);assert(Math.abs(action.time-fraction*clip.duration)<1e-6,id+'/'+role+' absolute phase');}
    mixer.stopAllAction();mixer.uncacheRoot(rig);
   }
   report.push({id,category,samples});

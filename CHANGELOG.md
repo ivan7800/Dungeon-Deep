@@ -1,3 +1,7 @@
+# 7.7 — Locomoción direccional y reloj de animación
+
+- Apoyo y vuelo de pies según desplazamiento real en bípedos y cuadrúpedos; depredadores y serpentinos orientan su marcha hacia el desplazamiento. Three sincroniza la fase de marcha, anticipación y recuperación con la simulación. Recuperación suave del tamaño visual al salir de pasillos; contracción inmediata conservadora. Sin cambios de IA, ataques o guardados.
+
 # 7.7 — Ajuste final de siluetas
 
 - Nueve perfiles de proporción horizontal y esqueletos adaptados; se mantiene altura, geometría, materiales y lógica. El gate de distribución exige cero vértices en celdas sólidas en las 912 poses iniciales muestreadas.
