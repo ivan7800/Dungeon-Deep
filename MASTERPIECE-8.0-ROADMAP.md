@@ -8,7 +8,7 @@
 - Sprint 6: títulos de encuentro no bloqueantes, siluetas de fase y colapso material de doce guardianes, primer bloque integrado en main ede1328 tras Quality 46723521057 y dual 46723521055; segundo bloque integrado en main da3b9dc tras Quality 46724658076 y dual 46724658101.
 - Sprint 7: coordinación local de cinco familias integrada en main 7cfd53c tras Quality 46727457645; reacciones de impacto integradas en 6bc7cc9 tras Quality 46727983694.
 - Sprint 8: 24 vestigios examinables y 12 escenas arqueológicas integrados en main 0f56a01 tras Quality 46732903079 y 46732913903.
-- Sprint 9: mezcla adaptativa integrada en main f25bc797 tras Quality 46736126542; caché de geometría integrada en 77e3d8a tras Quality 46736565069. HUD de expedición candidato a CI; aceptación audiovisual, mediciones FPS y confirmación de Pages pendientes.
-- Sprint 10: QA adversarial y aceptación.
+- Sprint 9: mezcla adaptativa integrada en main f25bc797 tras Quality 46736126542; caché de geometría integrada en 77e3d8a tras Quality 46736565069. HUD integrado b89dea2 tras Quality 46737173659; iluminación integrada c86c226 tras Quality 46738885121.
+- Sprint 10: paridad gráfica y robustez de guardados integradas 95b4cf6 tras Quality 46739903950 y 46740908909; stress test integrado a8bc6b1 tras Quality 46744578073. Candidata 8.0.0-rc.1 en preparación; gate dual real, despliegue actualizado y aceptación audiovisual y física pendientes.
 
-No se cambia todavía la versión publicada 7.7.0-rc.1. No promover sin controles aplicables.
+No promover la candidata sin Quality y gate dual correctos. No declarar 8.0.0 final sin aceptación manual.
