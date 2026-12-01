@@ -1,6 +1,6 @@
 # Dungeon Deep 6.0 — Web Edition RC1
 
-Edición para GitHub Pages de Dungeon Deep. El juego es HTML/JavaScript estático, sin backend. Conserva los 12 reinos, campaña clásica, 4 finales, 32 criaturas/jefes, 19 armas, economía, combate, audio y guardado v7. Mantiene los recursos originales de 5.2.1 y añade mejoras de arquitectura, patrullas, jefes, respuesta de armas y materiales derivados. No constituye una renovación completa de modelos 3D.
+Edición para GitHub Pages de Dungeon Deep. El juego es HTML/JavaScript estático, sin backend. Conserva los 12 reinos, campaña clásica, 4 finales, 32 criaturas/jefes, 19 armas, economía, combate, audio y guardado v7. Mantiene los recursos originales de 5.2.1 y añade mejoras de arquitectura, patrullas, jefes, respuesta de armas y materiales derivados. Los 32 modelos de criaturas y 19 armas GLB tienen catálogo completo; son arte procedimental original, pendiente de revisión visual.
 
 **Jugar online:** https://ivan7800.github.io/Dungeon-Deep/
 
@@ -52,5 +52,5 @@ Para compilación clásica: `python smoke-browser.py --web`. `--switch-engines` 
 
 - Three.js experimental: la compatibilidad gráfica real debe valorarse con navegador, GPU y mando del usuario.
 - La compatibilidad con Steam Deck, mandos físicos y funcionamiento offline en distintos navegadores requiere validación manual.
-- Sin nuevos modelos ni nuevas texturas. REA no ejecutado por no estar disponible.
+- Catálogo completo de criaturas y armas GLB; faltan 28 materiales PBR específicos. REA no ejecutado por no estar disponible.
 - [QA.md](QA.md) registra el preflight local que acompañaba al RC1, antes de esta publicación.

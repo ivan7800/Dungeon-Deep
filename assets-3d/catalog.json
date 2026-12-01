@@ -237,6 +237,278 @@
         "recover": "Recover",
         "hit": "Hit"
       }
+    },
+    "stalker": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-stalker.glb",
+      "height": 0.8256000280380249,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "brute": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-brute.glb",
+      "height": 1.7818000316619873,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "whisperer": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-whisperer.glb",
+      "height": 1.7000000104308128,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "eyehound": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-eyehound.glb",
+      "height": 0.7883095890283585,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "bellkeeper": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-bellkeeper.glb",
+      "height": 1.530000053346157,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "reefwalker": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-reefwalker.glb",
+      "height": 1.399999976158142,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "eel": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-eel.glb",
+      "height": 0.5700000002980232,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "drownedoracle": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-drownedoracle.glb",
+      "height": 1.8699999675154686,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "shellback": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-shellback.glb",
+      "height": 0.9932408146560192,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "shardling": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-shardling.glb",
+      "height": 0.5991754792630672,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "prism": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-prism.glb",
+      "height": 0.9199999570846558,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "ossuary": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-ossuary.glb",
+      "height": 1.4600000381469727,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "clockhand": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-clockhand.glb",
+      "height": 1.4700000286102295,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "starlarva": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-starlarva.glb",
+      "height": 0.6223838701844215,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "astrologer": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-astrologer.glb",
+      "height": 1.690000019967556,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "orbitguard": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-orbitguard.glb",
+      "height": 1.4700000286102295,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
+    },
+    "eclipse": {
+      "author": "Dungeon Deep / original procedural geometry",
+      "license": "Original generated for this project; use subject to applicable rights",
+      "source": "creature-art.mjs and existing renderer sculptures; weighted anatomy and keyframed clips",
+      "file": "dd-eclipse.glb",
+      "height": 1.5600000247359276,
+      "yaw": 0,
+      "preserveOrigin": true,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "recover": "Recover",
+        "hit": "Hit"
+      }
     }
   },
   "weapons": {

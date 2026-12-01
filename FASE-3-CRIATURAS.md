@@ -1,0 +1,3 @@
+# Fase 3 — Criaturas y jefes
+
+Se incorporan los 17 GLB pendientes, generados a partir de las esculturas originales y esqueletos por anatomía. Cinco clips Idle/Walk/Attack/Recover/Hit, tiempos por criatura y pesos normalizados. La exportación usa el mismo contrato que los jefes. No se modifican los 12 jefes anteriores, las armas, estadísticas, IA, guardados ni balance. WebGL conserva sus representaciones; Three.js usa GLB con fallback. Quedan 28 materiales PBR individuales. Pendiente comprobar deformaciones, percepción visual y rendimiento físico; la prueba del loader oficial forma parte del build dual. No se certifica animación hecha a mano ni un 9,5 artístico.

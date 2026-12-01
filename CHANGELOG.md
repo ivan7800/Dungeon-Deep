@@ -1,3 +1,9 @@
+# 6.0 Web Edition RC1 — Fase 3 / criaturas animadas
+
+- 17 GLB de criaturas restantes, con anatomías diferenciadas y cinco clips por criatura. Catálogo 32/32, armas 19/19.
+- Conversión de las esculturas existentes y pesos de piel por proximidad; se mantiene lógica de combate, equilibrio, jefes y guardados.
+- Verificación binaria y carga/animación del loader oficial durante build. Restan 28 materiales PBR específicos y revisión visual.
+
 # 6.0 Web Edition RC1 — Fase 2 / identidad visual
 
 - Doce perfiles de ambiente, luz, pavimento y partículas locales compartidos por ambos motores.
