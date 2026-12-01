@@ -5,8 +5,8 @@
 - Sprint 2: doce guardianes integrados en main f7829b4, Quality 46709286186, Deploy 46709286249 y Pages 46709283459 correctos. Veinte criaturas normales integradas en main 4ae96dc tras Quality 46712346068 y dual 46712346042.
 - Sprint 3: IK analítica de dos segmentos en extremidades procedurales y curvas esqueléticas de marcha, integrado en main edb1a75 tras Quality 46716140713 y dual 46716140556. Aceptación visual y corrección de contacto global pendientes.
 - Sprint 4: 24 composiciones murales integradas en main 6ec19c7 tras Quality 46717484513 y dual 46717484518. Sprint 5: pavimentos y arenas integrados en main f80c62c tras Quality 46721614454 y dual 46721614693.
-- Sprint 6: títulos de encuentro no bloqueantes, siluetas de fase y colapso material de doce guardianes, primer bloque integrado en main ede1328 tras Quality 46723521057 y dual 46723521055; segundo bloque con transición corporal interpolada y glifos de ataque propios, candidato pendiente de CI.
-- Sprint 7: combate e IA.
+- Sprint 6: títulos de encuentro no bloqueantes, siluetas de fase y colapso material de doce guardianes, primer bloque integrado en main ede1328 tras Quality 46723521057 y dual 46723521055; segundo bloque integrado en main da3b9dc tras Quality 46724658076 y dual 46724658101.
+- Sprint 7: coordinación local de cinco familias, reserva de ataques y alternativas ante congestión, candidato pendiente de CI.
 - Sprint 8: narrativa ambiental.
 - Sprint 9: interfaz, audio y rendimiento.
 - Sprint 10: QA adversarial y aceptación.

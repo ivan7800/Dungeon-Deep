@@ -90,5 +90,40 @@ export function enemyTactics(kind){const [approach,flank,retreat,memory,scan]=TA
 export function preferredMinimum(p,t){return p.style==='ring'?Math.min(p.range-.10,p.inner+.10):p.range*t.retreat;}
 export function flankAngles(o,a,t){const side=(Math.floor(o.homeX)+Math.floor(o.homeY))%2===0?1:-1;return [a+side*t.flank,a-side*t.flank];}
 
-function ai(s,o,dt){if(o.type==='b'&&o.hp<=TYPES[o.kind].hp/2&&o.mode!=='windup')o.phase=2;const p=attackProfile(o),t=enemyTactics(o.kind),d=dist(s,o),los=d<p.detect&&clear(s,o,s);o.hitFlash=Math.max(0,o.hitFlash-dt);const sees=los&&d<p.detect&&((o.kind!=='stalker'&&p.behavior!=='ambush')||d<2.4||facing(o,s,o.facing)>-.15||o.mode!=='patrol');if(sees){o.lastX=s.x;o.lastY=s.y;o.memory=t.memory;}else o.memory=Math.max(0,o.memory-dt);if(['windup','recover','stagger'].includes(o.mode)){o.timer-=dt;if(o.timer>0)return;if(o.mode==='windup'){const phaseUp=o.type==='b'&&o.hp<=p.hp/2;strike(s,o,p);if(phaseUp)o.phase=2;o.mode='recover';o.timer=combatTiming(s,o,p).recovery;return;}o.mode=o.memory>0?'chase':'search';}if(sees||o.memory>0){o.mode='chase';if(sees&&d<preferredMinimum(p,t)){const a=face(o,s);o.facing=a;if(tacticalStep(s,o,[a+Math.PI,a+Math.PI-.65,a+Math.PI+.65],p.speed,dt))return;}if(sees&&d<=p.range){o.mode='windup';o.markX=s.x;o.markY=s.y;o.facing=face(o,s);o.timer=combatTiming(s,o,p).windup;notify(s,`${p.name} prepara ${p.pattern||'un ataque'}.`);return;}let speed=p.speed*(o.phase===2?1.3:1);if(t.flank>0&&sees&&d<2.7&&d>p.range){const a=face(o,s);if(!tacticalStep(s,o,flankAngles(o,a,t),speed,dt))toward(s,o,s,speed,dt);o.facing=face(o,s);}else if(!sees&&dist(o,{x:o.lastX,y:o.lastY})<.12){o.mode='search';o.facing+=dt*t.scan*2;}else toward(s,o,{x:o.lastX,y:o.lastY},speed,dt);return;}if(o.mode==='chase'||o.mode==='search'){o.mode='search';let home={x:o.homeX,y:o.homeY};if(dist(o,home)>.15){toward(s,o,home,p.speed*.75,dt);return;}o.mode='patrol';}o.mode='patrol';if(o.type==='b'||o.kind==='stalker'||['sentry','ambush'].includes(p.behavior)){o.facing+=dt*t.scan;return;}patrolMove(s,o,p,dt);}
+// 8.4: local cooperation between compatible normal creatures only.
+// No new saved fields, global alert propagation, or changes to boss timing.
+const PACKS=[
+ ['sentinel','stalker','brute'],
+ ['blindguard','whisperer','eyehound','bellkeeper'],
+ ['reefwalker','eel','drownedoracle','shellback'],
+ ['glassknight','shardling','prism','ossuary'],
+ ['clockhand','starlarva','astrologer','orbitguard','eclipse']
+];
+export function squadFamily(kind){const i=PACKS.findIndex(g=>g.includes(kind));return i<0?null:i;}
+export function squadBlocker(s,o){
+ const family=squadFamily(o.kind);if(o.type!=='m'||family===null||!o.alive)return null;
+ let best=null,nearest=Infinity;
+ for(const ally of s.objects){if(ally===o||!ally.alive||ally.type!=='m'||squadFamily(ally.kind)!==family)continue;
+  const d=dist(o,ally);if(d>4.2||d>=nearest||!['windup','recover'].includes(ally.mode))continue;
+  const p=attackProfile(ally);if(!p||dist(s,ally)>p.detect)continue;
+  if(ally.mode==='recover'&&ally.timer<=combatTiming(s,ally,p).recovery-.20)continue;
+  if(!clear(s,o,ally)||!clear(s,ally,s))continue;
+  best=ally;nearest=d;
+ }
+ return best;
+}
+// A waiting attacker moves sideways away from the attacking ally, if there is
+// actual clearance. It holds position in a narrow passage; it does not retreat forever.
+export function squadReposition(s,o,ally,p,dt){
+ const a=face(o,s),side=Math.sin(face(s,ally)-face(s,o))>0?1:-1;
+ for(const sign of [side,-side]){
+  const angle=a+sign*Math.PI/2,step=Math.min(.09,p.speed*.48*dt);
+  const target={x:o.x+Math.cos(angle)*step,y:o.y+Math.sin(angle)*step};
+  if(dist(target,ally)<=dist(o,ally)+1e-6||dist(s,target)>p.range+.12||!clear(s,target,s)||!clearBody(s,o,target))continue;
+  if(tacticalStep(s,o,[angle],p.speed*.48,dt)){o.facing=face(o,s);return true;}
+ }
+ o.facing=a;return false;
+}
+
+function ai(s,o,dt){if(o.type==='b'&&o.hp<=TYPES[o.kind].hp/2&&o.mode!=='windup')o.phase=2;const p=attackProfile(o),t=enemyTactics(o.kind),d=dist(s,o),los=d<p.detect&&clear(s,o,s);o.hitFlash=Math.max(0,o.hitFlash-dt);const sees=los&&d<p.detect&&((o.kind!=='stalker'&&p.behavior!=='ambush')||d<2.4||facing(o,s,o.facing)>-.15||o.mode!=='patrol');if(sees){o.lastX=s.x;o.lastY=s.y;o.memory=t.memory;}else o.memory=Math.max(0,o.memory-dt);if(['windup','recover','stagger'].includes(o.mode)){o.timer-=dt;if(o.timer>0)return;if(o.mode==='windup'){const phaseUp=o.type==='b'&&o.hp<=p.hp/2;strike(s,o,p);if(phaseUp)o.phase=2;o.mode='recover';o.timer=combatTiming(s,o,p).recovery;return;}o.mode=o.memory>0?'chase':'search';}if(sees||o.memory>0){o.mode='chase';if(sees&&d<preferredMinimum(p,t)){const a=face(o,s);o.facing=a;if(tacticalStep(s,o,[a+Math.PI,a+Math.PI-.65,a+Math.PI+.65],p.speed,dt))return;}if(sees&&d<=p.range){const ally=squadBlocker(s,o);if(ally){squadReposition(s,o,ally,p,dt);return;}o.mode='windup';o.markX=s.x;o.markY=s.y;o.facing=face(o,s);o.timer=combatTiming(s,o,p).windup;notify(s,`${p.name} prepara ${p.pattern||'un ataque'}.`);return;}let speed=p.speed*(o.phase===2?1.3:1);if(t.flank>0&&sees&&d<2.7&&d>p.range){const a=face(o,s);if(!tacticalStep(s,o,flankAngles(o,a,t),speed,dt))toward(s,o,s,speed,dt);o.facing=face(o,s);}else if(!sees&&dist(o,{x:o.lastX,y:o.lastY})<.12){o.mode='search';o.facing+=dt*t.scan*2;}else{const before={x:o.x,y:o.y};toward(s,o,{x:o.lastX,y:o.lastY},speed,dt);if(sees&&o.type==='m'&&dist(before,o)<1e-5&&d>p.range){const a=face(o,s),side=(Math.floor(o.homeX)+Math.floor(o.homeY))%2===0?1:-1;if(tacticalStep(s,o,[a+side*.65,a-side*.65],speed*.65,dt))o.facing=face(o,s);}}return;}if(o.mode==='chase'||o.mode==='search'){o.mode='search';let home={x:o.homeX,y:o.homeY};if(dist(o,home)>.15){toward(s,o,home,p.speed*.75,dt);return;}o.mode='patrol';}o.mode='patrol';if(o.type==='b'||o.kind==='stalker'||['sentry','ambush'].includes(p.behavior)){o.facing+=dt*t.scan;return;}patrolMove(s,o,p,dt);}
 export function combatTick(s,dt){if(s.hp<=0||s.won||!Number.isFinite(dt)||dt<=0)return;const n=Math.ceil(Math.min(dt,10)/.04),step=Math.min(dt,10)/n;for(let i=0;i<n&&s.hp>0;i++){s.cooldown=Math.max(0,s.cooldown-step);s.guardLock=Math.max(0,s.guardLock-step);s.regenDelay=Math.max(0,s.regenDelay-step);s.damageFlash=Math.max(0,s.damageFlash-step);if(s.evade>0){const t=Math.min(s.evade,step);walk(s,s,s.evadeX*t*5.5,s.evadeY*t*5.5,.18);s.evade=Math.max(0,s.evade-step);}if(s.guard){s.stamina=Math.max(0,s.stamina-step*5);if(!s.stamina){s.guard=false;s.guardLock=1.15;s.regenDelay=.55;}}else if(!s.evade&&!s.regenDelay)s.stamina=Math.min(100,s.stamina+step*21*(s.effects?.vigor>0?1.5:1));for(const o of s.objects){if(s.hp<=0)break;if(o.alive&&isEnemy(o))ai(s,o,step);}}}

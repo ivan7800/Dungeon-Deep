@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {create} from './world.mjs';
-import {TYPES,TACTICAL_IDS,enemyTactics,preferredMinimum,flankAngles,initEnemy,combatTick,attackProfile,attackContains,clearBody} from './combat.mjs';
+import {TYPES,TACTICAL_IDS,enemyTactics,preferredMinimum,flankAngles,initEnemy,combatTick,attackProfile,attackContains,clearBody,squadFamily,squadBlocker,squadReposition,combatTiming} from './combat.mjs';
 assert.deepEqual([...TACTICAL_IDS].sort(),Object.keys(TYPES).sort());
 assert.equal(new Set(TACTICAL_IDS.map(id=>JSON.stringify(enemyTactics(id)))).size,32);
 function arena(kind,d=1){const s=create();s.map=['#########','#.......#','#.......#','#.......#','#.......#','#.......#','#########'];s.x=3.5;s.y=3.5;s.objects=[initEnemy({type:['saltking','drownedking'].includes(kind)?'b':'m',x:3.5+d,y:3.5,alive:true},kind)];s.objects[0].facing=Math.PI;return [s,s.objects[0]];}
@@ -10,3 +10,11 @@ for(const kind of ['whisperer','drownedoracle','prism','astrologer']){const [s,o
 for(const kind of ['stalker','eyehound','eel','shardling','starlarva','eclipse']){const [s,o]=arena(kind,2);o.mode='chase';const a=flankAngles(o,Math.PI,enemyTactics(kind));assert(Math.abs(a[0]-Math.PI)>0);combatTick(s,.12);assert(Math.abs(o.y-3.5)>.001);assert(o.x<5.5);assert(clearBody(s,o,o));}
 {const [s,o]=arena('blindguard',1);s.map[3]='#..#....#';s.x=2.5;o.x=4.5;o.lastX=o.x;o.lastY=o.y;o.memory=2;o.mode='chase';const f=o.facing;combatTick(s,.1);assert.equal(o.mode,'search');assert.notEqual(o.facing,f);assert.equal(o.lastX,4.5);assert.equal(o.lastY,3.5);}
 console.log('PASS 32 tactical identities; ring positioning, 4 ranged retreats, 6 flank policies, occluded search');
+
+// Local attack reservation: no boss, distant, occluded or incompatible actor can reserve a turn.
+function squadArena(kinds){const s=create();s.map=['#########','#.......#','#.......#','#.......#','#.......#','#.......#','#########'];s.x=3.5;s.y=3.5;s.objects=kinds.map((kind,i)=>initEnemy({type:'m',x:4.3,y:3.5+i*.55,alive:true},kind));for(const e of s.objects)e.facing=Math.atan2(s.y-e.y,s.x-e.x);return s;}
+const groups=[['sentinel','brute'],['blindguard','eyehound'],['reefwalker','eel'],['glassknight','shardling'],['clockhand','starlarva']];
+for(const kinds of groups){const s=squadArena(kinds),[a,b]=s.objects;a.mode='windup';a.timer=.3;assert.equal(squadFamily(a.kind),squadFamily(b.kind));assert.equal(squadBlocker(s,b),a);a.mode='recover';a.timer=combatTiming(s,a).recovery-.10;assert.equal(squadBlocker(s,b),a);a.timer=combatTiming(s,a).recovery-.30;assert.equal(squadBlocker(s,b),null);a.mode='windup';a.timer=.3;const old={x:b.x,y:b.y};squadReposition(s,b,a,attackProfile(b),.04);assert(clearBody(s,b,b));assert(Math.hypot(b.x-old.x,b.y-old.y)<=.04*TYPES[b.kind].speed+.00001);a.alive=false;assert.equal(squadBlocker(s,b),null);}
+{const s=squadArena(['sentinel','brute']),[a,b]=s.objects;a.mode='windup';a.timer=.3;assert.equal(squadBlocker(s,b),a);a.type='b';assert.equal(squadBlocker(s,b),null);a.type='m';a.kind='reefwalker';assert.equal(squadBlocker(s,b),null);a.kind='sentinel';a.x=6.5;a.y=3.5;b.x=2.5;b.y=3.5;s.map=s.map.map((r,j)=>j===3?'#...#...#':r);assert.equal(squadBlocker(s,b),null);}
+for(const kinds of groups){const s=squadArena(kinds),[a,b]=s.objects;let started=new Set(),maxWindups=0;for(let i=0;i<130;i++){combatTick(s,.04);for(const e of s.objects){assert(clearBody(s,e,e));if(e.mode==='windup')started.add(e);}maxWindups=Math.max(maxWindups,s.objects.filter(e=>e.mode==='windup').length);if(s.hp<=0)break;}assert.equal(maxWindups,1);assert.equal(started.size,2,kinds.join(','));}
+console.log('PASS five squad families: local reservations, release, isolation, two attackers receive a turn and no concurrent windups in open-room fixtures');
