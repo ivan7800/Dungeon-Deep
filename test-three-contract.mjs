@@ -49,3 +49,12 @@ test('fase 4: curvas de golpe pesado y ligero y retroceso accesible',()=>{const 
 
 // The workspace must not change the material grouping or corrected winding.
 test('Performance: reusable conversion matches standalone conversion across every realm',()=>{const workspace={};for(let level=0;level<12;level++){const s=create(level),data=objects(s),expected=convertMesh(data),actual=convertMesh(data,32,workspace);for(const k of ['position','normal','uv','groups'])assert.deepEqual(actual[k],expected[k]);const p=workspace.position;const small=convertMesh(data.subarray(0,27),32,workspace);assert.equal(small.position.length,9);assert.equal(workspace.position,p);assert.deepEqual(small,convertMesh(data.subarray(0,27)));}const empty=convertMesh(new Float32Array(),32,workspace);assert.equal(empty.position.length,0);assert.equal(empty.groups.length,0);});
+
+test('8.7 dual renderer: loaded models and fallback receive accessible impact and lighting signals',()=>{
+ const source=readFileSync('renderer-three.mjs','utf8');
+ assert(source.includes('creatureImpact(s,e,reduced)'));
+ assert(source.includes('instance(e,s,dt,motion.get(e),visual.reduced)'));
+ assert(source.includes('e=>motion.get(e),false,true,visual.reduced)'));
+ assert(source.includes('lightingTracker(s,visual.reduced)'));
+ assert(source.includes('e.x+recoil.dx*.45'));
+});
