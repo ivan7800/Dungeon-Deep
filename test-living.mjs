@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {create,action,move,passage,travelTargets} from './world.mjs';
-import {features,puzzleInfo,puzzleRecord,startPoint,vestiges} from './living.mjs';
+import {features,puzzleInfo,puzzleRecord,startPoint,vestiges,nearbyFeature} from './living.mjs';
 import {levels,layoutFor} from './regions.mjs';
 import {nextStep,clearBody,dist} from './combat.mjs';
 import {encodeSave,decodeSave} from './release.mjs';
@@ -32,4 +32,13 @@ test('8.5: 24 optional authored vestiges, reachable, visible and independent of 
   for(const f of items){labels.add(f.label);motifs.add(f.motif);assert.equal(layoutFor(s).map[Math.floor(f.y)][Math.floor(f.x)],'.');assert.equal(s.map[Math.floor(f.y)+f.dy][Math.floor(f.x)+f.dx],'#');assert(nextStep(s,s,f));assert(!s.objects.some(o=>dist(o,f)<.1));assert(!features(s).some(p=>!p.id.startsWith('vestige')&&dist(p,f)<.1));s.x=f.x;s.y=f.y;const before=JSON.stringify(s);assert.equal(action(s,'world'),f.label+': '+f.description);assert.equal(JSON.stringify(s),before);const mesh=livingMesh(s);assert(mesh.length>0&&mesh.length%27===0&&mesh.every(Number.isFinite));}
  }
  assert.equal(labels.size,24);assert.equal(motifs.size,24);assert.equal(vestiges(create(0,false,true)).length,0);
+});
+
+test('8.5: optional vestiges never replace or count as mechanisms',()=>{
+ for(let i=0;i<12;i++){
+  const s=create(i),props=features(s).filter(f=>f.id!=='npc');
+  assert.equal(props.length,4);assert(!features(s).some(f=>f.id.startsWith('vestige')));
+  for(const f of props){s.x=f.x;s.y=f.y;assert.equal(nearbyFeature(s).id,f.id);}
+  for(const f of vestiges(s)){s.x=f.x;s.y=f.y;assert.equal(nearbyFeature(s).id,f.id);}
+ }
 });
