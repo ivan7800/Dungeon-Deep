@@ -1,0 +1,36 @@
+name: Masterpiece pilot validation
+on:
+  push:
+    branches: ['masterpiece-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm run build:web
+      - run: npm run verify:release
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.57.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python smoke-browser.py --web --switch-engines --full-pbr --captures browser-captures/classic
+      - run: python smoke-browser.py --web --three --full-pbr --captures browser-captures/three
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: masterpiece-evidence
+          path: |
+            dist-web/ART-AUDIT.json
+            dist-web/GRAPHICS-BUILD.json
+            dist-web/WEB-BUILD.json
+            browser-captures/**/*.png
+          if-no-files-found: warn
