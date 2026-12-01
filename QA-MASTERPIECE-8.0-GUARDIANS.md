@@ -1,0 +1,3 @@
+# 8.1 — nueve guardianes restantes
+
+Base c3e12a9, piloto validado en Quality 46705532280 y dual 46705532414, promovido sin force push. Se extiende organicSweep a nueve guardianes restantes, preservando la geometría histórica si no se proporciona W. Se mantienen los rigs y animaciones existentes, materiales, mapas, combate y guardado. Se añaden 144 configuraciones de pose a la regresión. Las pruebas aisladas verifican emisión de geometría de los nueve diseños con W; la evaluación de clipping, GLB, navegación y navegador depende de CI. No se declara aceptación artística ni IK. Se mantiene la versión candidata publicada hasta superar los controles.

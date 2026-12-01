@@ -1,8 +1,8 @@
 # Masterpiece 8.0
 
 - Sprint 0: baseline técnica registrada; inspección visual completa pendiente.
-- Sprint 1: piloto de tres guardianes con superficies continuas, en rama de trabajo y pendiente de CI dual/aceptación visual.
-- Sprint 2/3: restantes criaturas según evidencia y locomoción.
+- Sprint 1: piloto integrado en main tras Quality 46705532280 y dual 46705532414; aceptación visual pendiente.
+- Sprint 2: nueve guardianes restantes con extremidades/tejidos continuos; candidato separado pendiente de CI. Enemigos normales y locomoción avanzada pendientes.
 - Sprint 4/5: arquitectura artesanal y salas emblemáticas.
 - Sprint 6: jefes legendarios.
 - Sprint 7: combate e IA.
