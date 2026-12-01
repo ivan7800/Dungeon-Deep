@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {create,action,move,tick} from './world.mjs';
-import {initEnemy,initCombat,combatTick,guard,dodge,nextStep,clear,migrate,TYPES,patrolRoute,clearBody,attackProfile,attackContains,combatTiming,combatFeedback,combatEvents,combatCue,tacticalStep} from './combat.mjs';
+import {initEnemy,initCombat,combatTick,guard,dodge,nextStep,clear,migrate,TYPES,patrolRoute,clearBody,attackProfile,attackContains,combatTiming,combatFeedback,combatEvents,combatCue,tacticalStep,creatureImpact} from './combat.mjs';
 import {impactMesh} from './renderer.mjs';
 let count=0;function test(name,fn){fn();count++;console.log('OK '+name);}
 function arena(kind='sentinel'){let s=create();s.map=['########','#......#','#......#','#......#','#......#','########'];s.x=2.5;s.y=2.5;s.a=0;s.objects=[initEnemy({type:kind==='boss'?'b':'m',x:3.45,y:2.5,alive:true},kind)];return [s,s.objects[0]];}
@@ -37,3 +37,15 @@ console.log(`${count} pruebas de combate superadas`);
 test('Combat Excellence: daño efectivo, contraataque e interrupción sin cambiar estadísticas',()=>{let [s,o]=arena();o.mode='recover';action(s,'attack');let f=combatFeedback(s);assert(f.counter);assert.equal(f.actualDamage,24);assert.equal(f.damage,24);[s,o]=arena();o.mode='windup';o.timer=.1;action(s,'heavy');f=combatFeedback(s);assert(f.interrupted);assert.equal(o.mode,'stagger');[s,o]=arena();o.hp=1;action(s,'attack');f=combatFeedback(s);assert.equal(f.kind,'kill');assert.equal(f.actualDamage,1);assert.equal(f.damage,19);});
 test('Combat Excellence: eventos simultáneos, ubicación congelada y partículas acotadas',()=>{const [s,o]=arena();action(s,'attack');const first=combatFeedback(s),mesh=impactMesh(s),reduced=impactMesh(s,true);assert(mesh.length>0&&mesh.length%27===0&&mesh.every(Number.isFinite));assert(reduced.length<mesh.length);o.x+=.1;s.cooldown=0;action(s,'attack');assert.equal(combatEvents(s).length,2);assert.equal(first.x,3.45);assert.strictEqual(combatEvents(s)[0],first);assert.equal(combatEvents(structuredClone(s)).length,0);s.time+=.49;assert.equal(combatEvents(s).length,0);assert.equal(impactMesh(s).length,0);});
 test('Combat Excellence: aviso de marca usa radio y oclusión reales en ambas fases',()=>{const [s,o]=arena('scribe');o.mode='windup';o.phase=2;o.markX=s.x+.9;o.markY=s.y;o.timer=combatTiming(s,o).windup*.5;const cue=combatCue(s,o);assert.equal(cue.style,'mark');assert.equal(cue.threat,attackContains(s,o,attackProfile(o)));assert(cue.threat);assert(Math.abs(cue.remaining-.5)<1e-8);o.markX=s.x+1.1;assert(!combatCue(s,o).threat);o.markX=s.x;s.map[2]='#..#...#';o.x=4.5;assert(!combatCue(s,o).threat);o.mode='recover';assert(!combatCue(s,o).preparing);o.alive=false;assert.equal(combatCue(s,o),null);});
+
+test('8.4 directional impact: weight, smooth return, no save or position change',()=>{
+ const sample=(kind,heavy=false,weapon=0)=>{const [s,o]=arena(kind);s.weapon=weapon;const x=o.x,y=o.y;action(s,heavy?'heavy':'attack');assert(o.alive);s.time+=.05;const v=creatureImpact(s,o);assert(v.dx>0&&Math.abs(v.dz)<1e-8);assert.equal(o.x,x);assert.equal(o.y,y);assert.deepEqual(creatureImpact(s,o,true),{dx:0,dz:0});assert.deepEqual(creatureImpact(s,structuredClone(o)),{dx:0,dz:0});return [s,o,v.dx];};
+ const [s,o,light]=sample('sentinel');assert(sample('sentinel',true)[2]>light);assert(sample('brute')[2]<light);assert(sample('boss')[2]<light);
+ assert(sample('sentinel',false,3)[2]<light);
+ s.time+=.4;assert.deepEqual(creatureImpact(s,o),{dx:0,dz:0});
+});
+test('8.4 directional impact: map transition and wall clearance',()=>{
+ const [s,o]=arena();o.x=3.75;action(s,'attack');s.time+=.05;assert(creatureImpact(s,o).dx>0);
+ s.map[2]='#...#..#';assert.deepEqual(creatureImpact(s,o),{dx:0,dz:0});
+ s.map=[...s.map];assert.deepEqual(creatureImpact(s,o),{dx:0,dz:0});
+});
