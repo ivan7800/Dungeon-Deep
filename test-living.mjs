@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {create,action,move,passage,travelTargets} from './world.mjs';
-import {features,puzzleInfo,puzzleRecord,startPoint} from './living.mjs';
+import {features,puzzleInfo,puzzleRecord,startPoint,vestiges} from './living.mjs';
 import {levels,layoutFor} from './regions.mjs';
 import {nextStep,clearBody,dist} from './combat.mjs';
 import {encodeSave,decodeSave} from './release.mjs';
@@ -24,3 +24,12 @@ test('guardados clásicos no muestran mecanismos de anexos inexistentes',()=>{co
 test('mallas de NPC, mecanismos y pasos finitas, con normales y materiales válidos',()=>{for(let i=0;i<8;i++){const s=clearEnemies(create(i));for(const f of features(s)){s.x=f.x;s.y=f.y;const m=livingMesh(s);assert(m.length>0&&m.length%27===0);for(let j=0;j<m.length;j+=9){assert(m.subarray(j,j+9).every(Number.isFinite));assert(Math.abs(Math.hypot(...m.subarray(j+3,j+6))-1)<1e-5);assert(m[j+8]>=0&&m[j+8]<32);}}}});
 test('recorrido por movimiento real hasta ambas palancas y relicario',()=>{const s=clearEnemies(create());const approach=id=>{const f=features(s).find(f=>f.id===id);let i=0;while((dist(s,f)>.60||!clearBody(s,s,f,.18))&&i++<3000){let t=clearBody(s,s,f,.18)?f:nextStep(s,s,f);assert(t);if(!clearBody(s,s,t,.18))t={x:Math.floor(s.x)+.5,y:Math.floor(s.y)+.5};const d=dist(s,t);if(d>0)move(s,(t.x-s.x)*Math.min(.09,d)/d,(t.y-s.y)*Math.min(.09,d)/d);}assert(i<3000);};for(const id of ['lever0','lever1','chest']){approach(id);action(s,'world');}assert(puzzleRecord(s).claimed);});
 console.log(`${n} pruebas mundo vivo superadas`);
+
+test('8.5: 24 optional authored vestiges, reachable, visible and independent of saved progress',()=>{
+ const labels=new Set(),motifs=new Set();
+ for(let i=0;i<12;i++){
+  const s=create(i),items=vestiges(s);assert.equal(items.length,2);
+  for(const f of items){labels.add(f.label);motifs.add(f.motif);assert.equal(layoutFor(s).map[Math.floor(f.y)][Math.floor(f.x)],'.');assert.equal(s.map[Math.floor(f.y)+f.dy][Math.floor(f.x)+f.dx],'#');assert(nextStep(s,s,f));assert(!s.objects.some(o=>dist(o,f)<.1));assert(!features(s).some(p=>!p.id.startsWith('vestige')&&dist(p,f)<.1));s.x=f.x;s.y=f.y;const before=JSON.stringify(s);assert.equal(action(s,'world'),f.label+': '+f.description);assert.equal(JSON.stringify(s),before);const mesh=livingMesh(s);assert(mesh.length>0&&mesh.length%27===0&&mesh.every(Number.isFinite));}
+ }
+ assert.equal(labels.size,24);assert.equal(motifs.size,24);assert.equal(vestiges(create(0,false,true)).length,0);
+});
