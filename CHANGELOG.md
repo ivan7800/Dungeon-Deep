@@ -1,3 +1,5 @@
+# Auditoría 7.2 — matriz de equilibrio de armas y dificultad
+
 # Auditoría 7.1 — validación de animaciones y limpieza de instancias
 
 # 7.0.0-rc.1 — Definitive Edition / fase 6
