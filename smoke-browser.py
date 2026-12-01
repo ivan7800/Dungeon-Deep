@@ -46,6 +46,15 @@ try:
             page.goto(entry, timeout=15000)
             page.wait_for_selector(f'#view[data-renderer="{expected}"]', timeout=10000)
             page.screenshot(path=str(out / 'menu.png'))
+            # Responsive menu, not a physical mobile or controller test.
+            assert page.locator('#overlay').get_attribute('data-state') == 'title'
+            page.set_viewport_size({'width': 390, 'height': 844})
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+            assert page.locator('#overlay').evaluate('(el) => el.scrollWidth <= el.clientWidth + 1')
+            page.locator('#new').scroll_into_view_if_needed()
+            assert page.locator('#new').is_visible()
+            page.screenshot(path=str(out / 'menu-mobile.png'))
+            page.set_viewport_size({'width': 1280, 'height': 900})
             page.click('#new')
             page.wait_for_selector('#overlay', state='hidden')
             if args.three:
@@ -64,6 +73,10 @@ try:
                 assert page.locator('#view').get_attribute('data-asset-warning') is None
                 page.wait_for_timeout(500)
                 page.screenshot(path=str(out / 'monasterio-pbr.png'))
+            page.wait_for_selector('#overlay', state='hidden')
+            page.keyboard.press('Escape')
+            page.wait_for_selector('#overlay[data-state="pause"]:not([hidden])')
+            page.click('#resume')
             page.wait_for_selector('#overlay', state='hidden')
             page.keyboard.press('m')
             page.keyboard.down('w'); page.wait_for_timeout(500); page.keyboard.up('w')

@@ -1,3 +1,5 @@
+# Auditoría 7.5 — jerarquía visual, ayuda y presentación adaptable
+
 # Auditoría 7.4 — validación de entradas y guardados
 
 # Auditoría 7.3 — reutilización de geometría dinámica
