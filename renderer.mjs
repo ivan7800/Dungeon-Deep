@@ -265,7 +265,7 @@ export function sealMesh(out,s,e){const x=e.x,z=e.y,t=s.time,[kind,main,trim]=SE
 // Conservative swept radii from the 7.7.7 WebGL spawn audit, rounded upward.
 // A proportional visual fit preserves anatomy; it is deliberately bounded to 75%
 // in narrow corridors. It does not change hitboxes, AI, paths, home or saves.
-const VISUAL_RADII={sentinel:.63,stalker:.62,abbot:.87,brute:.75,saltking:.90,rootmother:.75,colossus:1.23,drownedking:.85,scribe:.93,fleshsaint:1.04,boss:.83,blindguard:.68,whisperer:.78,eyehound:.72,bellkeeper:.61,reefwalker:.59,eel:.76,drownedoracle:.61,shellback:.82,leviathan:.66,glassknight:.66,shardling:.42,prism:.41,ossuary:.62,glassqueen:.88,clockhand:.72,starlarva:.65,astrologer:.54,orbitguard:.61,eclipse:.81,astronomer:.93,eyeking:.87};
+const VISUAL_RADII={sentinel:.63,stalker:.62,abbot:.87,brute:.75,saltking:.90,rootmother:.75,colossus:0.68,drownedking:0.63,scribe:.93,fleshsaint:1.04,boss:.83,blindguard:.68,whisperer:.78,eyehound:.72,bellkeeper:.61,reefwalker:.59,eel:.76,drownedoracle:.61,shellback:.82,leviathan:.66,glassknight:.66,shardling:.42,prism:.41,ossuary:.62,glassqueen:.88,clockhand:.72,starlarva:.65,astrologer:.54,orbitguard:.61,eclipse:.81,astronomer:0.63,eyeking:.87};
 export function creatureVisualFit(s,e){
  if(!s.map||!Number.isFinite(e.x)||!Number.isFinite(e.y))return 1;
  const r=VISUAL_RADII[e.kind];if(!r)return 1;

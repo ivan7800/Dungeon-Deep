@@ -9,7 +9,8 @@ const PALETTE=[[.45,.42,.34],[.39,.42,.40],[.30,.30,.27],[.38,.22,.11],[.30,.32,
 const add=(a,b)=>a.map((n,i)=>n+b[i]),sub=(a,b)=>a.map((n,i)=>n-b[i]),mul=(a,n)=>a.map(v=>v*n),dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],length=a=>Math.hypot(...a),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const transform=([x,y,z])=>[-z,y,x];
 function rig(id,scale,compact=false){
- const bones=[],a=(name,parent,start,end,kind)=>{bones.push({name,parent,start:mul(transform(start),scale),end:mul(transform(end),scale),kind});return bones.length-1;};
+ const narrow=compact?({colossus:.67,drownedking:.68,astronomer:.64}[id]??1):1,adjust=([x,y,z])=>[x*narrow,y,z*narrow];
+ const bones=[],a=(name,parent,start,end,kind)=>{bones.push({name,parent,start:mul(transform(adjust(start)),scale),end:mul(transform(adjust(end)),scale),kind});return bones.length-1;};
  const root=a('Root',-1,[0,.12,0],[0,.44,0],'root');
  if(id==='leviathan'&&compact){
   const mid=a('Body',root,[-.10,.42,0],[.16,.71,0],'spine'),head=a('Head',mid,[.16,.71,0],[.34,.85,0],'head');const tail=a('TailBase',mid,[-.13,.53,0],[-.23,.77,0],'tail');a('TailTip',tail,[-.23,.77,0],[-.35,.90,0],'tail');a('Jaw',head,[.23,.59,0],[.42,.49,0],'jaw');

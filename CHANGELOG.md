@@ -1,3 +1,7 @@
+# 7.7 — Siluetas de tres jefes ajustadas
+
+- Coloso de Obsidiana, Ahogado Eterno y Astrónomo: placas, brazos, báculos y órbitas compactados y rigs adaptados. Regresión de 192 poses en sus ubicaciones iniciales. Sin cambio de IA, colisiones, mapas o guardados.
+
 # 7.7 — Anatomía del Leviatán
 
 - Cuerpo segmentado replegado, diez aletas compactas y esqueleto ajustado. Regresión de 64 poses en su ubicación inicial. Sin cambio de IA, colisiones o guardados.
