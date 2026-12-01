@@ -47,14 +47,32 @@ export function visibleLamps(s){const candidates=wallLights(s).map(l=>({l,d:(l.x
 // The camp is a local light, not a source shining through solid walls.
 export function visibleCamp(s){const c=s.objects.find(e=>e.type==='c'&&e.alive!==false);return c&&Math.hypot(c.x-s.x,c.y-s.y)<=8&&clear(s,s,c)?c:null;}
 // The portal occupies its authored wall cell, with a full-width clear opening.
-export function thresholdMesh(out,d,H){const {x,y,axis,open}=d;const point=(depth,side,h)=>[x+.5+(axis==='x'?depth:side),h,y+.5+(axis==='x'?side:depth)];
+// Portal finishes are authored per realm; collision aperture stays unchanged.
+const PORTAL_PROFILES=[
+ [31,5,3],[8,16,31],[9,15,3],[3,4,10],[11,5,31],[12,3,5],
+ [13,6,15],[14,26,5],[8,19,5],[11,15,19],[15,26,10],[14,5,26]
+];
+export function portalProfile(level){return PORTAL_PROFILES[level]??PORTAL_PROFILES[0];}
+export function thresholdMesh(out,d,H,profile=portalProfile(0)){const {x,y,axis,open}=d;const point=(depth,side,h)=>[x+.5+(axis==='x'?depth:side),h,y+.5+(axis==='x'?side:depth)];
 const B=(depth,side,h,w,ht,dep,mat)=>{const [px,py,pz]=point(depth,side,h);box(out,px,py,pz,axis==='x'?dep:w,ht,axis==='x'?w:dep,mat);};
 for(const face of [-1,1]){const depth=face*.5,normal=axis==='x'?[face,0,0]:[0,0,face];
  if(!open){quad(out,point(depth,-.5,0),point(depth,.5,0),point(depth,.5,H),point(depth,-.5,H),normal,3);for(let j=-2;j<=2;j++)B(depth+face*.012,j*.16,.10,.025,H-.30,.024,4);for(const h of [.30,H-.48])B(depth+face*.025,0,h,.84,.09,.04,4);B(depth+face*.04,0,.91,.16,.23,.06,5);B(depth+face*.08,0,1.02,.04,.10,.025,7);}
  // Jambs project at most .035 into the passage; lintel is above eye height.
- for(const side of [-.49,.49])B(depth,side,.015,.05,H-.23,.10,5);B(depth,0,H-.21,1,.19,.12,5);B(depth,0,H-.29,.68,.06,.10,d.kind==='arch'?5:open?15:4);
-}}
-export function doorMesh(out,s){for(const d of thresholds(s))thresholdMesh(out,d,themeFor(s).height);}
+ const [frame,accent,lining]=profile;
+ for(const side of [-.49,.49])B(depth,side,.015,.05,H-.23,.10,frame);B(depth,0,H-.21,1,.19,.12,frame);B(depth,0,H-.29,.68,.06,.10,open?accent:4);
+ }
+ // Continuous reveals and soffit join the two faces instead of floating frames.
+ // Jambs leave .93 units between them; overhead trim never drops below H-.29.
+ const [frame,accent,lining]=profile;
+ for(const side of [-.49,.49])B(0,side,.015,.05,H-.23,.90,lining);
+ B(0,0,H-.21,1,.19,.88,lining);
+ // Stepped voussoirs follow the arch opening; the key is at the crown.
+ for(const face of [-1,1])for(let j=-2;j<=2;j++){
+   const h=H-.29+(.035*(2-Math.abs(j)));
+   B(face*.38,j*.16,h,.145,.045,.12,j===0?accent:frame);
+ }
+}
+export function doorMesh(out,s){for(const d of thresholds(s))thresholdMesh(out,d,themeFor(s).height,portalProfile(s.level));}
 // Compress wall-mounted ornament depth so it cannot intrude into the player body clearance.
 function shallowRelief(out,start,axis,plane){for(let i=start;i<out.length;i+=9){out[i+axis]=plane+(out[i+axis]-plane)*.48;out[i+3+axis]/=.48;const n=Math.hypot(out[i+3],out[i+4],out[i+5]);for(let k=3;k<6;k++)out[i+k]/=n;}}
 // Ceiling structures and seal inlays are attached to the authored map.
@@ -100,10 +118,35 @@ export function realmMood(s){const [lamp,fog,density]=MOODS[s.level]??MOODS[0];r
 // Boss chamber inlays use only reachable floor around the authored spawn, never a wall.
 const ARENA_STYLES=[3,8,6,4,11,12,13,14,19,11,15,26];
 export function arenaMesh(s){const e=s.objects.find(o=>o.type==='b');if(!e)return [];const out=[],x=e.homeX??e.x,z=e.homeY??e.y,m=ARENA_STYLES[s.level],map=effectiveMap(s);const ok=(a,b)=>map[Math.floor(b)]?.[Math.floor(a)]==='.';const n=6+s.level%5;for(const r of [.65,1.25,1.8])for(let i=0;i<n*2;i++){const a=i*Math.PI/n,b=a+.66*Math.PI/n,P=(t,r)=>[x+Math.cos(t)*r,.012,z+Math.sin(t)*r];const points=[P(a,r-.06),P(a,r),P(b,r),P(b,r-.06),P((a+b)/2,r)];if(!points.every(p=>ok(p[0],p[2])&&clear(s,{x,y:z},{x:p[0],y:p[2]})))continue;quad(out,...points.slice(0,4),[0,1,0],m);}return out;}
+// Cornices bridge the narrow seam between the vault and the original room.
+export function roomBorderMesh(s){const r=roomLandmark(s),out=[];if(!r)return out;
+ const H=themeFor(s).height,[main,trim]=REGION_MARKS[s.level],cx=r.x+r.w/2,cz=r.z+r.d/2;
+ for(const sign of [-1,1]){
+  box(out,cx,H-.15,cz+sign*(r.d/2-.095),r.w-.06,.09,.13,main);
+  box(out,cx+sign*(r.w/2-.095),H-.15,cz,.13,.09,r.d-.32,main);
+  box(out,cx,H-.20,cz+sign*(r.d/2-.11),r.w-.14,.035,.08,trim);
+  box(out,cx+sign*(r.w/2-.11),H-.20,cz,.08,.035,r.d-.36,trim);
+ }
+ return out;
+}
+// An overhead boss-chamber crown is anchored to the spawn, not to the moving enemy.
+// Outer pieces are omitted at walls and portals. No change to combat clearance.
+export function arenaCrownMesh(s){const e=s.objects.find(o=>o.type==='b'),out=[];if(!e)return out;
+ const x=e.homeX??e.x,z=e.homeY??e.y,H=themeFor(s).height,map=effectiveMap(s),gates=thresholds(s),[main,trim]=REGION_MARKS[s.level],n=8+s.level%5;
+ const valid=(a,b)=>map[Math.floor(b)]?.[Math.floor(a)]==='.'&&!atThreshold(gates,Math.floor(a),Math.floor(b));
+ for(const radius of [.32,1.12])for(let j=0;j<n;j++){
+  const a=j*2*Math.PI/n,b=(j+1)*2*Math.PI/n;
+  const ax=x+Math.cos(a)*radius,az=z+Math.sin(a)*radius,bx=x+Math.cos(b)*radius,bz=z+Math.sin(b)*radius;
+  const len=Math.hypot(bx-ax,bz-az),angle=Math.atan2(bz-az,bx-ax),dx=-Math.sin(angle)*.045,dz=Math.cos(angle)*.045;
+  if(![[ax,az],[bx,bz],[(ax+bx)/2,(az+bz)/2]].every(([px,pz])=>valid(px+dx,pz+dz)&&valid(px-dx,pz-dz)))continue;
+  box(out,(ax+bx)/2,H-.17,(az+bz)/2,len,.085,.08,radius<.5?trim:main,angle);
+ }
+ return out;
+}
 export function architectureMesh(s){const out=[],map=effectiveMap(s),H=themeFor(s).height,gates=thresholds(s),[main,trim]=REGION_MARKS[s.level]??REGION_MARKS[0];
  for(let z=1;z<map.length-1;z++)for(let x=1;x<map[z].length-1;x++){if(map[z][x]!=='.'||atThreshold(gates,x,z))continue;const ew=map[z][x-1]==='#'&&map[z][x+1]==='#',ns=map[z-1][x]==='#'&&map[z+1][x]==='#';if(ew===ns||(x+z+s.level)%3!==0)continue;const a=ew?0:Math.PI/2;box(out,x+.5,H-.22,z+.5,1,.18,.13,main,a);for(const d of [-.36,.36])box(out,x+.5+Math.cos(a)*d,H-.28,z+.5+Math.sin(a)*d,.14,.12,.19,trim,a);}
  const seal=s.objects.find(e=>e.type==='D');if(seal){const x=seal.x,z=seal.y;for(let j=0;j<4;j++){const a=j*Math.PI/2+s.level*Math.PI/12;box(out,x+Math.cos(a)*.28,.006,z+Math.sin(a)*.28,.16,.009,.055,trim,a);}for(let j=0;j<3+s.level%4;j++){const a=j*2*Math.PI/(3+s.level%4);box(out,x+Math.cos(a)*.39,.006,z+Math.sin(a)*.39,.09,.009,.035,main,a);}}
- for(const v of roomMesh(s))out.push(v);for(const v of arenaMesh(s))out.push(v);return out;
+ for(const mesh of [roomMesh(s),roomBorderMesh(s),arenaMesh(s),arenaCrownMesh(s)])for(const v of mesh)out.push(v);return out;
 }
 // Wall-mounted set dressing. The footprint stays outside the player's body clearance.
 const FIXTURE_STYLES=['reliquary panel','ossuary plaque','root lattice','tool rack','water gauge','scroll cabinet','rib shrine','void sigil','bell rack','tide valve','crystal mirror','star chart'];

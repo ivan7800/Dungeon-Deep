@@ -5,7 +5,7 @@ import {shortcut,effectiveMap,permanentArch} from './doors.mjs';
 import {clear,clearBody,nextStep,solid} from './combat.mjs';
 import {features,puzzleRecord,debris} from './living.mjs';
 import {encodeSave,decodeSave} from './release.mjs';
-import {world,wallLights,visibleLamps,bone,objects,makeRenderer,thresholds,thresholdMesh,livingMesh,architectureMesh,attackArc,roomLandmark,roomMesh,arenaMesh,warningRing,propProgress,hingedLid,vaultMesh,realmMood,sealMesh,fixtureSites,fixtureMesh,visibleCamp} from './renderer.mjs';
+import {world,wallLights,visibleLamps,bone,objects,makeRenderer,thresholds,thresholdMesh,livingMesh,architectureMesh,attackArc,roomLandmark,roomMesh,arenaMesh,warningRing,propProgress,hingedLid,vaultMesh,realmMood,sealMesh,fixtureSites,fixtureMesh,visibleCamp,portalProfile,roomBorderMesh,arenaCrownMesh} from './renderer.mjs';
 import {themeFor} from './regions.mjs';
 import {BOSSES} from './rpg.mjs';
 import {grant} from './survival.mjs';
@@ -42,4 +42,30 @@ test('doce ambientes cromáticos válidos, deterministas y distintos',()=>{const
 test('doce monumentos de sello distintos y dentro de su celda',()=>{const shapes=new Set();for(let i=0;i<12;i++){const s=create(i),e=s.objects.find(o=>o.type==='D'),m=[];sealMesh(m,s,e);assert(m.length>0&&m.length%27===0);for(let j=0;j<m.length;j+=9){assert(m.slice(j,j+9).every(Number.isFinite));assert(Math.hypot(m[j]-e.x,m[j+2]-e.y)<.49);assert(m[j+1]>=0&&m[j+1]<2);assert(Math.abs(Math.hypot(...m.slice(j+3,j+6))-1)<1e-6);}shapes.add(JSON.stringify(m.map((v,j)=>j%9===0?v-e.x:j%9===2?v-e.y:v)));}assert.equal(shapes.size,12);});
 test('mobiliario mural de doce estilos: sin vanos, sin solapes con luces ni invasión del paso',()=>{const styles=new Set();for(let i=0;i<12;i++){const s=create(i);for(const opened of [false,true]){if(opened)s.living={[i]:{stage:2,claimed:false,broken:false}};const sites=fixtureSites(s),map=effectiveMap(s),gates=thresholds(s);assert(sites.length>0&&sites.length<=5);assert.strictEqual(sites,fixtureSites(s));for(const f of sites){styles.add(f.style);assert.equal(map[f.z][f.x],'.');assert.equal(map[f.z+f.dz][f.x+f.dx],'#');assert(!gates.some(d=>d.x===f.x&&d.y===f.z||d.x===f.x+f.dx&&d.y===f.z+f.dz));assert(!wallLights(s).some(l=>Math.floor(l.x)===f.x&&Math.floor(l.z)===f.z));const m=fixtureMesh(s,f);assert(m.length>0&&m.length%27===0);for(let j=0;j<m.length;j+=9){const [x,y,z,nx,ny,nz]=m.slice(j,j+6),depth=f.dx*(f.x+.5+f.dx*.5-x)+f.dz*(f.z+.5+f.dz*.5-z);assert(m.slice(j,j+9).every(Number.isFinite));assert(depth>=-.00001&&depth<=.15);assert(y>=.45&&y<1.6);assert(Math.abs(Math.hypot(nx,ny,nz)-1)<1e-6);}}}}assert.equal(styles.size,12);});
 test('la luz del campamento sólo se activa a distancia y sin muros',()=>{const s=create();s.map=['#######','#..#..#','#..#..#','#.....#','#######'];s.x=1.5;s.y=1.5;const c={type:'c',x:5.5,y:1.5,alive:true};s.objects=[c];assert.equal(visibleCamp(s),null);s.x=4.5;assert.equal(visibleCamp(s),c);c.alive=false;assert.equal(visibleCamp(s),null);});
+test('fase 1: acabados de los doce reinos, vanos con profundidad y gálibo continuo',()=>{
+ const profiles=new Set();
+ for(let i=0;i<12;i++){
+  const s=create(i),H=themeFor(s).height,p=portalProfile(i);profiles.add(p.join(','));
+  for(const d of thresholds(s)){
+   const m=[];thresholdMesh(m,{...d,open:true},H,p);let inner=0;
+   for(let j=0;j<m.length;j+=9){const [x,y,z,nx,ny,nz]=m.slice(j,j+6),side=d.axis==='x'?z-d.y-.5:x-d.x-.5,depth=d.axis==='x'?x-d.x-.5:z-d.y-.5;
+    assert(m.slice(j,j+9).every(Number.isFinite));assert(Math.abs(Math.hypot(nx,ny,nz)-1)<1e-6);
+    assert(y>=H-.29-1e-6||Math.abs(side)>=.465-1e-6);if(Math.abs(depth)<.46)inner++;
+   }
+   assert(inner>0,'El vano necesita revestimiento interior');const [a,b]=ends(d);assert.equal(clearBody(s,a,b,.19),d.open);
+  }
+ }assert.equal(profiles.size,12);
+});
+test('fase 1: remates de bóveda y coronas de jefes permanecen dentro del suelo útil',()=>{
+ for(let i=0;i<12;i++){
+  const s=create(i),H=themeFor(s).height,r=roomLandmark(s),border=roomBorderMesh(s),crown=arenaCrownMesh(s);
+  assert(border.length>0&&crown.length>0);
+  for(const mesh of [border,crown]){assert.equal(mesh.length%27,0);for(let j=0;j<mesh.length;j+=9){
+   const [x,y,z,nx,ny,nz]=mesh.slice(j,j+6);assert(mesh.slice(j,j+9).every(Number.isFinite));assert(y>=H-.201&&y<=H);assert(Math.abs(Math.hypot(nx,ny,nz)-1)<1e-6);assert(!wall(s,x,z));
+  }}
+  for(let j=0;j<border.length;j+=9){assert(border[j]>r.x&&border[j]<r.x+r.w&&border[j+2]>r.z&&border[j+2]<r.z+r.d);}
+  const e=s.objects.find(o=>o.type==='b');e.x+=.1;e.y+=.1;assert.deepEqual(arenaCrownMesh(s),crown);
+  assert(world(s).length/27<110000);
+ }
+});
 console.log(`${n} pruebas específicas Definitive superadas`);

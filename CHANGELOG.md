@@ -1,3 +1,9 @@
+# 6.0 Web Edition RC1 — Fase 1 / arquitectura de umbrales y salas
+
+- Acabados de portal específicos de cada reino, revestimiento interior continuo y remates superiores sin estrechar la zona de colisión.
+- Cornisas de unión de bóvedas y coronas de cámaras de jefes ancladas a la posición original, con piezas exteriores recortadas en muros y vanos.
+- Regresiones de gálibo, mallas, estabilidad espacial y presupuesto geométrico. No cambia la topología, los encuentros, el guardado ni el número de reinos.
+
 # 6.0 Web Edition RC1 — Architecture and combat pass
 
 - Doce estancias de identidad fija, estructura superior y marcas de sello.
