@@ -1,6 +1,6 @@
 {
   "name": "dungeon-deep",
-  "version": "7.0.0-rc.1",
+  "version": "7.1.0-rc.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -22,7 +22,8 @@
     "test:three-runtime": "node check-three-runtime.mjs",
     "build:web": "node build-web.mjs",
     "build:web:classic": "node build-web.mjs --classic-only",
-    "test:web": "node test-web.mjs"
+    "test:web": "node test-web.mjs",
+    "verify:release": "node verify-release.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

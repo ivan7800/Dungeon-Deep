@@ -1,4 +1,4 @@
-# Dungeon Deep 7.0 — Definitive Edition RC1
+# Dungeon Deep 7.1 — Masterpiece Edition RC1
 
 Edición para GitHub Pages de Dungeon Deep. El juego es HTML/JavaScript estático, sin backend. Conserva los 12 reinos, campaña clásica, 4 finales, 32 criaturas/jefes, 19 armas, economía, combate, audio y guardado v7. Mantiene los recursos originales de 5.2.1 y añade mejoras de arquitectura, patrullas, jefes, respuesta de armas y materiales derivados. Los 32 modelos de criaturas y 19 armas GLB tienen catálogo completo; son arte procedimental original, pendiente de revisión visual.
 
@@ -47,6 +47,10 @@ python smoke-browser.py --web --three --full-pbr
 ```
 
 Para compilación clásica: `python smoke-browser.py --web`. `--switch-engines` requiere ambas variantes. El ensamblador rechaza un directorio de salida ajeno y no reemplaza la distribución anterior si la compilación falla. La caché se revisa por hash; ambas variantes quedan en el mismo ámbito PWA. No se carga Three.js desde un CDN al jugar.
+
+## Certificación 7.1
+
+Consulta [QA-MASTERPIECE-7.6.md](QA-MASTERPIECE-7.6.md) para la evidencia de CI, los criterios de aceptación manual y el cierre de desarrollo. El nuevo gate `npm run verify:release` comprueba la distribución compilada. Se mantiene la etiqueta candidata hasta completar las pruebas físicas.
 
 ## Estado y límites
 

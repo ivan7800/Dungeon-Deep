@@ -1,3 +1,8 @@
+# 7.1.0-rc.1 — Masterpiece Edition
+
+- Cierre de implementación, versión coherente y gate de distribución; se mantienen ambas campañas y guardado v7.
+- Evidencia reproducible de compilación, catálogo y animaciones archivada en CI; aceptación manual pendiente.
+
 # Auditoría 7.5 — jerarquía visual, ayuda y presentación adaptable
 
 # Auditoría 7.4 — validación de entradas y guardados
