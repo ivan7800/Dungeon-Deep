@@ -6,6 +6,8 @@ import {validateCatalog,inspectGLB} from './asset-contract.mjs';
 import {completeMaterials} from './bake-materials.mjs';
 import {AUTHENTIC_IDS} from './enemy-sculpt.mjs';
 import {makeAuthenticCreature} from './creature-art.mjs';
+import {NIGHTMARE_IDS} from './boss-sculpt.mjs';
+import {makeNightmareBoss} from './boss-art.mjs';
 import {RELEASE} from './release.mjs';
 const strict=process.argv.includes('--strict');
 const materialsSlice=process.argv.includes('--materials-slice');
@@ -16,6 +18,7 @@ if(JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version!==expected
 const source=JSON.parse(readFileSync('assets-3d/catalog.json','utf8'));validateCatalog(source);
 const {catalog:c,generated}=completeMaterials(source);const generatedMaterialFiles=generated.size;
 for(const id of AUTHENTIC_IDS){const {bytes,height}=makeAuthenticCreature(id),entry=c.creatures[id];generated.set(entry.file,Buffer.from(bytes));entry.height=height;entry.preserveOrigin=true;entry.source='enemy-sculpt.mjs and creature-art.mjs; original procedural 7.7.2 anatomy generated at build';}
+for(const id of NIGHTMARE_IDS){const {bytes,height}=makeNightmareBoss(id),entry=c.creatures[id];generated.set(entry.file,Buffer.from(bytes));entry.height=height;entry.preserveOrigin=true;entry.source='boss-sculpt.mjs and boss-art.mjs; original procedural 7.7.3 anatomy generated at build';}
 const audit=validateCatalog(c,{strict});
 if(materialsSlice&&['0','1','2','3'].some(id=>!c.surfaces[id]))throw Error('Faltan los cuatro materiales originales del monasterio.');
 let total=0;
@@ -42,7 +45,7 @@ try{
  const updatedSW=sw.replace("PREFIX+'"+RELEASE+"'","PREFIX+'"+RELEASE+"-three-"+revision+"'").replace(/const FILES=(\[[^\n]+\]);/,(_,list)=>'const FILES='+JSON.stringify([...JSON.parse(list.replaceAll("'",'"')),...extra])+';');writeFileSync(join(stage,'sw.js'),updatedSW);
  const html=readFileSync(join(stage,'index.html'),'utf8');writeFileSync(join(stage,'index.html'),html.replace('</body>','<div style="position:fixed;right:8px;bottom:6px;pointer-events:none;color:#b9a17c;font:11px system-ui;z-index:5">Three.js · Graphics Preview'+(materialsSlice?' · PBR: materiales originales, mapas derivados':'')+'</div></body>'));
  writeFileSync(join(stage,'.dd-three-build'),'Dungeon Deep graphics preview\n');
- writeFileSync(join(stage,'GRAPHICS-BUILD.json'),JSON.stringify({three:expected,strict,materialsSlice,missing:audit.missing,assetBytes:total,assetFiles:audit.files.length,generatedMaterialFiles,generatedCreatureFiles:AUTHENTIC_IDS.length},null,2));
+ writeFileSync(join(stage,'GRAPHICS-BUILD.json'),JSON.stringify({three:expected,strict,materialsSlice,missing:audit.missing,assetBytes:total,assetFiles:audit.files.length,generatedMaterialFiles,generatedCreatureFiles:AUTHENTIC_IDS.length,generatedBossFiles:NIGHTMARE_IDS.length},null,2));
  // Import the official runtime and decode a GLB before replacing a previous build.
  execFileSync(process.execPath,['check-three-runtime.mjs',stage],{stdio:'inherit'});
  // Keep the previous build until staging has succeeded. No deletion of arbitrary user directories.

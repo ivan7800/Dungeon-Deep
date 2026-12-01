@@ -1,3 +1,7 @@
+# 7.7.3 — Boss Nightmare Edition
+
+- 12 esculturas originales específicas compartidas por WebGL y la generación GLB de Three. Los 20 enemigos de 7.7.2 y los archivos GLB históricos se conservan. Se mantienen los ataques y la campaña.
+
 # 7.7.2 — Creature Anatomy
 
 - 20 esculturas procedurales nuevas, compartidas por WebGL y la generación GLB de Three. Se conservan los originales de referencia y los 12 jefes. No se modifican reglas de combate.
