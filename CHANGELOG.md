@@ -1,3 +1,5 @@
+# Auditoría 7.1 — validación de animaciones y limpieza de instancias
+
 # 7.0.0-rc.1 — Definitive Edition / fase 6
 
 - Catálogo estricto en el build dual: 32 criaturas, 19 armas y 32 conjuntos PBR; 28 conjuntos procedurales convertidos en 84 PNG durante la compilación.

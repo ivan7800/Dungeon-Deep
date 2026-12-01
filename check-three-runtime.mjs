@@ -1,6 +1,6 @@
 // Requires actual staged official Three.js; deliberately fails if absent.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const dir=resolve(process.argv[2]??'dist-three');
@@ -20,9 +20,39 @@ const g=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,by
 
 // Parse the actual shipped assets, not only the triangle fixture; exercise cloned skinned geometry.
 const catalog=JSON.parse(readFileSync(join(dir,'assets-3d/catalog.json')));
+const report=[];
 for(const category of ['creatures','weapons'])for(const [id,entry] of Object.entries(catalog[category])){
  const bytes=readFileSync(join(dir,'assets-3d',entry.file)),g=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
  const model=clone(g.scene);model.updateMatrixWorld(true);const box=new T.Box3().setFromObject(model);assert(box.min.toArray().every(Number.isFinite)&&box.max.toArray().every(Number.isFinite));assert(box.max.y>box.min.y);
  if(category==='creatures'){let skin;model.traverse(o=>{if(o.isSkinnedMesh&&!skin)skin=o;});assert(skin&&skin.skeleton.bones.length>=11);for(const name of Object.values(entry.clips))assert(g.animations.some(c=>c.name===name));const clip=g.animations.find(c=>c.name===entry.clips.walk),mixer=new T.AnimationMixer(model),before=skin.skeleton.bones.map(b=>b.quaternion.toArray());mixer.clipAction(clip).play();mixer.update(.19);model.updateMatrixWorld(true);assert(skin.skeleton.bones.some((b,i)=>b.quaternion.toArray().some((v,k)=>Math.abs(v-before[i][k])>.0001)));mixer.stopAllAction();mixer.uncacheRoot(model);}
+
+ // Sample every authored animation on the actual cloned rig, including CPU skinning.
+ if(category==='creatures'){
+  const roles=['idle','walk','attack','recover','hit'],samples=[];
+  for(const role of roles){
+   const clip=g.animations.find(c=>c.name===entry.clips[role]);assert(clip&&Number.isFinite(clip.duration)&&clip.duration>0,id+'/'+role);
+   const rig=clone(g.scene),mixer=new T.AnimationMixer(rig),action=mixer.clipAction(clip);action.setLoop(T.LoopOnce,1);action.clampWhenFinished=true;action.play();
+   const skins=[];rig.traverse(o=>{if(o.isSkinnedMesh)skins.push(o);});assert(skins.length>0);
+   for(const fraction of [0,.25,.5,.75,1]){
+    mixer.setTime(clip.duration*fraction);rig.updateMatrixWorld(true);
+    for(const skin of skins){
+     skin.skeleton.update();const pos=skin.geometry.getAttribute('position'),weights=skin.geometry.getAttribute('skinWeight'),indices=skin.geometry.getAttribute('skinIndex');assert(pos&&weights&&indices&&pos.count===weights.count&&pos.count===indices.count);
+     const v=new T.Vector3();
+     for(let i=0;i<pos.count;i++){
+      const ws=[weights.getX(i),weights.getY(i),weights.getZ(i),weights.getW(i)],js=[indices.getX(i),indices.getY(i),indices.getZ(i),indices.getW(i)];
+      assert(ws.every(w=>Number.isFinite(w)&&w>=0)&&Math.abs(ws.reduce((a,b)=>a+b,0)-1)<.01,id+' weights');
+      assert(js.every(j=>Number.isInteger(j)&&j>=0&&j<skin.skeleton.bones.length),id+' joints');
+      skin.getVertexPosition(i,v);assert(v.toArray().every(Number.isFinite),id+'/'+role+' vertex');
+     }
+    }
+    const bounds=new T.Box3().setFromObject(rig,true),size=bounds.getSize(new T.Vector3());assert(size.toArray().every(v=>Number.isFinite(v)&&v>=0)&&size.y>0,id+'/'+role+' bounds');samples.push({role,fraction,size:size.toArray()});
+   }
+   mixer.stopAllAction();mixer.uncacheRoot(rig);
+  }
+  report.push({id,category,samples});
+ }else report.push({id,category,size:box.getSize(new T.Vector3()).toArray()});
+
  console.log('PASS actual GLB '+category+'/'+id+' decoded'+(category==='creatures'?' and animated':''));
 }
+
+writeFileSync(join(dir,'ART-AUDIT.json'),JSON.stringify({scope:'CPU skinning and bounds; not visual approval',assets:report},null,2));
