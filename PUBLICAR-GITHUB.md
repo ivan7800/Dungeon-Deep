@@ -22,4 +22,4 @@ Los directorios `dist/` y `dist-web/` se generan durante el build y están exclu
 - En modo dual, cambia desde Gráficos a Three.js experimental y vuelve a WebGL.
 - Comprueba el funcionamiento offline tras cargar el sitio y valida mandos físicos y Steam Deck antes de afirmar compatibilidad.
 
-El RC1 no certifica compatibilidad de Steam Deck, todos los navegadores, GPU, mandos ni modo offline. Three.js es experimental y opcional; WebGL es el motor predeterminado.
+La versión 8.0.0 no certifica compatibilidad de Steam Deck, todos los navegadores, GPU, mandos ni modo offline. Three.js es experimental y opcional; WebGL es el motor predeterminado.
