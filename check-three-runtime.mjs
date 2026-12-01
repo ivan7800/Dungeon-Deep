@@ -8,7 +8,7 @@ const moduleAt=f=>import(pathToFileURL(join(dir,f)).href);
 const T=await moduleAt('three.module.min.js');
 const {GLTFLoader}=await moduleAt('GLTFLoader.js');
 const {clone}=await moduleAt('SkeletonUtils.js');
-const {makeRenderer}=await moduleAt('renderer-three.mjs');
+const {makeRenderer,updateDynamicGeometry}=await moduleAt('renderer-three.mjs');
 assert.equal(T.REVISION,'180');assert.equal(typeof makeRenderer,'function');assert.equal(typeof clone,'function');
 const build=JSON.parse(readFileSync(join(dir,'GRAPHICS-BUILD.json')));assert.equal(build.three,'0.180.0');
 // Minimal real glTF triangle, with embedded binary. No external files or artist claims.
@@ -56,3 +56,6 @@ for(const category of ['creatures','weapons'])for(const [id,entry] of Object.ent
 }
 
 writeFileSync(join(dir,'ART-AUDIT.json'),JSON.stringify({scope:'CPU skinning and bounds; not visual approval',assets:report},null,2));
+
+// Reuse and empty draw range, tested with the actual Three implementation.
+const dynamic=new T.Mesh(new T.BufferGeometry());const empty=new Float32Array();updateDynamicGeometry(dynamic,empty);const first=dynamic.geometry;for(let i=0;i<120;i++)updateDynamicGeometry(dynamic,empty);assert.equal(dynamic.geometry,first);assert.equal(first.drawRange.count,0);assert.equal(first.boundingSphere.radius,0);console.log('PASS dynamic geometry reuse and empty bounds');

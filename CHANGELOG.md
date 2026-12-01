@@ -1,3 +1,5 @@
+# Auditoría 7.3 — reutilización de geometría dinámica
+
 # Auditoría 7.2 — matriz de equilibrio de armas y dificultad
 
 # Auditoría 7.1 — validación de animaciones y limpieza de instancias
