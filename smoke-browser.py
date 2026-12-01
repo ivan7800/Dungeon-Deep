@@ -57,6 +57,14 @@ try:
             page.set_viewport_size({'width': 1280, 'height': 900})
             page.click('#new')
             page.wait_for_selector('#overlay', state='hidden')
+            page.wait_for_function("document.querySelector('#hud-realm-name').textContent === 'El monasterio abandonado' && document.querySelector('#hud-realm-index').textContent === 'REINO 01 / 12'")
+            assert page.locator('#hud-seals').inner_text() == 'Sellos 0/12'
+            assert page.locator('#hud-difficulty').inner_text() == 'Peregrino'
+            page.set_viewport_size({'width': 390, 'height': 844})
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+            assert page.locator('#hud-expedition').evaluate('(el) => el.scrollWidth <= el.clientWidth + 1')
+            page.screenshot(path=str(out / 'hud-mobile.png'))
+            page.set_viewport_size({'width': 1280, 'height': 900})
             if args.three:
                 page.wait_for_selector('#view[data-first-frame="ok"]', timeout=20000)
                 assert int(page.locator('#view').get_attribute('data-draw-calls')) > 0
