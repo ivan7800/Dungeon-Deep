@@ -8,7 +8,7 @@
     "build": "node build-pages.mjs",
     "test:campaign": "node test-playthrough.mjs seal 8 && node test-playthrough.mjs seal 0 && node test-playthrough.mjs remain 8 && node test-playthrough.mjs remain 0 && node test-playthrough.mjs seal 8 travel && node test-playthrough.mjs seal 8 abyss",
     "test:lost": "node test-playthrough.mjs seal 12 lost travel && node test-playthrough.mjs seal 0 lost && node test-playthrough.mjs remain 12 lost && node test-playthrough.mjs remain 0 lost && node test-playthrough.mjs seal 12 lost abyss",
-    "test:masterpiece": "node test-playthrough.mjs seal 12 lost masterpiece",
+    "test:masterpiece": "node test-playthrough.mjs seal 12 lost masterpiece && node test-playthrough.mjs seal 12 lost reload travel",
     "test:art-native": "python3 smoke-native-gl.py",
     "build:three": "node build-three.mjs",
     "build:three:strict": "node build-three.mjs --strict",
