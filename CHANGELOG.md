@@ -1,9 +1,9 @@
-# 8.0.0-rc.1 — Masterpiece Edition (candidata)
+# 8.0.0 — Masterpiece Edition
 
 - Anatomía orgánica, locomoción, arquitectura y encuentros de doce guardianes; coordinación local de veinte criaturas y respuesta de impactos.
 - 24 vestigios examinables, 12 escenas arqueológicas, mezcla sonora dinámica, caché de geometría, HUD e iluminación adaptativa.
 - Correcciones de paridad Three.js y validación de temporizadores en partidas v7. Regresión de campaña con carga durante combate en los doce reinos superada en Quality 46744578073.
-- Etiqueta candidata; aceptación audiovisual y física pendiente. Sin migración de formato de guardado.
+- Promoción de la candidata aprobada por el propietario tras Quality 46749365545 y gate dual 46749365679. Sin migración de formato de guardado. Las pruebas físicas y la valoración audiovisual humana no se certifican como realizadas.
 
 # 7.7 — Narrative & Campaign Polish
 
