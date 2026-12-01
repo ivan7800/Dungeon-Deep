@@ -1,3 +1,7 @@
+# 7.7 — Performance Excellence
+
+- Búfer dinámico WebGL con capacidad reutilizable y actualización del prefijo activo; conversión de mallas Three sin vistas temporales por vértice, almacenamiento auxiliar reutilizable y búsqueda de instancias lineal. Se conservan geometría, materiales y comportamiento. Pruebas de reutilización, crecimiento, reducción y vaciado.
+
 # 7.7 — Sound & Immersion
 
 - Atenuación y filtrado posterior, tensión acústica gradual ligada a enemigos reales, reducción de nivel de nuevas notas durante peligro, silencios ambientales, doce firmas de fase dos y alertas de ataques pesados, marcas y anillos. Se conserva el mezclador, las preferencias y los límites de voces. Sin cambios de simulación.

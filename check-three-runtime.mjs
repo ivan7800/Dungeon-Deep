@@ -89,3 +89,11 @@ writeFileSync(join(dir,'ART-AUDIT.json'),JSON.stringify({scope:'CPU skinning and
 
 // Reuse and empty draw range, tested with the actual Three implementation.
 const dynamic=new T.Mesh(new T.BufferGeometry());const empty=new Float32Array();updateDynamicGeometry(dynamic,empty);const first=dynamic.geometry;for(let i=0;i<120;i++)updateDynamicGeometry(dynamic,empty);assert.equal(dynamic.geometry,first);assert.equal(first.drawRange.count,0);assert.equal(first.boundingSphere.radius,0);console.log('PASS dynamic geometry reuse and empty bounds');
+
+// Exercise actual Three buffers through growth, shrink and zero with finite bounds.
+const triangle=new Float32Array([0,0,0,0,1,0,0,0,0,0,0,1,0,1,0,0,1,0,1,0,0,0,1,0,1,0,0]);
+updateDynamicGeometry(dynamic,triangle);assert.equal(dynamic.geometry.drawRange.count,3);const reused=dynamic.geometry;
+for(let i=0;i<120;i++){updateDynamicGeometry(dynamic,triangle);assert.equal(dynamic.geometry,reused);assert.equal(dynamic.geometry.drawRange.count,3);}
+const large=new Float32Array(triangle.length*100);for(let i=0;i<100;i++)large.set(triangle,i*triangle.length);
+updateDynamicGeometry(dynamic,large);const grown=dynamic.geometry;assert.equal(grown.drawRange.count,300);updateDynamicGeometry(dynamic,triangle);assert.equal(dynamic.geometry,grown);assert.equal(grown.drawRange.count,3);updateDynamicGeometry(dynamic,empty);assert.equal(dynamic.geometry,grown);assert.equal(grown.drawRange.count,0);assert.equal(grown.boundingSphere.radius,0);
+console.log('PASS actual Three reusable conversion and geometry: steady frames, growth, shrink, empty');

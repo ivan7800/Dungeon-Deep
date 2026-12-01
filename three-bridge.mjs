@@ -1,15 +1,15 @@
 import {swingEnvelope} from './arsenal.mjs';
 // Pure adapter: convert the legacy triangle stream to material groups for Three.js.
-export function convertMesh(source, count=32){
+export function convertMesh(source, count=32,workspace=null){
  if(source.length%27!==0)throw Error('Malla incompleta');
  const counts=new Uint32Array(count);
  for(let i=0;i<source.length;i+=27){const m=source[i+8];if(!Number.isInteger(m)||m<0||m>=count||source[i+17]!==m||source[i+26]!==m)throw Error('Material de triángulo inválido');counts[m]+=3;}
  const starts=new Uint32Array(count);for(let i=1;i<count;i++)starts[i]=starts[i-1]+counts[i-1];const offsets=starts.slice();
- const n=source.length/9,position=new Float32Array(n*3),normal=new Float32Array(n*3),uv=new Float32Array(n*2);
+ const n=source.length/9;function array(key,size){if(!workspace)return new Float32Array(n*size);if(!workspace[key]||workspace[key].length<n*size)workspace[key]=new Float32Array(Math.max(64,2**Math.ceil(Math.log2(Math.max(1,n))))*size);return workspace[key].subarray(0,n*size);}const position=array('position',3),normal=array('normal',3),uv=array('uv',2);
  for(let i=0;i<source.length;i+=27){const m=source[i+8],a=i,b=i+9,c=i+18;
   const ux=source[b]-source[a],uy=source[b+1]-source[a+1],uz=source[b+2]-source[a+2],vx=source[c]-source[a],vy=source[c+1]-source[a+1],vz=source[c+2]-source[a+2];
   const dot=(uy*vz-uz*vy)*source[a+3]+(uz*vx-ux*vz)*source[a+4]+(ux*vy-uy*vx)*source[a+5];
-  for(const p of dot<0?[a,c,b]:[a,b,c]){const k=offsets[m]++;position.set(source.subarray(p,p+3),k*3);normal.set(source.subarray(p+3,p+6),k*3);uv.set(source.subarray(p+6,p+8),k*2);}
+  for(let j=0;j<3;j++){const p=j===0?a:j===1?(dot<0?c:b):(dot<0?b:c),k=offsets[m]++,v=k*3,u=k*2;position[v]=source[p];position[v+1]=source[p+1];position[v+2]=source[p+2];normal[v]=source[p+3];normal[v+1]=source[p+4];normal[v+2]=source[p+5];uv[u]=source[p+6];uv[u+1]=source[p+7];}
  }
  return {position,normal,uv,groups:Array.from(counts,(n,i)=>({start:starts[i],count:n,materialIndex:i})).filter(g=>g.count)};
 }
