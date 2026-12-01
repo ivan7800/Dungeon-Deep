@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
-import {RELEASE} from './release.mjs';
+import {RELEASE,RELEASE_LABEL} from './release.mjs';
 import {REQUIRED,validateCatalog} from './asset-contract.mjs';
 const dir=process.argv[2]??'dist-web',read=f=>readFileSync(join(dir,f),'utf8'),json=f=>JSON.parse(read(f));
 const meta=json('WEB-BUILD.json');assert.equal(meta.release,RELEASE);assert.equal(meta.default,'webgl');assert.equal(meta.browserGateRequired,true);
@@ -10,7 +10,7 @@ assert.equal(JSON.parse(readFileSync('package.json','utf8')).version,RELEASE);
 const inventory=JSON.parse(read('sw.js').match(/const FILES=(\[[^\n]+\]);/)[1]);
 assert.equal(new Set(inventory).size,inventory.length);assert(inventory.every(f=>existsSync(join(dir,f))));
 assert(read('sw.js').includes('web-'+meta.revision));
-const title=RELEASE.replace(/\.0-rc\.1$/,' Enemy Authenticity RC1');
+const title=RELEASE_LABEL;
 assert(read('index.html').includes(title+' · WebGL'));
 const dual=meta.modes.includes('three-experimental');
 if(dual){
