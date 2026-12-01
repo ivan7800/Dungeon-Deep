@@ -2,7 +2,8 @@
 // Dimensions are local; renderer applies existing boss scale and combat facing.
 import {footContact} from './enemy-motion.mjs';
 export const NIGHTMARE_IDS=['abbot','saltking','rootmother','colossus','drownedking','scribe','fleshsaint','boss','eyeking','leviathan','glassqueen','astronomer'];
-export function nightmareBoss(e,t,B,S,J,motion=null){
+export const MASTERPIECE_PILOTS=['rootmother','glassqueen','astronomer'];
+export function nightmareBoss(e,t,B,S,J,motion=null,W=null){
  if(!NIGHTMARE_IDS.includes(e.kind))return false;
  const id=e.kind,phase=motion?.phase??0,blend=motion?.blend??0,wave=motion?.strideWave??0;
  const wind=e.mode==='windup',reach=motion?.attackAmount!==undefined?.18*motion.attackAmount:wind?.13:e.mode==='recover'?-.06:0,breath=.016*Math.sin(t*2.2);
@@ -19,6 +20,39 @@ export function nightmareBoss(e,t,B,S,J,motion=null){
  const legs=(m,w=.24,h=.52)=>{for(const k of [-1,1]){const v=wave*k,f=footContact(motion,k<0?0:.5,.14,.06),a=[-.015,h,k*.19],b=[.07+(f?.x??v*.14)*.57,h*.49,k*.21+(f?.z??0)*.26],c=[f?.x??v*.14,.12+(f?.y??Math.max(0,v)*.055),k*.22+(f?.z??0)*.55];rod(a,b,w,m);E(b[0],b[1]-.07,b[2],w*1.16,.16,w*1.1,m,10,plate);rod(b,c,w*.8,m);E(c[0]+.06,c[1]-.10,c[2],.34,.16,w*1.1,m,10,plate);}};
  const staff=(z,m=19,h=1.70)=>{const f=['drownedking','astronomer'].includes(id)?.74:1;rod([.31*f,.10,z],[.31*f,h,z],.072,21);ring(.32*f,h-.04,z,.13*f,m,12);E(.35*f,h-.13,z,.16*f,.22,.16*f,24,8,point);};
  const crown=(m,y,r,count=7)=>{for(let i=0;i<count;i++){const a=i*Math.PI*2/count,x=Math.cos(a)*r,z=Math.sin(a)*r;E(x,y-.05,z,.12,.13,.12,m,8,plate);rod([x,y,z],[x*1.22,y+.18+(i%3)*.075,z*1.20],.08,m);}};
+ // 8.1 pilot: swept roots, tapered articulated arms and connected ritual frameworks.
+ // Existing rigs, scale and combat envelopes are retained; all shapes are authored in local coordinates.
+ if(W&&MASTERPIECE_PILOTS.includes(id)){
+  const tube=(points,m,n=10)=>W(points,m,n);
+  const organicArms=(mat,z,width)=>{for(const k of [-1,1]){const x=.08+reach-wave*k*.035; tube([[-.06,1.14,k*z,width,width*.85],[x*.45,1.04,k*(z+.035),width*.91,width*.72],[x,.84,k*(z+.06),width*.69,width*.62],[x+.12,.70,k*(z+.045),width*.72,width*.57],[x+.18,.60,k*(z+.03),width*.39,width*.36]],mat,12);for(let j=0;j<3;j++){const zz=k*(z+.03)+(j-1)*width*.36;tube([[x+.14,.63,zz,width*.22,width*.17],[x+.22,.57,zz,width*.19,width*.14],[x+.26,.53,zz+.012,width*.07,width*.065]],16,6);}}};
+  if(id==='rootmother'){
+   E(-.07,.23,0,.60,.92,.57,28,18,[[0,.65],[.14,.90],[.35,.96],[.58,.78],[.80,1],[1,.44]]);
+   E(.055,1.02,0,.35,.37,.36,16,14);for(const k of [-1,1])eye(.25,1.23,k*.081,.046,24);
+   for(let j=0;j<6;j++){const a=j*Math.PI/3,c=Math.cos(a),s=Math.sin(a),v=Math.sin(phase+j)*blend,offset=j%2?.025:0;
+    tube([[c*.12,.43,s*.12,.079,.065],[c*.25,.30,s*.25,.083,.061],[c*.35,.18,s*.35,.067,.053],[c*.46,.09+Math.max(0,v)*.035,s*.46,.046,.039],[c*.55,.043,s*.55,.018,.016]],28,12);
+    tube([[c*.14,.75,s*.14,.066,.059],[c*.24,.99,s*.24,.080,.058],[c*.34,1.23+reach*.45,s*.34,.066,.047],[c*.35,1.45+offset+reach*.35,s*.35,.043,.033],[c*.26,1.64+offset,s*.26,.012,.014]],28,12);
+    tube([[c*.23,.99,s*.23,.029,.022],[c*.32,1.08,s*.32,.035,.025],[c*.37,1.20,s*.37,.012,.011]],21,8);
+    E(c*.30,1.13,s*.30,.105,.18,.10,24,8,point);
+   }for(let j=0;j<4;j++)tube([[.18,.45+j*.13,-.14,.021,.016],[.24,.49+j*.13,0,.025,.02],[.18,.51+j*.13,.14,.018,.014]],21,8);return true;
+  }
+  if(id==='glassqueen'){
+   E(-.05,.045,0,.53,1.17,.64,25,18,[[0,.95],[.22,.84],[.45,.58],[.62,.50],[.82,.58],[1,.70]]);
+   E(-.025,.83,0,.43,.56,.52,26,12,[[0,.55],[.22,.74],[.52,1],[.80,.72],[1,.42]]);
+   E(.065,1.30,0,.34,.36,.33,26,10,[[0,.52],[.20,.76],[.54,1],[.82,.83],[1,.31]]);E(.245,1.44,0,.04,.095,.23,25,8);
+   for(const k of [-1,1]){eye(.266,1.48,k*.075,.043,24);
+    for(let j=0;j<4;j++){const y=.83+j*.21,z=.29+j*.045; tube([[-.08,y,k*.17,.052,.044],[-.19,y+.08,k*z,.060,.045],[-.28,y+.19,k*(z+.04),.038,.031],[-.22,y+.37+(j%2)*.025,k*(z+.06),.007,.008]],26,5);}
+    tube([[.05,.87,k*.12,.024,.022],[.13,1.04,k*.17,.027,.02],[.06,1.23,k*.115,.013,.012]],19,8);
+   }organicArms(26,.29,.08);crown(26,1.67,.16,7);E(.23,1.03,0,.10,.21,.13,24,8,point);return true;
+  }
+  E(-.05,.045,0,.42,1.22,.51,25,18,[[0,.90],[.24,.86],[.48,.61],[.72,.47],[1,.65]]);
+  E(-.015,.96,0,.32,.38,.38,19,12,plate);E(-.035,1.28,0,.35,.49,.33,25,18,cloth);E(.065,1.34,0,.25,.30,.25,16,14);
+  for(const k of [-1,1])eye(.218,1.46,k*.057,.036,24);organicArms(27,.21,.057);staff(-.22,19,1.75);
+  for(let j=0;j<2;j++){const r=.20+j*.075,tilt=j?.25:-.23,points=Array.from({length:25},(_,i)=>{const a=i*2*Math.PI/24;return [-.14+Math.sin(a)*r*tilt,1.40+j*.055+Math.cos(a)*r,Math.sin(a)*r,.015,.013];}); // open seam joined by coincident caps, no detached segment chain
+   tube(points,19,8);for(let i=0;i<4;i++){const a=i*Math.PI/2+j*.6;E(-.14+Math.sin(a)*r*tilt,1.40+j*.055+Math.cos(a)*r-.035,Math.sin(a)*r,.063,.085,.065,24,8,point);}
+  }for(const k of [-1,1])tube([[-.10,1.06,k*.13,.024,.019],[-.17,1.23,k*.17,.027,.021],[-.14,1.40,k*.19,.017,.016]],19,8);
+  ring(.17,1.08,0,.09,19,12);return true;
+ }
+
  switch(id){
  case 'abbot':{
   mantle(25,.73,1.14);core(27,.43,.48,.54,.88);E(-.06,1.24,0,.49,.59,.51,25,18,cloth);E(.18,1.29,0,.17,.34,.33,16,16);E(.275,1.40,0,.032,.12,.22,25,10);

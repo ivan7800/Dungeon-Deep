@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {NIGHTMARE_IDS} from './boss-sculpt.mjs';
+import {NIGHTMARE_IDS,MASTERPIECE_PILOTS} from './boss-sculpt.mjs';
 import {BOSSES} from './rpg.mjs';
-import {objects} from './renderer.mjs';
+import {objects,organicSweep} from './renderer.mjs';
 import {inspectGLB} from './asset-contract.mjs';
 import {makeNightmareBoss} from './boss-art.mjs';
 const catalog=JSON.parse(readFileSync('assets-3d/catalog.json'));
@@ -26,3 +26,8 @@ for(const kind of NIGHTMARE_IDS){
  triangles+=mesh.length/27;
 }
 console.log('PASS 12 new nightmare boss sculptures and GLBs; '+triangles+' triangles; original asset archives unchanged');
+
+assert.deepEqual(MASTERPIECE_PILOTS,['rootmother','glassqueen','astronomer']);
+const tube=[];organicSweep(tube,[[0,0,0,.1,.07],[0,.2,0,.09,.08],[.1,.4,.05,.05,.035],[.15,.5,.08,.012,.012]],28,12);assert.equal(tube.length/27,96);assert(tube.every(Number.isFinite));for(let i=0;i<tube.length;i+=9)assert(Math.abs(Math.hypot(...tube.slice(i+3,i+6))-1)<1e-5);
+for(const kind of MASTERPIECE_PILOTS){for(const mode of ['idle','chase','windup','recover'])for(const angle of [0,Math.PI/2,Math.PI,3*Math.PI/2]){const e={type:'b',kind,x:0,y:0,alive:true,facing:angle,mode,hitFlash:0,phase:1,timer:.4};const raw=objects({time:.5,objects:[e]},()=>false,()=>({...motion,angle}),true,false);assert(raw.every(Number.isFinite)&&raw.length%27===0);for(let i=0;i<raw.length;i+=9)assert(Math.abs(Math.hypot(...raw.subarray(i+3,i+6))-1)<1e-5);}}
+console.log('PASS 8.1 pilot continuous sweeps and 48 pose samples');
