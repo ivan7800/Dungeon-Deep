@@ -1,4 +1,4 @@
-# Dungeon Deep 7.7 — Enemy Authenticity Edition RC1
+# Dungeon Deep 8.0 — Masterpiece Edition RC1
 
 Edición para GitHub Pages de Dungeon Deep. El juego es HTML/JavaScript estático, sin backend. Conserva los 12 reinos, campaña clásica, 4 finales, 32 criaturas/jefes, 19 armas, economía, combate, audio y guardado v7. Mantiene los recursos originales de 5.2.1 y añade mejoras de arquitectura, patrullas, jefes, respuesta de armas y materiales derivados. Los 32 modelos de criaturas y 19 armas GLB tienen catálogo completo; son arte procedimental original, pendiente de revisión visual.
 
@@ -48,7 +48,11 @@ python smoke-browser.py --web --three --full-pbr
 
 Para compilación clásica: `python smoke-browser.py --web`. `--switch-engines` requiere ambas variantes. El ensamblador rechaza un directorio de salida ajeno y no reemplaza la distribución anterior si la compilación falla. La caché se revisa por hash; ambas variantes quedan en el mismo ámbito PWA. No se carga Three.js desde un CDN al jugar.
 
-## Certificación 7.7
+## Candidata 8.0.0-rc.1
+
+Consulta [MASTERPIECE-8.0-ROADMAP.md](MASTERPIECE-8.0-ROADMAP.md) para los cambios y la evidencia de CI. La candidata conserva los guardados v7 y exige Quality y el gate dual antes de integrarse en main. La aceptación visual, acústica, de mandos físicos y rendimiento real sigue pendiente.
+
+## Certificación 7.7 (histórica)
 
 [QA-ENEMY-FINAL-7.7.7.md](QA-ENEMY-FINAL-7.7.7.md) reúne la evidencia de renovación de las 32 criaturas, sus clips, tácticas y materiales. La distribución dual añade un informe de contactos de geometría en las ubicaciones iniciales de los 12 reinos y 1440 poses esqueléticas muestreadas. La aceptación visual y física permanece pendiente.
 
