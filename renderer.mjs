@@ -1,5 +1,5 @@
 import {shortcut,effectiveMap,permanentArch} from './doors.mjs';
-import {features,debris} from './living.mjs';
+import {features,debris,vestiges} from './living.mjs';
 import {creatureArt} from './art.mjs';
 import {authenticCreature} from './enemy-sculpt.mjs';
 import {nightmareBoss} from './boss-sculpt.mjs';
@@ -527,7 +527,7 @@ function vestigeRelief(out,f){
  for(let y=0;y<5;y++)for(let x=0;x<5;x++)if(glyph[y][x]==='1')piece((x-2)*.085,1.24-y*.085,.353,.068,.068,.025,trim===5?8:5);
  for(let i=0;i<3;i++)piece(0,.76+i*.045,.353,.31-i*.045,.012,.018,8);
 }
-export function livingMesh(s){const out=[];for(const f of features(s)){const progress=f.id.startsWith('lever')?propProgress(s,f.id,f.active):f.id==='chest'?propProgress(s,f.id,f.open,.6):0;if(!withinRenderRange(s,f))continue;const x=f.x,z=f.y,t=s.time;const B=(dx,y,dz,w,h,d,m,a=0)=>box(out,x+dx,y,z+dz,w,h,d,m,a);const S=(dx,y,dz,w,h,d,m,a=0,p=undefined,n=8)=>sculpt(out,x+dx,y,z+dz,w,h,d,m,a,p,n);
+export function livingMesh(s){const out=[];for(const f of [...features(s),...vestiges(s)]){const progress=f.id.startsWith('lever')?propProgress(s,f.id,f.active):f.id==='chest'?propProgress(s,f.id,f.open,.6):0;if(!withinRenderRange(s,f))continue;const x=f.x,z=f.y,t=s.time;const B=(dx,y,dz,w,h,d,m,a=0)=>box(out,x+dx,y,z+dz,w,h,d,m,a);const S=(dx,y,dz,w,h,d,m,a=0,p=undefined,n=8)=>sculpt(out,x+dx,y,z+dz,w,h,d,m,a,p,n);
  if(f.id.startsWith('vestige')){vestigeRelief(out,f);}
  else if(f.id==='npc'){const cloth=[21,27,20,25,29,27,30,25,27,29,20,25][s.level]??21,ang=Math.atan2(s.y-z,s.x-x),bob=.018*Math.sin(t*2.1);S(0,.02,0,.47,.93,.38,cloth,ang,[[0,1],[.65,.65],[1,.78]],8);S(0,.76+bob,0,.43,.36,.32,cloth,ang);S(0,1.08+bob,0,.24,.28,.23,17,ang);S(0,1.12+bob,0,.32,.27,.30,cloth,ang,[[0,1],[.7,.78],[1,.18]],8);for(const side of [-1,1]){const dx=-Math.sin(ang)*side*.23,dz=Math.cos(ang)*side*.23;S(dx,.69+bob,dz,.13,.39,.13,cloth,ang);S(dx,.65+bob,dz,.11,.12,.10,17,ang);}B(Math.cos(ang)*.15,.88+bob,Math.sin(ang)*.15,.09,.1,.09,5,ang);}
  else if(f.id.startsWith('lever')){B(0,.01,0,.44,.17,.44,5);S(0,.17,0,.29,.43,.28,3);const ang=(progress*2-1)*.52,dx=Math.sin(ang)*.39,h=.59+Math.cos(ang)*.39;B(0,.56,0,.19,.085,.19,4);bone(out,[x,.61,z],[x+dx,h,z],.065,.065,5,true);S(dx,h-.025,0,.12,.12,.12,f.active?15:7);}
