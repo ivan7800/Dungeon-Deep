@@ -9,6 +9,6 @@
 - Sprint 7: coordinación local de cinco familias integrada en main 7cfd53c tras Quality 46727457645; reacciones de impacto integradas en 6bc7cc9 tras Quality 46727983694.
 - Sprint 8: 24 vestigios examinables y 12 escenas arqueológicas integrados en main 0f56a01 tras Quality 46732903079 y 46732913903.
 - Sprint 9: mezcla adaptativa integrada en main f25bc797 tras Quality 46736126542; caché de geometría integrada en 77e3d8a tras Quality 46736565069. HUD integrado b89dea2 tras Quality 46737173659; iluminación integrada c86c226 tras Quality 46738885121.
-- Sprint 10: paridad gráfica y robustez de guardados integradas 95b4cf6 tras Quality 46739903950 y 46740908909; stress test integrado a8bc6b1 tras Quality 46744578073. Candidata 8.0.0-rc.1 en preparación; gate dual real, despliegue actualizado y aceptación audiovisual y física pendientes.
+- Sprint 10: paridad gráfica y robustez de guardados integradas 95b4cf6 tras Quality 46739903950 y 46740908909; stress test integrado a8bc6b1 tras Quality 46744578073. Candidata 8.0.0-rc.1 validada por Quality 46749365545 y gate dual 46749365679. Promoción 8.0.0 autorizada por el propietario; verificación de la distribución definitiva y Pages pendientes.
 
-No promover la candidata sin Quality y gate dual correctos. No declarar 8.0.0 final sin aceptación manual.
+Cierre de desarrollo aprobado por el propietario el 1 de diciembre de 2026. La aprobación permite publicar la versión definitiva sin afirmar que se han realizado pruebas audiovisuales o físicas manuales. Conservar los controles de CI y documentar sus resultados reales.
