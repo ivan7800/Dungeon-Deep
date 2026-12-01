@@ -1,8 +1,8 @@
 import {loadState} from './save.mjs';
 import {maxMana} from './rpg.mjs';
 import {SAVE_KEYS,OLD_SAVE_KEYS} from './polish.mjs';
-export const RELEASE='8.0.0-rc.1';
-export const RELEASE_LABEL='8.0 Masterpiece RC1';
+export const RELEASE='8.0.0';
+export const RELEASE_LABEL='8.0.0 Masterpiece';
 export const MAX_SAVE_BYTES=200000;
 // Portable save. Validate before any storage write; never replace a slot on import.
 export function encodeSave(state){const raw=JSON.stringify(state);loadState(raw);return raw;}
